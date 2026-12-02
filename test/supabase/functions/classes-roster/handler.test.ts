@@ -1,4 +1,5 @@
 import { assertEquals } from "jsr:@std/assert";
+import { GAME_CATALOG } from "../../../../frontend/src/lib/games/catalog.ts";
 import { createClassesRosterHandler } from "../../../../supabase/functions/classes-roster/handler.ts";
 
 Deno.test("classes-roster summary returns bounded rows without loading details", async () => {
@@ -144,7 +145,7 @@ Deno.test("classes-roster derives names and detailed progress from child game ro
     firstName: "Maria",
     lastName: "Santos",
     joinedAt: "2026-07-20T00:00:00.000Z",
-    appCompletionPct: 3,
+    appCompletionPct: Math.round((2 / GAME_CATALOG.length) * 100),
     lastPlayedPct: 0,
     overallScore: 8,
     overallMaxScore: 10,

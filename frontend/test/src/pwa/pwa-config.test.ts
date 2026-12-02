@@ -73,16 +73,29 @@ Deno.test("browser SQLite receives cross-origin isolation headers in Vite and Ne
   assertMatch(netlifyConfig, /Cross-Origin-Embedder-Policy\s*=\s*['"]require-corp['"]/);
 });
 
-Deno.test("build tooling is pinned to a Node.js release with the current security fixes", async () => {
+Deno.test("build tooling and CI pipelines use the pinned Node.js release", async () => {
   const nodeVersion = (await readProjectFile("../.nvmrc")).trim();
   const netlifyConfig = await readProjectFile("../netlify.toml");
   const frontendNetlifyConfig = await readProjectFile("netlify.toml");
-  const ciConfig = await readProjectFile("../.github/workflows/ci.yml");
+  const frontendCi = await readProjectFile("../.github/workflows/frontend.yml");
+  const supabaseCi = await readProjectFile("../.github/workflows/supabase.yml");
+  const windowsTauriCi = await readProjectFile("../.github/workflows/windows-tauri.yml");
+  const workflowNames: string[] = [];
+
+  for await (const entry of Deno.readDir(new URL("../.github/workflows", root))) {
+    if (entry.isFile && entry.name.endsWith(".yml")) workflowNames.push(entry.name);
+  }
 
   assertEquals(nodeVersion, "22.23.4");
   assertMatch(netlifyConfig, /NODE_VERSION\s*=\s*[\"']22\.23\.4[\"']/);
   assertMatch(frontendNetlifyConfig, /NODE_VERSION\s*=\s*[\"']22\.23\.4[\"']/);
-  assertEquals((ciConfig.match(/node-version:\s*22\.23\.4/g) ?? []).length, 3);
+  assertEquals(workflowNames.sort(), ["frontend.yml", "supabase.yml", "windows-tauri.yml"]);
+  assertMatch(frontendCi, /node-version:\s*22\.23\.4/);
+  assertMatch(frontendCi, /Test frontend with Deno/);
+  assertMatch(frontendCi, /Test frontend with Vitest/);
+  assertMatch(supabaseCi, /deno test/);
+  assertMatch(windowsTauriCi, /node-version:\s*22\.23\.4/);
+  assertMatch(windowsTauriCi, /cargo test/);
 });
 
 Deno.test("PWA worker has an app-shell precache entry point", async () => {

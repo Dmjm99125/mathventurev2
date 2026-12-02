@@ -1,0 +1,51 @@
+name: Supabase CI
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  supabase:
+    name: Supabase tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22.23.4
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.x
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+
+      - name: Test Supabase functions
+        run: >-
+          timeout 110s deno test
+          --allow-env
+          --allow-read
+          --config frontend/deno.json
+          --lock=frontend/deno.lock
+          --frozen
+          test/supabase
