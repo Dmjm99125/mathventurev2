@@ -59,6 +59,7 @@
         "npm:vite-plugin-pwa@~0.21.2",
         "npm:vite@^6.0.7",
         "npm:vitest@^2.1.9",
+        "npm:workbox-build@^7.4.1",
         "npm:wouter@^3.3.5",
         "npm:xlsx@~0.18.5"
       ]

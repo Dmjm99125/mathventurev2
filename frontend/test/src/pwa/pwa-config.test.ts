@@ -85,6 +85,20 @@ Deno.test("Next and Vite expose the same public Supabase settings and preserve t
   assertMatch(providers, /NEXT_PUBLIC_BASE_PATH/);
 });
 
+Deno.test("Next build generates the media manifest and injects the service worker", async () => {
+  const packageJson = JSON.parse(await readProjectFile("package.json"));
+  const buildScript = packageJson.scripts["next:build"] as string;
+  const pwaBuilder = await readProjectFile("scripts/build-next-pwa.mjs");
+
+  assertMatch(buildScript, /generate-next-assets/);
+  assertMatch(buildScript, /next build/);
+  assertMatch(buildScript, /build-next-pwa/);
+  assertMatch(pwaBuilder, /injectManifest/);
+  assertMatch(pwaBuilder, /globDirectory/);
+  assertMatch(pwaBuilder, /assets\/\*\*/);
+  assertMatch(pwaBuilder, /wasm/);
+});
+
 Deno.test("Vite does not prebundle the SQLite WASM package during development", async () => {
   const config = await readProjectFile("vite.config.ts");
 
