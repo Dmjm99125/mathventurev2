@@ -12,7 +12,7 @@
     "test": "deno test --allow-read --allow-env --import-map=deno.json test",
     "test:frontend": "vitest run --config vitest.config.ts",
     "test:frontend:watch": "vitest --config vitest.config.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "next typegen --webpack && tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
     "@radix-ui/react-dialog": "^1.1.7",
