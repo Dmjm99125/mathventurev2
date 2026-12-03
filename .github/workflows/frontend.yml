@@ -51,3 +51,6 @@ jobs:
 
       - name: Build frontend
         run: npm run build --prefix frontend
+
+      - name: Verify static export routes and offline assets
+        run: npm run verify:export --prefix frontend

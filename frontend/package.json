@@ -8,6 +8,7 @@
     "build": "npm run next:build",
     "next:dev": "node --experimental-strip-types scripts/generate-next-assets.mjs && next dev --webpack --hostname 0.0.0.0",
     "next:build": "node --experimental-strip-types scripts/generate-next-assets.mjs && next build --webpack && node scripts/build-next-pwa.mjs",
+    "verify:export": "node --experimental-strip-types scripts/verify-next-export.mjs",
     "serve": "npm run next:serve",
     "next:serve": "node --experimental-strip-types scripts/serve-next-export.mjs",
     "vite:dev": "vite --config vite.config.ts --host 0.0.0.0",

@@ -83,11 +83,15 @@ Deno.test("Next and Vite expose the same public Supabase settings and preserve t
 Deno.test("Next build generates the media manifest and injects the service worker", async () => {
   const packageJson = JSON.parse(await readProjectFile("package.json"));
   const buildScript = packageJson.scripts["next:build"] as string;
+  const exportVerificationScript = packageJson.scripts["verify:export"] as string;
   const pwaBuilder = await readProjectFile("scripts/build-next-pwa.mjs");
+  const exportVerifier = await readProjectFile("scripts/verify-next-export.mjs");
 
   assertMatch(buildScript, /generate-next-assets/);
   assertMatch(buildScript, /next build/);
   assertMatch(buildScript, /build-next-pwa/);
+  assertMatch(exportVerificationScript, /verify-next-export/);
+  assertMatch(exportVerifier, /matchPrecache/);
   assertMatch(pwaBuilder, /injectManifest/);
   assertMatch(pwaBuilder, /globDirectory/);
   assertMatch(pwaBuilder, /assets\/\*\*/);
