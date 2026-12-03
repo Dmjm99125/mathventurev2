@@ -57,6 +57,34 @@ Deno.test("PWA config precaches the SQLite WASM runtime asset", async () => {
   assertMatch(config, /globPatterns:[\s\S]*wasm/);
 });
 
+Deno.test("Next.js exports a static client shell and keeps arbitrary URLs on the client router", async () => {
+  const config = await readProjectFile("next.config.ts");
+  const shell = await readProjectFile("src/app/layout.page.tsx");
+  const route = await readProjectFile("src/app/next-client-app.tsx");
+
+  assertMatch(config, /output:\s*['"]export['"]/);
+  assertMatch(config, /distDir:\s*['"]out['"]/);
+  assertMatch(config, /pageExtensions/);
+  assertMatch(shell, /manifest:\s*['"]\/manifest\.webmanifest['"]/);
+  assertMatch(route, /ssr:\s*false/);
+  assertMatch(route, /\.\.\/App/);
+});
+
+Deno.test("Next and Vite expose the same public Supabase settings and preserve the configured base path", async () => {
+  const nextConfig = await readProjectFile("next.config.ts");
+  const viteConfig = await readProjectFile("vite.config.ts");
+  const client = await readProjectFile("src/lib/supabase/client.ts");
+  const providers = await readProjectFile("src/app/providers.tsx");
+
+  assertMatch(nextConfig, /NEXT_PUBLIC_SUPABASE_URL/);
+  assertMatch(nextConfig, /NEXT_PUBLIC_SUPABASE_ANON_KEY/);
+  assertMatch(viteConfig, /NEXT_PUBLIC_SUPABASE_URL/);
+  assertMatch(viteConfig, /NEXT_PUBLIC_SUPABASE_ANON_KEY/);
+  assertMatch(client, /NEXT_PUBLIC_SUPABASE_URL/);
+  assertMatch(client, /VITE_SUPABASE_URL/);
+  assertMatch(providers, /NEXT_PUBLIC_BASE_PATH/);
+});
+
 Deno.test("Vite does not prebundle the SQLite WASM package during development", async () => {
   const config = await readProjectFile("vite.config.ts");
 

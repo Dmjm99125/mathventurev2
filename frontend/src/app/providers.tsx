@@ -21,9 +21,7 @@ function AuthenticatedApp() {
   return (
     <OfflineClassroomProvider teacherId={teacherUser?.id ?? null}>
       <LanguageProvider>
-        <WouterRouter base={((import.meta as ImportMeta & {
-          env?: Record<string, string | undefined>;
-        }).env?.BASE_URL ?? '').replace(/\/$/, '')}>
+        <WouterRouter base={(process.env.NEXT_PUBLIC_BASE_PATH ?? '').replace(/\/$/, '')}>
           <AppRoutes />
         </WouterRouter>
       </LanguageProvider>

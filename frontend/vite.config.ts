@@ -95,7 +95,12 @@ export default defineConfig(({ mode }) => {
     },
     root: path.resolve(import.meta.dirname),
     envDir,
-    define: rootOnlyDefines,
+    define: {
+      ...rootOnlyDefines,
+      'process.env.NEXT_PUBLIC_SUPABASE_URL': JSON.stringify(env.VITE_SUPABASE_URL ?? ''),
+      'process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY': JSON.stringify(env.VITE_SUPABASE_ANON_KEY ?? ''),
+      'process.env.NEXT_PUBLIC_BASE_PATH': JSON.stringify(isTauriBuild ? '' : env.BASE_PATH || '/'),
+    },
     build: {
       outDir: path.resolve(import.meta.dirname, 'dist'),
       emptyOutDir: true,
