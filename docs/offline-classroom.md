@@ -27,11 +27,15 @@ On the web, classroom application data prefers the `mathventure-app` SQLite data
 ## Windows Tauri runtime
 
 The supported desktop target for this phase is Windows. Run `npm run tauri:dev`
-for development or `npm run tauri:build -- --debug` for a debug bundle after
-installing Node.js, Rust/MSVC build tools, and WebView2. Tauri applies the
+for development (the Next.js server listens on port 3000) or
+`npm run tauri:build -- --debug` for a debug bundle after installing Node.js,
+Rust/MSVC build tools, and WebView2. Tauri applies the
 canonical TypeScript SQLite migrations through a Rust-managed transaction
 bridge. An interrupted native transaction is rolled back before the next
 startup; entity writes and their outbox rows therefore remain atomic.
+The exported document is loaded from `frontend/out`; Wouter keeps Tauri routes
+in the URL hash so offline-created class IDs can be reopened without a server
+rewrite. Tauri continues to use native SQLite and packaged Free Play media.
 
 Student accounts in this app are teacher-provisioned classroom profiles. Creating accounts, changing or resetting a teacher password, and the first device provisioning remain online-only.
 
@@ -42,7 +46,9 @@ Run the same blocking lanes used by CI from the repository root:
 ```powershell
 npm run typecheck --prefix frontend
 npm test --prefix frontend
+npm run test:frontend --prefix frontend
 npm run build --prefix frontend
+npm run verify:export --prefix frontend
 deno test --allow-env --allow-read --config frontend/deno.json --lock=frontend/deno.lock --frozen test/supabase
 cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 cargo test --manifest-path src-tauri/Cargo.toml
