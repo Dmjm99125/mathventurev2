@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "npm --prefix frontend run dev",
+    "dev": "npm --prefix frontend run next:dev",
     "build": "npm --prefix frontend run build",
     "serve": "npm --prefix frontend run serve",
     "test": "npm --prefix frontend run test",

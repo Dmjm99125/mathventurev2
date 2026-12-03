@@ -1,4 +1,4 @@
-import { assertEquals, assertMatch } from "jsr:@std/assert";
+import { assert, assertEquals, assertMatch } from "jsr:@std/assert";
 
 const root = new URL("../../../", import.meta.url);
 
@@ -19,30 +19,23 @@ Deno.test("PWA manifest opens Free Play as an installable MathVenture app", asyn
 });
 
 Deno.test("favicon is the canonical app icon source", async () => {
-  const html = await readProjectFile("index.html");
+  const shell = await readProjectFile("src/app/layout.page.tsx");
   const manifest = JSON.parse(await readProjectFile("public/manifest.webmanifest"));
   const tauri = JSON.parse(await readProjectFile("../src-tauri/tauri.conf.json"));
 
-  assertMatch(html, /rel="icon"[^>]+href="\/favicon\.svg"/);
+  assertMatch(shell, /icons:\s*\{\s*icon:\s*['"]\/favicon\.svg['"]\s*\}/);
   assertEquals(manifest.icons.every((icon: { src: string }) => icon.src === "/favicon.svg"), true);
   assertEquals(tauri.bundle.icon.includes("icons/icon.ico"), true);
 });
 
 Deno.test("PWA config precaches the app shell without silently precaching the media library", async () => {
-  const config = await readProjectFile("vite.config.ts");
+  const config = await readProjectFile("scripts/build-next-pwa.mjs");
 
-  assertMatch(config, /vite-plugin-pwa/);
-  assertMatch(config, /strategies:\s*['"]injectManifest['"]/);
-  assertEquals(
-    config.includes("globIgnores: ['assets/**/*.{avif,gif,jpeg,jpg,mp3,mp4,ogg,png,wav,webm,webp}']"),
-    true,
-  );
-  assertEquals(config.includes("globIgnores: ['assets/**']"), false);
-  assertMatch(config, /filename:\s*['"]sw\.ts['"]/);
-  assertMatch(config, /devOptions:\s*\{[\s\S]*enabled:\s*true/);
-  assertMatch(config, /devOptions:\s*\{[\s\S]*type:\s*['"]module['"]/);
-  assertMatch(config, /configureServer/);
-  assertMatch(config, /free-play-media-manifest\.json/);
+  assertMatch(config, /injectManifest/);
+  assertMatch(config, /globPatterns:[\s\S]*wasm/);
+  assertMatch(config, /assets\/\*\*\/\*\./);
+  assertMatch(config, /Required offline shell asset was not precached/);
+  assertMatch(config, /Free Play media must remain in its separately managed cache/);
 });
 
 Deno.test("PWA manifest icons exist in public assets", async () => {
@@ -53,8 +46,9 @@ Deno.test("PWA manifest icons exist in public assets", async () => {
 });
 
 Deno.test("PWA config precaches the SQLite WASM runtime asset", async () => {
-  const config = await readProjectFile("vite.config.ts");
-  assertMatch(config, /globPatterns:[\s\S]*wasm/);
+  const config = await readProjectFile("scripts/build-next-pwa.mjs");
+  assertMatch(config, /wasm/);
+  assertMatch(config, /SQLite WASM runtime is missing/);
 });
 
 Deno.test("Next.js exports a static client shell and keeps arbitrary URLs on the client router", async () => {
@@ -63,8 +57,9 @@ Deno.test("Next.js exports a static client shell and keeps arbitrary URLs on the
   const route = await readProjectFile("src/app/next-client-app.tsx");
 
   assertMatch(config, /output:\s*['"]export['"]/);
-  assertMatch(config, /distDir:\s*['"]out['"]/);
   assertMatch(config, /pageExtensions/);
+  assertMatch(config, /const isDevelopment = mode === 'development'/);
+  assertMatch(config, /destination:\s*'\/'/);
   assertMatch(shell, /manifest:\s*['"]\/manifest\.webmanifest['"]/);
   assertMatch(route, /ssr:\s*false/);
   assertMatch(route, /\.\.\/App/);
@@ -105,14 +100,38 @@ Deno.test("Vite does not prebundle the SQLite WASM package during development", 
   assertMatch(config, /optimizeDeps:\s*\{[\s\S]*exclude:\s*\[[\s\S]*['"]@sqlite\.org\/sqlite-wasm['"]/);
 });
 
-Deno.test("browser SQLite receives cross-origin isolation headers in Vite and Netlify", async () => {
-  const viteConfig = await readProjectFile("vite.config.ts");
+Deno.test("browser SQLite receives cross-origin isolation headers in Next development and Netlify", async () => {
+  const nextConfig = await readProjectFile("next.config.ts");
   const netlifyConfig = await readProjectFile("../netlify.toml");
+  const frontendNetlifyConfig = await readProjectFile("netlify.toml");
 
-  assertMatch(viteConfig, /Cross-Origin-Opener-Policy['"]?\s*:\s*['"]same-origin['"]/);
-  assertMatch(viteConfig, /Cross-Origin-Embedder-Policy['"]?\s*:\s*['"]require-corp['"]/);
+  assertMatch(nextConfig, /Cross-Origin-Opener-Policy['"]?,\s*value:\s*['"]same-origin['"]/);
+  assertMatch(nextConfig, /Cross-Origin-Embedder-Policy['"]?,\s*value:\s*['"]require-corp['"]/);
   assertMatch(netlifyConfig, /Cross-Origin-Opener-Policy\s*=\s*['"]same-origin['"]/);
   assertMatch(netlifyConfig, /Cross-Origin-Embedder-Policy\s*=\s*['"]require-corp['"]/);
+  for (const config of [netlifyConfig, frontendNetlifyConfig]) {
+    assertMatch(config, /from = "\/_next\/\*"\s+to = "\/404\.html"\s+status = 404/);
+    assertMatch(config, /from = "\/assets\/\*"\s+to = "\/404\.html"\s+status = 404/);
+    assert(config.indexOf('from = "/_next/*"') < config.indexOf('from = "/*"'));
+    assert(config.indexOf('from = "/assets/*"') < config.indexOf('from = "/*"'));
+  }
+});
+
+Deno.test("Next export is the primary frontend build and serves from the generated output", async () => {
+  const packageJson = JSON.parse(await readProjectFile("package.json"));
+  const rootPackageJson = JSON.parse(await readProjectFile("../package.json"));
+  const netlifyConfig = await readProjectFile("../netlify.toml");
+  const staticServer = await readProjectFile("scripts/serve-next-export.mjs");
+
+  assertMatch(packageJson.scripts.dev, /next:dev/);
+  assertMatch(packageJson.scripts.build, /next:build/);
+  assertMatch(packageJson.scripts.typecheck, /next typegen --webpack/);
+  assertMatch(rootPackageJson.scripts.dev, /next:dev/);
+  assertMatch(netlifyConfig, /publish\s*=\s*['"]out['"]/);
+  assertMatch(staticServer, /exportDirectory/);
+  assertMatch(staticServer, /outDir:\s*['"]out['"]/);
+  assertMatch(staticServer, /Cross-Origin-Opener-Policy/);
+  assertMatch(staticServer, /Cross-Origin-Embedder-Policy/);
 });
 
 Deno.test("build tooling and CI pipelines use the pinned Node.js release", async () => {
@@ -158,14 +177,15 @@ Deno.test("PWA worker resolves the revisioned app shell for offline navigation",
 });
 
 Deno.test("app startup registers the PWA service worker and exposes install state", async () => {
-  const main = await readProjectFile("src/main.tsx");
+  const main = await readProjectFile("src/app/next-client-app.tsx");
+  const registration = await readProjectFile("src/lib/pwa/registerServiceWorker.ts");
   const hook = await readProjectFile("src/hooks/usePwaInstall.ts");
 
-  assertMatch(main, /virtual:pwa-register/);
-  assertMatch(main, /registerSW\(\{[\s\S]*immediate:\s*true/);
-  assertMatch(main, /import\.meta\.env\.DEV/);
-  assertMatch(main, /getRegistrations/);
-  assertMatch(main, /unregister/);
+  assertMatch(main, /registerPwaServiceWorker/);
+  assertMatch(registration, /register\('\/sw\.js',\s*\{\s*scope:\s*'\/'\s*\}\)/);
+  assertMatch(registration, /isTauri/);
+  assertMatch(registration, /getRegistrations/);
+  assertMatch(registration, /unregister/);
   assertMatch(hook, /usePwaInstall/);
 });
 
@@ -173,9 +193,9 @@ Deno.test("Windows Tauri configuration points at the static frontend and SQL cap
   const config = JSON.parse(await readProjectFile("../src-tauri/tauri.conf.json"));
   const capabilities = JSON.parse(await readProjectFile("../src-tauri/capabilities/default.json"));
 
-  assertEquals(config.build.frontendDist, "../frontend/dist");
-  assertEquals(config.build.devUrl, "http://localhost:5173");
-  assertMatch(config.build.beforeDevCommand, /npm run dev/);
+  assertEquals(config.build.frontendDist, "../frontend/out");
+  assertEquals(config.build.devUrl, "http://localhost:3000");
+  assertMatch(config.build.beforeDevCommand, /npm run next:dev/);
   assertMatch(config.build.beforeBuildCommand, /npm run build/);
   assertEquals(config.bundle.targets, ["nsis"]);
   assertEquals(capabilities.permissions.includes("sql:default"), true);
