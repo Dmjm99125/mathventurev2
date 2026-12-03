@@ -14,7 +14,7 @@
     "vite:dev": "vite --config vite.config.ts --host 0.0.0.0",
     "vite:build": "vite build --config vite.config.ts",
     "vite:serve": "vite preview --config vite.config.ts --host 0.0.0.0",
-    "test": "deno test --allow-read --allow-env --import-map=deno.json test",
+    "test": "node scripts/run-deno-tests.mjs",
     "test:frontend": "vitest run --config vitest.config.ts",
     "test:frontend:watch": "vitest --config vitest.config.ts",
     "typecheck": "next typegen --webpack && tsc -p tsconfig.json --noEmit"

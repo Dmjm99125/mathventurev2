@@ -44,7 +44,7 @@ jobs:
         run: npm run typecheck --prefix frontend
 
       - name: Test frontend with Deno
-        run: timeout 300s npm test --prefix frontend
+        run: timeout 120s npm test --prefix frontend
 
       - name: Test frontend with Vitest
         run: npm run test:frontend --prefix frontend
