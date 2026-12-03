@@ -13,6 +13,7 @@ await mkdir(workerBuildDirectory, { recursive: true });
 await viteBuild({
   configFile: false,
   root: frontendRoot,
+  define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   resolve: {
     alias: {
       '@infrastructure': path.join(frontendRoot, 'src', 'infrastructure'),
@@ -34,7 +35,7 @@ await viteBuild({
 
 const manifestOptions = {
   globDirectory: exportedDirectory,
-  globPatterns: ['**/*.{html,js,css,svg,ico,webmanifest,json,wasm}'],
+  globPatterns: ['**/*.{html,js,mjs,css,svg,ico,webmanifest,json,wasm}'],
   globIgnores: [
     '**/assets/**/*.{avif,gif,jpeg,jpg,mp3,mp4,ogg,png,wav,webm,webp}',
     '**/*.map',

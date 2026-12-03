@@ -3,3 +3,4 @@ out/
 next-env.d.ts
 tsconfig.tsbuildinfo
 public/free-play-media-manifest.json
+public/sqlite/

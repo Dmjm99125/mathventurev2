@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
-import { readdir } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
 
 import { createNextExportPreview } from './serve-next-export.mjs';
 
-const frontendRoot = fileURLToPath(new URL('../', import.meta.url));
 const previewServer = await createNextExportPreview({ host: '127.0.0.1', port: 0 });
 
 try {
@@ -21,7 +17,17 @@ try {
 
   const worker = await fetch(`${origin}/sw.js`);
   assert.equal(worker.status, 200, 'The service worker must be available at its stable URL.');
-  assert.match(await worker.text(), /matchPrecache\("\/index\.html"\)/);
+  const workerSource = await worker.text();
+  assert.match(workerSource, /matchPrecache\("\/index\.html"\)/);
+  assert.doesNotMatch(workerSource, /\bprocess(?:\.|\s*\[)/, 'The service worker must not depend on Node.js globals.');
+  for (const asset of ['sqlite/index.mjs', 'sqlite/sqlite3-opfs-async-proxy.js', 'sqlite/sqlite3-worker1.mjs', 'sqlite/sqlite3.wasm']) {
+    assert.match(workerSource, new RegExp(`"url":"${asset.replaceAll('.', '\\.')}"`), `SQLite runtime asset must be precached: ${asset}`);
+    const response = await fetch(`${origin}/${asset}`);
+    assert.equal(response.status, 200, `The SQLite runtime asset must be exported: ${asset}`);
+    if (asset.endsWith('.mjs') || asset.endsWith('.js')) assert.match(response.headers.get('content-type') ?? '', /javascript/);
+    if (asset.endsWith('.wasm')) assert.match(response.headers.get('content-type') ?? '', /application\/wasm/);
+    await response.arrayBuffer();
+  }
 
   const shell = await fetch(`${origin}/`);
   const shellHtml = await shell.text();
@@ -31,15 +37,6 @@ try {
   assert.equal(javascript.status, 200, 'A JavaScript bundle referenced by the shell must load.');
   assert.match(javascript.headers.get('content-type') ?? '', /javascript/);
   await javascript.arrayBuffer();
-
-  const mediaDirectory = path.join(frontendRoot, 'out', '_next', 'static', 'media');
-  const mediaFiles = await readdir(mediaDirectory);
-  const sqliteWasm = mediaFiles.find((name) => name.startsWith('sqlite3.') && name.endsWith('.wasm'));
-  assert(sqliteWasm, 'The SQLite WASM runtime must be present in the static export.');
-  const wasm = await fetch(`${origin}/_next/static/media/${sqliteWasm}`);
-  assert.equal(wasm.status, 200, 'The SQLite WASM runtime must be served by the static export.');
-  assert.match(wasm.headers.get('content-type') ?? '', /application\/wasm/);
-  await wasm.arrayBuffer();
 
   const missingScript = await fetch(`${origin}/_next/static/missing-chunk.js`);
   assert.equal(missingScript.status, 404, 'Missing chunks must not be served as HTML.');
