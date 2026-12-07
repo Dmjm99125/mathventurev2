@@ -156,10 +156,11 @@ format is used for every topic and every game.
 
 ## 7. Topic and game inventory
 
-The sections below provide the complete catalog structure. Each game should
-receive a completed game specification using the standard fields above.
+The sections below provide the complete catalog structure. Each topic has its
+own lesson-level TOS file; the game rows below identify the evidence sources
+within that lesson TOS.
 
-### I. Colors — 7 games
+### I. Colors — 7 games ([topic TOS](topic-tos/colors.md))
 
 | Letter | Game ID | Game | Primary evidence to verify |
 |---|---|---|---|
@@ -171,7 +172,7 @@ receive a completed game specification using the standard fields above.
 | F | `colors:5` | Choose Which Color | Choose the correct color |
 | G | `colors:6` | Little Color Artists | Create an original picture using at least three colors |
 
-### II. Shapes — 9 games
+### II. Shapes — 9 games ([topic TOS](topic-tos/shapes.md))
 
 | Letter | Game ID | Game | Primary evidence to verify |
 |---|---|---|---|
@@ -199,7 +200,7 @@ receive a completed game specification using the standard fields above.
 | H | `sequencing:7` | Pattern Academy | Fill the missing carriage in a repeating pattern |
 | I | `sequencing:8` | Sandwich Maker | Arrange steps or components in order |
 
-### IV. Addition — 15 games
+### IV. Addition — 15 games ([topic TOS](topic-tos/addition.md))
 
 | Letter | Game ID | Game | Primary evidence to verify |
 |---|---|---|---|
@@ -219,7 +220,7 @@ receive a completed game specification using the standard fields above.
 | N | `addition:13` | Magic Pizza Chef | Apply addition in a context |
 | O | `addition:14` | Star Catcher | Solve addition through interaction |
 
-### V. Subtraction — 9 games
+### V. Subtraction — 9 games ([topic TOS](topic-tos/subtraction.md))
 
 | Letter | Game ID | Game | Primary evidence to verify |
 |---|---|---|---|
@@ -233,7 +234,7 @@ receive a completed game specification using the standard fields above.
 | H | `subtraction:7` | Feed the Hippo | Take away or compare quantities |
 | I | `subtraction:8` | Space Blast | Solve subtraction through interaction |
 
-### VI. Numbers — 8 games
+### VI. Numbers — 8 games ([topic TOS](topic-tos/numbers.md))
 
 | Letter | Game ID | Game | Primary evidence to verify |
 |---|---|---|---|
@@ -246,7 +247,7 @@ receive a completed game specification using the standard fields above.
 | G | `numbers:6` | The Magic Toy Factory | Represent or order numbers |
 | H | `numbers:7` | Number Monster | Recognize and use numbers |
 
-### VII. Measurement — 6 games
+### VII. Measurement — 6 games ([topic TOS](topic-tos/measurement.md))
 
 | Letter | Game ID | Game | Primary evidence to verify |
 |---|---|---|---|
@@ -257,7 +258,7 @@ receive a completed game specification using the standard fields above.
 | E | `measurement:4` | Magic Rainbow Bridge | Apply measurement or comparison |
 | F | `measurement:5` | Growing Inchworm | Compare growth, size, or length |
 
-### VIII. Comparison — 12 games
+### VIII. Comparison — 12 games ([topic TOS](topic-tos/comparison.md))
 
 | Letter | Game ID | Game | Primary evidence to verify |
 |---|---|---|---|
@@ -274,7 +275,7 @@ receive a completed game specification using the standard fields above.
 | K | `comparison:10` | Catch & Measure! | Compare or measure an attribute |
 | L | `comparison:11` | Little Math Detectives | Compare two groups using more, less, or equal |
 
-### IX. Clock and Time — 7 games
+### IX. Clock and Time — 7 games ([topic TOS](topic-tos/clock-and-time.md))
 
 | Letter | Game ID | Game | Primary evidence to verify |
 |---|---|---|---|
