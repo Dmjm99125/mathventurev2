@@ -301,9 +301,261 @@ number only after the teacher confirms that the observed learner behavior
 matches the intended competency. The recorded audio supports access to the
 instructions; it does not by itself change the cognitive level of the task.
 
-## 8. Per-game specification template
+## 8. Sequencing game-specific specifications
 
-Copy this block under each game when completing the detailed specifications.
+The entries below translate the nine Sequencing activities into the same
+game-specific TOS fields. They are implementation-based drafts for teacher
+review. The provisional POI labels connect to Section 4 where a direct mapping
+is already available; the remaining activities are supplemental evidence until
+the school assessment lead assigns them to a final POI.
+
+### A. Arrange Numbers
+
+| Field | Specification |
+|---|---|
+| Game ID | `sequencing:0` |
+| Catalog title | Arrange Numbers |
+| Component | `frontend/src/components/games/3-sequencing/ArrangeNumbers.tsx` |
+| Curriculum domain | Sequencing and number order; official strand to be verified |
+| Competency code | To be verified against the approved Kindergarten curriculum guide |
+| Competency | Arrange numerals in the intended ascending order |
+| Unpacked objective | Given the numerals 1 to 5 in a shuffled presentation, the learner selects and places each numeral from least to greatest. |
+| Content | Numerals 1 to 5; ascending sequence |
+| Learner action | Click, place, remove, and reorder numerals |
+| Response type | Constructed sequence with selected visual elements |
+| Difficulty | Beginner; five familiar numerals and one direction |
+| Rounds/items | 1 sequence with 5 position opportunities |
+| POI assignment | POI 13–14, provisional |
+| Cognitive level | Applying |
+| Evidence captured | Position accuracy, incorrect attempts, removals, independence, and completion |
+| Scoring | Correct positions over 5; current game callback reports correct items and correct items plus wrong attempts |
+| Mastery rule | Suggested draft: independently completes at least 4 of 5 positions with no more than 1 teacher prompt; teacher to approve threshold |
+| Feedback | Visual error message and removable placed numerals; teacher reinforces least-to-greatest language |
+| Language | English interface with numerals and visual ordering; teacher may provide Filipino oral scaffolding |
+| Accessibility | Large buttons, high-contrast numerals, no reading required for the core task, and touch-friendly placement |
+| Assessment role | Practice and formative evidence |
+| Validation status | Draft; teacher review required |
+
+### B. Alphabet Express
+
+| Field | Specification |
+|---|---|
+| Game ID | `sequencing:1` |
+| Catalog title | Alphabet Express |
+| Component | `frontend/src/components/games/3-sequencing/ArrangeLetters.tsx` |
+| Curriculum domain | Symbol and sequence order; official strand to be verified |
+| Competency code | To be verified against the approved Kindergarten curriculum guide |
+| Competency | Arrange a short set of letters in alphabetical order |
+| Unpacked objective | Given four consecutive letters in a shuffled presentation, the learner places them in the correct alphabetic sequence. |
+| Content | Uppercase English letters; contiguous groups of four from A to Z |
+| Learner action | Click, place, remove, and reorder letters |
+| Response type | Constructed sequence with selected visual elements |
+| Difficulty | Beginner to developing; the letter group changes each round |
+| Rounds/items | 1 randomized sequence with 4 position opportunities |
+| POI assignment | Supplemental Sequencing evidence; final POI to be assigned |
+| Cognitive level | Applying |
+| Evidence captured | Position accuracy, incorrect attempts, removals, independence, and completion |
+| Scoring | Correct positions over 4; current game callback reports correct items and correct items plus wrong attempts |
+| Mastery rule | Suggested draft: independently completes at least 3 of 4 positions; teacher to approve threshold and letter familiarity criteria |
+| Feedback | Filipino error prompt identifies the expected next letter; teacher may ask the learner to say the sequence aloud |
+| Language | English letter symbols with Filipino feedback |
+| Accessibility | Large letter targets, visual sequence slots, no sentence reading required, and touch-friendly controls |
+| Assessment role | Practice and formative evidence |
+| Validation status | Draft; teacher review required |
+
+### C. Size Sorter
+
+| Field | Specification |
+|---|---|
+| Game ID | `sequencing:2` |
+| Catalog title | Size Sorter |
+| Component | `frontend/src/components/games/3-sequencing/SizeSorter.tsx` |
+| Curriculum domain | Comparing and ordering measurable attributes |
+| Competency code | To be verified against the approved Kindergarten curriculum guide |
+| Competency | Arrange objects according to size from small to big or big to small |
+| Unpacked objective | Given five differently sized colored circles and a displayed direction, the learner orders the circles according to size. |
+| Content | Five relative sizes; ascending or descending order |
+| Learner action | Observe, compare, click, place, remove, and reorder circles |
+| Response type | Constructed sequence with visual objects |
+| Difficulty | Developing; direction is randomized between small-to-big and big-to-small |
+| Rounds/items | 1 randomized order with 5 position opportunities |
+| POI assignment | POI 5, provisional |
+| Cognitive level | Applying |
+| Evidence captured | Position accuracy, incorrect attempts, direction followed, removals, and completion |
+| Scoring | Correct positions over 5; callback reports correct items and correct items plus wrong attempts |
+| Mastery rule | Suggested draft: independently orders at least 4 of 5 objects and follows the displayed direction |
+| Feedback | Visual error prompt; teacher asks the learner to explain which object is smaller or larger |
+| Language | English direction text with color and size cues; Filipino oral translation may be provided |
+| Accessibility | Size is represented visually, targets are large and touch-friendly, and the task does not require reading a sentence fluently |
+| Assessment role | Formative evidence for comparison and ordering |
+| Validation status | Draft; teacher review required |
+
+### D. Shortest to Longest
+
+| Field | Specification |
+|---|---|
+| Game ID | `sequencing:3` |
+| Catalog title | Shortest to Longest |
+| Component | `frontend/src/components/games/3-sequencing/ShortestLongest.tsx` |
+| Curriculum domain | Measurement and ordering by length |
+| Competency code | To be verified against the approved Kindergarten curriculum guide |
+| Competency | Arrange objects from shortest to longest |
+| Unpacked objective | Given four caterpillar representations of different lengths, the learner places them from shortest to longest. |
+| Content | Relative length; four visual lengths |
+| Learner action | Compare, click, place, remove, and reorder caterpillars |
+| Response type | Constructed sequence with visual objects |
+| Difficulty | Beginner to developing; one direction and four clearly differentiated lengths |
+| Rounds/items | 1 sequence with 4 position opportunities |
+| POI assignment | Supplemental Sequencing evidence; final POI to be assigned |
+| Cognitive level | Applying |
+| Evidence captured | Position accuracy, incorrect attempts, removals, independence, and completion |
+| Scoring | Correct positions over 4; callback reports correct items and correct items plus wrong attempts |
+| Mastery rule | Suggested draft: independently completes at least 3 of 4 placements and uses shortest/longest language with teacher support |
+| Feedback | Visual error prompt; teacher reinforces direct visual comparison and length vocabulary |
+| Language | English labels and visual caterpillars; teacher may provide Filipino oral scaffolding |
+| Accessibility | Large visual objects, no calculation, high-contrast colors, and touch-friendly controls |
+| Assessment role | Formative evidence for length comparison |
+| Validation status | Draft; teacher review required |
+
+### E. Smallest to Biggest Cake
+
+| Field | Specification |
+|---|---|
+| Game ID | `sequencing:4` |
+| Catalog title | Smallest to Biggest Cake |
+| Component | `frontend/src/components/games/3-sequencing/SmallestLargestCake.tsx` |
+| Curriculum domain | Comparing and ordering by size |
+| Competency code | To be verified against the approved Kindergarten curriculum guide |
+| Competency | Arrange objects from smallest to biggest |
+| Unpacked objective | Given four cakes with increasing visual sizes, the learner builds an ordered row from the smallest cake to the biggest cake. |
+| Content | Four relative cake sizes; smallest-to-biggest order |
+| Learner action | Compare, click, place, remove, and reorder cakes |
+| Response type | Constructed sequence with visual objects |
+| Difficulty | Beginner; four objects and one fixed direction |
+| Rounds/items | 1 sequence with 4 position opportunities |
+| POI assignment | Supplemental Sequencing evidence; final POI to be assigned |
+| Cognitive level | Applying |
+| Evidence captured | Position accuracy, incorrect attempts, removals, independence, and completion |
+| Scoring | Correct positions over 4; callback reports correct items and correct items plus wrong attempts |
+| Mastery rule | Suggested draft: independently completes at least 3 of 4 placements and identifies the smallest and biggest objects |
+| Feedback | Visual error prompt and progress display; teacher reinforces smallest, bigger, and biggest vocabulary |
+| Language | English labels with highly visual cake representations; teacher may provide Filipino oral scaffolding |
+| Accessibility | Large high-contrast cake targets, no fine motor drag requirement, and touch-friendly controls |
+| Assessment role | Practice and formative evidence |
+| Validation status | Draft; teacher review required |
+
+### F. Surprise Sequencing
+
+| Field | Specification |
+|---|---|
+| Game ID | `sequencing:5` |
+| Catalog title | Surprise Sequencing |
+| Component | `frontend/src/components/games/3-sequencing/SurpriseSequencing.tsx` |
+| Curriculum domain | Sequencing numbers, visual symbols, living things, and familiar objects |
+| Competency code | To be verified against the approved Kindergarten curriculum guide |
+| Competency | Arrange items according to an indicated order or sequence rule |
+| Unpacked objective | Given a visual guide and a randomized bank of numbers, colors, animals, or fruit, the learner completes five increasingly long sequences. |
+| Content | Four sequence banks; levels of 3, 4, and 5 items; five levels total |
+| Learner action | Infer the guide, select items, and construct each sequence |
+| Response type | Constructed sequence with selected visual elements |
+| Difficulty | Developing to advanced; content bank, start position, and sequence length are randomized |
+| Rounds/items | 5 levels with 19 total position opportunities: 3, 3, 4, 4, and 5 |
+| POI assignment | Supplemental Sequencing evidence; final POI to be assigned |
+| Cognitive level | Analyzing |
+| Evidence captured | Position accuracy, sequence rule used, incorrect attempts, independence, level completion, and persistence |
+| Scoring | Correct positions over 19 possible positions; callback reports correct items and correct items plus wrong attempts |
+| Mastery rule | Suggested draft: at least 80% correct positions across five levels with no more than two teacher prompts |
+| Feedback | Visual error prompt, level progression, and score display; teacher asks the learner to name the rule used |
+| Language | English visual guides and symbols; teacher may provide Filipino oral scaffolding |
+| Accessibility | Large visual targets, no sentence reading required for the sequence itself, and randomized content requires teacher observation across attempts |
+| Assessment role | Practice and formative evidence |
+| Validation status | Draft; teacher review required |
+
+### G. Mega Animal and Vehicle Builder
+
+| Field | Specification |
+|---|---|
+| Game ID | `sequencing:6` |
+| Catalog title | Mega Animal & Vehicle Builder |
+| Component | `frontend/src/components/games/3-sequencing/AnimalVehicleBuilder.tsx` |
+| Curriculum domain | Part-to-whole sequencing and construction order |
+| Competency code | To be verified against the approved Kindergarten curriculum guide |
+| Competency | Arrange parts in the intended order to construct a recognizable whole |
+| Unpacked objective | Given five randomly selected animal or vehicle puzzles, the learner places each visual piece in order to complete the whole object. |
+| Content | Ten possible visual subjects; five selected puzzles per run; each puzzle has 3 to 6 pieces |
+| Learner action | Observe a target, select pieces, and construct the whole from ordered parts |
+| Response type | Performance or constructed sequence |
+| Difficulty | Developing to advanced; piece count and subject change by run |
+| Rounds/items | 5 puzzles with a variable total of 17 to 25 piece-position opportunities |
+| POI assignment | Supplemental Sequencing evidence; final POI to be assigned |
+| Cognitive level | Analyzing |
+| Evidence captured | Piece-position accuracy, incorrect attempts, puzzle completion, independence, and persistence |
+| Scoring | Correct piece positions over the selected puzzles; callback reports correct items and correct items plus wrong attempts |
+| Mastery rule | Suggested draft: completes at least 80% of piece positions independently across the five puzzles |
+| Feedback | Visual error prompt and completed merged image; teacher asks the learner to describe the part-to-whole relationship |
+| Language | English labels and visual prompts; the construction task is primarily nonverbal |
+| Accessibility | Large visual pieces and buttons, no drag required, and variable puzzle size should be documented during observation |
+| Assessment role | Formative performance evidence |
+| Validation status | Draft; teacher review required |
+
+### H. Pattern Academy
+
+| Field | Specification |
+|---|---|
+| Game ID | `sequencing:7` |
+| Catalog title | Pattern Academy |
+| Component | `frontend/src/components/games/3-sequencing/PatternTrainAcademy.tsx` |
+| Curriculum domain | Repeating patterns and logical sequence |
+| Competency code | To be verified against the approved Kindergarten curriculum guide |
+| Competency | Identify and complete repeating AB and ABC patterns |
+| Unpacked objective | Given a six-carriage repeating pattern with one or two missing carriages, the learner selects the item that completes the train pattern. |
+| Content | Ten levels; AB patterns in levels 1 to 5 and 9 to 10, ABC patterns in levels 6 to 8; 12 total missing-slot opportunities |
+| Learner action | Inspect the train, infer the repeating rule, and fill each missing carriage |
+| Response type | Selected response with constructed pattern completion |
+| Difficulty | Beginner to advanced; one missing slot in levels 1 to 8 and two in hard levels 9 to 10 |
+| Rounds/items | 10 levels with 12 missing-slot opportunities |
+| POI assignment | POI 15–16, provisional |
+| Cognitive level | Analyzing |
+| Evidence captured | Missing-slot accuracy, pattern rule recognition, incorrect attempts, level completion, and independence |
+| Scoring | Correct missing slots over 12 possible slots; callback reports correct items and correct items plus wrong attempts |
+| Mastery rule | Suggested draft: at least 10 of 12 missing slots correct with no more than two teacher prompts |
+| Feedback | Visual error prompt, progressive difficulty, and completion animation; teacher asks the learner to state or demonstrate the repeating rule |
+| Language | English prompts with highly visual train patterns; teacher may provide Filipino oral scaffolding |
+| Accessibility | Large choice buttons, strong visual contrast, no reading required for the pattern, and hard-mode performance should be recorded separately |
+| Assessment role | Formative evidence for pattern analysis |
+| Validation status | Draft; teacher review required |
+
+### I. Sandwich Maker
+
+| Field | Specification |
+|---|---|
+| Game ID | `sequencing:8` |
+| Catalog title | Sandwich Maker |
+| Component | `frontend/src/components/games/3-sequencing/SandwichMaker.tsx` |
+| Curriculum domain | Sequencing steps in a familiar construction routine |
+| Competency code | To be verified against the approved Kindergarten curriculum guide |
+| Competency | Arrange familiar components in the intended order to complete a routine or product |
+| Unpacked objective | Given a visual recipe target, the learner selects the bread and fillings in the exact order shown to build three sandwiches of increasing length. |
+| Content | Three levels with 3, 4, and 6 layers; bread plus randomly selected fillings |
+| Learner action | Inspect the recipe, select ingredients, and construct the sandwich in order |
+| Response type | Performance or constructed sequence |
+| Difficulty | Developing to advanced; recipe length increases across levels and fillings are randomized |
+| Rounds/items | 3 levels with 13 total layer-position opportunities |
+| POI assignment | Supplemental Sequencing evidence; final POI to be assigned |
+| Cognitive level | Applying |
+| Evidence captured | Layer-position accuracy, incorrect attempts, recipe completion, independence, and persistence |
+| Scoring | Correct layer positions over 13 possible positions; callback reports correct items and correct items plus wrong attempts |
+| Mastery rule | Suggested draft: at least 11 of 13 positions correct independently across all three recipes |
+| Feedback | Visual error prompt, recipe check marks, and completed sandwich; teacher reinforces first, next, and last language |
+| Language | English labels and visual recipe sequence; teacher may provide Filipino oral scaffolding |
+| Accessibility | Large ingredient buttons, no drag requirement, strong visual sequence guide, and no sentence reading required for the core task |
+| Assessment role | Practice and formative performance evidence |
+| Validation status | Draft; teacher review required |
+
+## 9. Per-game specification template
+
+Copy this block under each game when completing additional detailed
+specifications.
 
 ### [Game title]
 
@@ -329,7 +581,7 @@ Copy this block under each game when completing the detailed specifications.
 | Assessment role | `[instruction / practice / formative / summative evidence]` |
 | Validation status | `Draft` |
 
-## 9. Validation checklist
+## 10. Validation checklist
 
 Before the document is submitted or used for grading, confirm that:
 
@@ -349,7 +601,7 @@ Before the document is submitted or used for grading, confirm that:
 - A Kindergarten teacher, school assessment lead, and appropriate school or
   division reviewer have checked the final mapping.
 
-## 10. Implementation notes for MathVenture
+## 11. Implementation notes for MathVenture
 
 The current application records topic, game, order, score, and maximum score.
 To support this TOS fully, the assessment record should eventually be able to
@@ -360,7 +612,7 @@ The current catalog assigns one maximum point to every game. That value should
 not be used as the final TOS weight until the actual number and quality of
 evidence opportunities in each game have been reviewed.
 
-## 11. References
+## 12. References
 
 - [DepEd Revised K to 10 Curriculum](https://www.deped.gov.ph/revised-k-to-10-curriculum/)
 - [Kindergarten Curriculum Guide](https://www.deped.gov.ph/wp-content/uploads/2019/01/Kinder-CG_0.pdf)
