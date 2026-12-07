@@ -1,6 +1,6 @@
 # MathVenture Table of Specifications
 
-> **Document status:** Draft for curriculum and assessment validation
+> **Document status:** MATATAG-aligned transition draft
 > **Subject:** Numeracy / Mathematics
 > **Grade:** Kindergarten
 > **Grading period:** 1st to 4th
@@ -9,19 +9,22 @@
 
 ## 1. Purpose and use
 
-This document maps MathVenture activities to learning competencies and to the
-points/items (POIs) used in a Table of Specifications (TOS). It is a working
-alignment document, not a claim of DepEd approval.
+This document maps MathVenture activities to the MATATAG Kindergarten learning
+competencies and essential content, then to the points/items (POIs) used in a
+Table of Specifications (TOS). It is a working alignment document, not a claim
+of DepEd approval.
 
 The TOS matrix is competency-based. Games are treated as learning activities
 and sources of observable evidence; they are not automatically equivalent to
 grades or examination items. One game may support several competencies, and
 several games may support the same competency.
 
-The official curriculum version, competency wording, competency codes, item
-allocations, cognitive-level assignments, and mastery rules must be checked by
-the Kindergarten teacher and school assessment lead before submission or use
-for grading.
+The current Kindergarten basis is the MATATAG Curriculum: Kindergarten
+(August 2023). It uses thematic learning competencies and essential content,
+not the legacy `MKSC`/`MKC` code system from the 2016 guide. Item allocations,
+cognitive-level assignments, and mastery rules in this document are internal
+evidence-planning decisions and must not be treated as official DepEd grading
+weights.
 
 The topic names in this draft are MathVenture's working catalog labels. They
 must be cross-checked against the official curriculum domain or strand; a game
@@ -44,37 +47,37 @@ this definition consistently throughout the document.
 
 | Field | Entry |
 |---|---|
-| Subject | Numeracy |
+| Subject / learning area | Kindergarten integrated learning |
 | Grade | Kindergarten |
 | Grading period | 1st to 4th |
 | School year | 2025–2026 |
-| Total proposed POIs | 20 |
+| Total internal POIs | 20 |
 | Total cataloged games | 82 |
 | Last updated | 25 November 2026 |
-| Assessment basis | Game performance, teacher observation, learner work, and recorded evidence |
-| Document status | Draft for validation |
+| Assessment basis | Continuous observation, anecdotal records, portfolios, learner work, and recorded evidence |
+| Curriculum basis | MATATAG Curriculum: Kindergarten (August 2023) |
+| Document status | MATATAG-aligned transition draft |
 
-## 4. Draft summary TOS matrix
+## 4. Summary TOS matrix: MATATAG evidence plan
 
-This is a draft blueprint based on the supplied 20-item format. The item
-distribution is intentionally provisional. It must be reconciled with the
-official competency list, instructional time, and the actual tasks available
-in each game.
+This is an internal 20-POI evidence plan in the supplied school TOS format.
+The competency references use MATATAG learning competencies or essential
+content. The topic-level files provide the detailed lesson alignment.
 
 | Competencies | Time Spent / Freq. | No. of Items | Percentage | Remembering (POI) | Understanding (POI) | Applying (POI) | Analyzing (POI) | Evaluating (POI) | Creating (POI) |
 |---|---:|---:|---:|---|---|---|---|---|---|
-| Sort and classify objects according to one attribute or property, such as shape, color, or size | 3 | 3 | 15% | 1 | 2 | — | 3 | — | — |
-| Arrange objects according to a given attribute, such as size or length, and describe their relationship | 2 | 2 | 10% | — | 4 | 5 | — | — | — |
-| Count objects with one-to-one correspondence up to quantities of 10 | 3 | 3 | 15% | 6 | 7 | 8 | — | — | — |
-| Tell time by the hour and connect time with familiar routines | 2 | 2 | 10% | 9 | — | 10 | — | — | — |
-| Identify the number that comes before, after, or in between | 2 | 2 | 10% | — | 11 | 12 | — | — | — |
-| Arrange three numbers from least to greatest or greatest to least | 2 | 2 | 10% | — | — | 13 | 14 | — | — |
-| Identify and complete repeating patterns | 2 | 2 | 10% | — | — | 16 | 15 | — | — |
-| Compare two groups using more, less, or equal | 1 | 1 | 5% | — | — | — | — | 17 | — |
-| Recognize words or situations that indicate addition, such as “put together,” “add to,” or “in all” | 1 | 1 | 5% | — | 18 | — | — | — | — |
-| Recognize words or situations that indicate subtraction, such as “take away,” “less,” or “are left” | 1 | 1 | 5% | — | — | 19 | — | — | — |
-| Create an original picture using at least three colors | 1 | 1 | 5% | — | — | — | — | — | 20 |
-| **TOTAL** | **20 minutes** | **20** | **100%** | **3** | **5** | **7** | **3** | **1** | **1** |
+| **MATATAG LC 29** — Classify common objects in the environment according to colors and shapes | 3 | 3 | 15% | 1 | 2 | 3 | — | — | — |
+| **MATATAG LC 13** — Describe objects based on attributes (shapes, sizes, uses, etc.) using senses and body parts | 2 | 2 | 10% | — | 4 | 5 | — | — | — |
+| **MATATAG LC 16** — Match numerals to a set of concrete objects around me | 3 | 3 | 15% | 6 | 7 | 8 | — | — | — |
+| **MATATAG essential content — Telling time** | 2 | 2 | 10% | 9 | — | 10 | — | — | — |
+| **MATATAG essential content — Numbers (number names, quantities and symbols)** | 2 | 2 | 10% | — | 11 | 12 | — | — | — |
+| **MATATAG LC 26** — Give the correct sequence of events in a local text listened to | 2 | 2 | 10% | — | — | 13 | 14 | — | — |
+| **MATATAG LC 30** — Create own patterns using local concrete objects | 2 | 2 | 10% | — | — | 15 | 16 | — | — |
+| **MATATAG LC 17** — Compare quantities using one-to-one correspondence to determine which has more, less, or equal | 1 | 1 | 5% | — | — | — | — | 17 | — |
+| **MATATAG LC 37** — Apply basic mathematical operations (formal and non-formal applications) using locally available materials: putting together | 1 | 1 | 5% | — | 18 | — | — | — | — |
+| **MATATAG LC 37** — Apply basic mathematical operations (formal and non-formal applications) using locally available materials: taking away | 1 | 1 | 5% | — | — | 19 | — | — | — |
+| **MATATAG LC 45** — Create visual representations of simple concepts (pictographs, pictures, illustrations, etc.) | 1 | 1 | 5% | — | — | — | — | — | 20 |
+| **TOTAL** | **20 minutes** | **20** | **100%** | **3** | **5** | **8** | **2** | **1** | **1** |
 
 ### TOS validation notes
 
@@ -84,41 +87,42 @@ in each game.
   visual complexity or theme of the game.
 - The 20 POIs are assessment opportunities, not a requirement that only 20
   games may be used for instruction.
-- The revised draft deliberately includes Analyzing, Evaluating, and Creating
+- The matrix deliberately includes Analyzing, Evaluating, and Creating
   opportunities through pattern completion, comparison judgment, and the Little
-  Color Artists performance task. These assignments still require validation by
-  the Kindergarten teacher and should not be forced into a game score.
-- The added competency rows are working assessment descriptions. Replace them
-  with the exact approved curriculum wording and codes before submission.
+  Color Artists performance task. These are evidence-planning labels, not
+  official MATATAG competency categories.
+- MATATAG Kindergarten assessment is observation-based and reported
+  qualitatively; the 20 POIs organize evidence for this app and are not a
+  numeric grading rule.
 
 ## 5. Game-to-POI mapping
 
-This map connects the TOS item numbers to game activities. The POI assignments
-are placeholders until each game is play-tested and its actual rounds,
-prompts, response types, and scoring behavior are documented.
+This map connects the internal TOS item numbers to game activities. The POI
+assignments organize evidence opportunities; they do not turn game scores into
+official Kindergarten grades.
 
-| POI | Topic | Game ID | Game | Proposed evidence | Validation status |
+| POI | Topic | Game ID | Game | Proposed evidence | Evidence status |
 |---:|---|---|---|---|---|
-| 1 | Colors / Shapes | `colors:0` or `shapes:0` | Color Matching Game or Shape Matching | Identify and match an attribute | To validate |
-| 2 | Colors / Shapes | `colors:1` or `shapes:1` | Balloon Finding Game or Find the Shape | Select an object with the target attribute | To validate |
-| 3 | Shapes | `shapes:8` | Munting Eksplorador | Analyze four objects and identify the one with a different shape property | To validate |
-| 4 | Comparison | `comparison:1` | Pag-aayos ng Laki | Classify or order objects by size | To validate |
-| 5 | Sequencing | `sequencing:2` | Size Sorter | Arrange objects by size | To validate |
-| 6 | Numbers | `numbers:0` | Drag the Correct Number | Recognize the numeral connected to a quantity | To validate |
-| 7 | Numbers | `numbers:1` | Count & Match Adventure | Count objects with one-to-one correspondence | To validate |
-| 8 | Numbers | `numbers:2` | Animal Pop | Count or select a target quantity | To validate |
-| 9 | Clock | `clock:0` | Time Adventure | Identify a familiar time by the hour | To validate |
-| 10 | Clock | `clock:1` | Time Matcher | Match a clock face to a time | To validate |
-| 11 | Numbers | `numbers:5` | Deep Diver: Number Explorer | Identify the number before or after | To validate |
-| 12 | Numbers | `numbers:6` | The Magic Toy Factory | Complete a number sequence | To validate |
-| 13 | Sequencing | `sequencing:0` | Arrange Numbers | Place numbers in sequence | To validate |
-| 14 | Sequencing | `sequencing:0` | Arrange Numbers | Order three numbers from least to greatest | To validate |
-| 15 | Sequencing | `sequencing:7` | Pattern Academy | Fill missing carriages in a repeating pattern | To validate |
-| 16 | Sequencing | `sequencing:7` | Pattern Academy | Apply a repeating pattern rule to complete a train | To validate |
-| 17 | Comparison | `comparison:11` | Little Math Detectives | Judge whether a more/less/equal statement is true | To validate |
-| 18 | Addition | `addition:4` | Addition Fun | Recognize or model a “put together” situation | To validate |
-| 19 | Subtraction | `subtraction:4` | Subtraction Pop | Recognize or model a “take away” situation | To validate |
-| 20 | Colors | `colors:6` | Little Color Artists | Create an original picture using at least three colors | To validate |
+| 1 | Colors / Shapes | `colors:0` or `shapes:0` | Color Matching Game or Shape Matching | Identify and match an attribute | Internal MATATAG evidence mapping |
+| 2 | Colors / Shapes | `colors:1` or `shapes:1` | Balloon Finding Game or Find the Shape | Select an object with the target attribute | Internal MATATAG evidence mapping |
+| 3 | Shapes | `shapes:8` | Munting Eksplorador | Analyze four objects and identify the one with a different shape property | Internal MATATAG evidence mapping |
+| 4 | Comparison | `comparison:1` | Pag-aayos ng Laki | Classify or order objects by size | Internal MATATAG evidence mapping |
+| 5 | Sequencing | `sequencing:2` | Size Sorter | Arrange objects by size | Internal MATATAG evidence mapping |
+| 6 | Numbers | `numbers:0` | Drag the Correct Number | Recognize the numeral connected to a quantity | Internal MATATAG evidence mapping |
+| 7 | Numbers | `numbers:1` | Count & Match Adventure | Count objects with one-to-one correspondence | Internal MATATAG evidence mapping |
+| 8 | Numbers | `numbers:2` | Animal Pop | Count or select a target quantity | Internal MATATAG evidence mapping |
+| 9 | Clock | `clock:0` | Time Adventure | Identify a familiar time by the hour | Internal MATATAG evidence mapping |
+| 10 | Clock | `clock:1` | Time Matcher | Match a clock face to a time | Internal MATATAG evidence mapping |
+| 11 | Numbers | `numbers:5` | Deep Diver: Number Explorer | Identify the number before or after | Internal MATATAG evidence mapping |
+| 12 | Numbers | `numbers:6` | The Magic Toy Factory | Complete a number sequence | Internal MATATAG evidence mapping |
+| 13 | Sequencing | `sequencing:0` | Arrange Numbers | Place numbers in sequence | Internal MATATAG evidence mapping |
+| 14 | Sequencing | `sequencing:0` | Arrange Numbers | Order three numbers from least to greatest | Internal MATATAG evidence mapping |
+| 15 | Sequencing | `sequencing:7` | Pattern Academy | Fill missing carriages in a repeating pattern | Internal MATATAG evidence mapping |
+| 16 | Sequencing | `sequencing:7` | Pattern Academy | Apply a repeating pattern rule to complete a train | Internal MATATAG evidence mapping |
+| 17 | Comparison | `comparison:11` | Little Math Detectives | Judge whether a more/less/equal statement is true | Internal MATATAG evidence mapping |
+| 18 | Addition | `addition:4` | Addition Fun | Recognize or model a “put together” situation | Internal MATATAG evidence mapping |
+| 19 | Subtraction | `subtraction:4` | Subtraction Pop | Recognize or model a “take away” situation | Internal MATATAG evidence mapping |
+| 20 | Colors | `colors:6` | Little Color Artists | Create an original picture using at least three colors | Internal MATATAG evidence mapping |
 
 ## 6. Standard game specification
 
@@ -131,8 +135,8 @@ format is used for every topic and every game.
 | Catalog title | Learner-facing game title |
 | Component | Source component used by the game |
 | Curriculum domain | Official DepEd domain or strand |
-| Competency code | Exact code from the approved curriculum guide |
-| Competency | Exact official competency wording |
+| MATATAG competency reference | Learning competency number or essential-content reference |
+| Competency / essential content | Exact MATATAG wording |
 | Unpacked objective | Observable learner behavior beginning with “Given…” or “The learner…” |
 | Content | Mathematical concept, attribute, number range, or representation |
 | Learner action | Click, drag, match, sort, count, order, construct, or explain |
@@ -148,7 +152,7 @@ format is used for every topic and every game.
 | Language | English, Filipino, or bilingual presentation |
 | Accessibility | Audio, text, contrast, motor, timing, and device considerations |
 | Assessment role | Instruction, practice, formative evidence, or summative evidence |
-| Validation status | Draft, teacher-reviewed, revised, or approved for use |
+| MATATAG alignment status | Aligned, adapted application, or evidence-only support |
 
 ## 7. Topic and game inventory
 
@@ -293,8 +297,8 @@ topic-level TOS file. It does not create a separate TOS document for each game.
 |---|---|
 | Game ID | `[topic:order]` |
 | Component | `[source component]` |
-| Official competency code | `[to be verified]` |
-| Official competency | `[verbatim curriculum wording]` |
+| MATATAG competency reference | `[learning competency number or essential content]` |
+| Competency / essential content | `[verbatim MATATAG wording]` |
 | Unpacked objective | `[observable learner behavior]` |
 | Content and range | `[concept, attribute, or number range]` |
 | Learner action | `[what the learner does]` |
@@ -309,14 +313,14 @@ topic-level TOS file. It does not create a separate TOS document for each game.
 | Language | `[English / Filipino / bilingual]` |
 | Accessibility notes | `[audio, text, contrast, motor, timing]` |
 | Assessment role | `[instruction / practice / formative / summative evidence]` |
-| Validation status | `Draft` |
+| MATATAG alignment status | `Aligned / adapted application / evidence-only support` |
 
 ## 9. Validation checklist
 
 Before the document is submitted or used for grading, confirm that:
 
-- The official curriculum version and competency codes are recorded.
-- Every competency statement is copied accurately from the approved source.
+- The MATATAG curriculum version and learning-competency references are recorded.
+- Every competency or essential-content statement is copied accurately from the approved source.
 - Every game actually measures the competency assigned to it.
 - POIs are assigned to specific prompts, rounds, or observable performances.
 - No POI is duplicated across cognitive-level columns unless explicitly
@@ -335,7 +339,7 @@ Before the document is submitted or used for grading, confirm that:
 
 The current application records topic, game, order, score, and maximum score.
 To support this TOS fully, the assessment record should eventually be able to
-associate results with competency codes, POIs, item-level evidence, cognitive
+associate results with MATATAG competency references, POIs, item-level evidence, cognitive
 level, response type, hints, attempts, and validation status.
 
 The current catalog assigns one maximum point to every game. That value should
@@ -345,7 +349,8 @@ evidence opportunities in each game have been reviewed.
 ## 11. References
 
 - [DepEd Revised K to 10 Curriculum](https://www.deped.gov.ph/revised-k-to-10-curriculum/)
-- [Kindergarten Curriculum Guide](https://www.deped.gov.ph/wp-content/uploads/2019/01/Kinder-CG_0.pdf)
+- [MATATAG Kindergarten Curriculum Guide (August 2023)](https://depedsdolaunion.com/wp-content/uploads/2023/12/MATATAG-Kindergarten-CG.pdf)
+- [DepEd FAQs on the MATATAG Curriculum and phased implementation](https://www.deped.gov.ph/wp-content/uploads/FAQs-ON-THE-MATATAG-CURRICULUM.pdf)
 - [DepEd Order No. 47, s. 2016: Omnibus Policy on Kindergarten Education](https://www.deped.gov.ph/wp-content/uploads/2019/01/DO_s2016_47.pdf)
 - [DepEd Order No. 015, s. 2026: Revised Guidelines on Classroom Assessment, Grading System, and Awards and Recognition](https://www.deped.gov.ph/2026/06/04/june-4-2026-do-015-s-2026-revised-guidelines-on-classroom-assessment-grading-system-and-awards-and-recognition-for-the-k-to-12-basic-education-program/)
 - Supplied school Table of Specifications reference image dated 23 November 2026.
