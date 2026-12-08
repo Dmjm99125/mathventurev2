@@ -70,8 +70,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const returnToTeacherAccount = async (password: string) => {
-    await clearStudentAccount(password);
+    const restoredTeacher = await clearStudentAccount(password);
     queryClient.clear();
+    if (restoredTeacher?.role === 'teacher') setTeacherUser(restoredTeacher);
     setViewingStudent(null);
   };
 
