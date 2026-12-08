@@ -13,7 +13,7 @@ import {
   viewStudentAccount as openStudentAccount,
 } from '@/lib/auth/auth';
 import { profileFromAuthSession, type UserProfile } from '@/lib/auth/profile';
-import { buildAuthViewState, shouldApplyTeacherAuthStateChange } from '@features/auth/model/session-state';
+import { buildAuthViewState } from '@features/auth/model/session-state';
 import { loadAuthSession } from '@features/auth/session/service';
 import { AuthContext } from '@features/auth/context';
 export type { AuthContextType } from '@features/auth/context';
@@ -23,7 +23,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const queryClient = useQueryClient();
   const [teacherUser, setTeacherUser] = useState<UserProfile | null>(null);
   const [viewingStudent, setViewingStudent] = useState<UserProfile | null>(null);
-  const [hasOnlineTeacherSession, setHasOnlineTeacherSession] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchProfile = async () => {
@@ -46,7 +45,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       setTeacherUser(session.teacherUser);
       setViewingStudent(session.viewingStudent);
-      setHasOnlineTeacherSession(session.hasOnlineTeacherSession);
       if (session.useStudentAuthClient) {
         setActiveAuthClient(studentSupabase);
       } else {
@@ -56,7 +54,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.error('Error fetching profile:', err);
       setTeacherUser(null);
       setViewingStudent(null);
-      setHasOnlineTeacherSession(false);
       resetActiveAuthClient();
     } finally {
       setIsLoading(false);
@@ -70,9 +67,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const returnToTeacherAccount = async (password: string) => {
-    const restoredTeacher = await clearStudentAccount(password);
+    await clearStudentAccount(password);
     queryClient.clear();
-    if (restoredTeacher?.role === 'teacher') setTeacherUser(restoredTeacher);
     setViewingStudent(null);
   };
 
@@ -80,7 +76,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const profile = await unlockOfflineTeacher(password);
     setTeacherUser(profile);
     setViewingStudent(null);
-    setHasOnlineTeacherSession(false);
     resetActiveAuthClient();
     setIsLoading(false);
   };
@@ -88,14 +83,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     void fetchProfile();
 
-    const { data: { subscription: teacherSubscription } } = supabase.auth.onAuthStateChange((event, session) => {
+    const { data: { subscription: teacherSubscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       // Auth callbacks run while supabase-js holds its internal auth lock.
       // Do not call getSession(), getUser(), or any other async Supabase API
       // here; update from the session that the callback already provides.
       const profile = profileFromAuthSession(session);
-      if (!shouldApplyTeacherAuthStateChange(event, profile)) return;
       setTeacherUser(profile?.role === 'teacher' ? profile : null);
-      setHasOnlineTeacherSession(profile?.role === 'teacher');
       if (!profile) {
         setViewingStudent(null);
         resetActiveAuthClient();
@@ -124,7 +117,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return (
     <AuthContext.Provider value={{
       ...viewState,
-      hasOnlineTeacherSession,
       isLoading,
       refreshProfile: fetchProfile,
       viewStudentAccount,

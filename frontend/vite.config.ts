@@ -76,7 +76,6 @@ export default defineConfig(({ mode }) => {
         injectManifest: {
           globPatterns: ['**/*.{html,js,css,svg,ico,webmanifest,json,wasm}'],
           globIgnores: ['assets/**/*.{avif,gif,jpeg,jpg,mp3,mp4,ogg,png,wav,webm,webp}'],
-          maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
         },
       }),
     ],
@@ -96,12 +95,7 @@ export default defineConfig(({ mode }) => {
     },
     root: path.resolve(import.meta.dirname),
     envDir,
-    define: {
-      ...rootOnlyDefines,
-      'process.env.NEXT_PUBLIC_SUPABASE_URL': JSON.stringify(env.VITE_SUPABASE_URL ?? ''),
-      'process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY': JSON.stringify(env.VITE_SUPABASE_ANON_KEY ?? ''),
-      'process.env.NEXT_PUBLIC_BASE_PATH': JSON.stringify(isTauriBuild ? '' : env.BASE_PATH || '/'),
-    },
+    define: rootOnlyDefines,
     build: {
       outDir: path.resolve(import.meta.dirname, 'dist'),
       emptyOutDir: true,

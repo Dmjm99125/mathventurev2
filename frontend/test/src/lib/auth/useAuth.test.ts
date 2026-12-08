@@ -131,7 +131,7 @@ Deno.test("returning to teacher verifies the enrolled password offline", async (
   const teacher = { id: "teacher-1", role: "teacher" as const, full_name: "Ana Cruz" };
   await enrollOfflineDevice(teacher, "secret", store);
 
-  const restoredTeacher = await returnToTeacherAccount("secret", {
+  await returnToTeacherAccount("secret", {
     getTeacherEmail: async () => {
       throw new Error("teacher session should not be requested offline");
     },
@@ -143,7 +143,6 @@ Deno.test("returning to teacher verifies the enrolled password offline", async (
     },
   }, { store, isOffline: () => true });
 
-  assertEquals(restoredTeacher, teacher);
   assertEquals(await readOfflineSession(store), teacher);
   assertEquals(await readOfflineViewingStudent(store), null);
 });

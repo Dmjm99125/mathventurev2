@@ -25,7 +25,6 @@ describe('auth session service', () => {
       teacherUser: teacher,
       viewingStudent: student,
       useStudentAuthClient: true,
-      hasOnlineTeacherSession: true,
     });
   });
 
@@ -41,7 +40,6 @@ describe('auth session service', () => {
       teacherUser: teacher,
       viewingStudent: student,
       useStudentAuthClient: true,
-      hasOnlineTeacherSession: false,
     });
     expect(deps.getProfile).not.toHaveBeenCalled();
     expect(deps.restoreOfflineSession).toHaveBeenCalledWith({ online: false });
@@ -58,21 +56,6 @@ describe('auth session service', () => {
       teacherUser: offlineTeacher,
       viewingStudent: student,
       useStudentAuthClient: true,
-      hasOnlineTeacherSession: false,
     });
-  });
-
-  it('restores a valid offline teacher session when the online profile request fails', async () => {
-    const deps = dependencies({
-      getProfile: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
-    });
-
-    await expect(loadAuthSession(deps)).resolves.toMatchObject({
-      teacherUser: teacher,
-      viewingStudent: null,
-      useStudentAuthClient: false,
-      hasOnlineTeacherSession: false,
-    });
-    expect(deps.restoreOfflineSession).toHaveBeenCalledWith({ online: false });
   });
 });

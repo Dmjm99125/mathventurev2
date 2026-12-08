@@ -1,17 +1,14 @@
 import { assertMatch } from 'jsr:@std/assert';
 
-Deno.test('offline pack panel reports automatic download and sync status', async () => {
+Deno.test('offline pack panel exposes refresh and sync controls', async () => {
   const source = await Deno.readTextFile(
     new URL('../../../src/components/offline/OfflinePackPanel.tsx', import.meta.url),
   );
-  assertMatch(source, /All classroom records, lessons, games, images, sounds, and videos are ready offline/);
-  assertMatch(source, /packStatus === 'needs-auth'/);
-  assertMatch(source, /Sign in online with the teacher account to download or refresh classroom records\./);
-  assertMatch(source, /packStatus === 'retrying' \|\| packStatus === 'needs-auth'/);
-  assertMatch(source, /Changes sync automatically when online/);
-  assertMatch(source, /Classroom lesson and game media download progress/);
+  assertMatch(source, /Refresh classroom pack/);
+  assertMatch(source, /download automatically when you sign in/);
+  assertMatch(source, /Sync now/);
   assertMatch(source, /pending/);
-  assertMatch(source, /retrying automatically/);
+  assertMatch(source, /requires an internet connection/);
   assertMatch(source, /leaseExpiresAt/);
   assertMatch(source, /Storage:/);
 });

@@ -42,16 +42,12 @@ Deno.test('bootstrap persists the pack while retaining pending local work', asyn
 
 Deno.test('an IndexedDB-compatible classroom store survives repository recreation', async () => {
   const store = createMemoryStore();
-  const savedAt = '2026-10-18T00:00:00.000Z';
-  const firstRepository = createOfflineRepository(store, () => savedAt, () => 'operation-1');
+  const firstRepository = createOfflineRepository(store, () => '2026-10-18T00:00:00.000Z', () => 'operation-1');
 
   await bootstrapRepository(firstRepository, async () => ({
     revision: 4,
     teacher: { id: 'teacher-1', role: 'teacher', fullName: 'Teacher' },
-    classrooms: [
-      { id: 'class-1', name: 'Math' },
-      { id: 'class-2', name: 'Science' },
-    ],
+    classroom: { id: 'class-1', name: 'Math' },
     students: [],
     assignments: [{ id: 'assignment-1', name: 'Practice' }],
     attempts: [],
@@ -59,13 +55,11 @@ Deno.test('an IndexedDB-compatible classroom store survives repository recreatio
     posts: [],
     freePlaySessions: [],
     freePlayProgress: [],
-  }), () => savedAt);
+  }));
 
   const reloadedRepository = createOfflineRepository(store);
   assertEquals(await reloadedRepository.readMeta('revision'), 4);
   assertEquals(await reloadedRepository.readByKey('classrooms', 'class-1'), { id: 'class-1', name: 'Math' });
-  assertEquals(await reloadedRepository.readByKey('classrooms', 'class-2'), { id: 'class-2', name: 'Science' });
-  assertEquals(await reloadedRepository.readMeta('offlinePack'), { savedAt, classroomCount: 2 });
   assertEquals(await reloadedRepository.readByKey('assignments', 'assignment-1'), { id: 'assignment-1', name: 'Practice' });
 });
 

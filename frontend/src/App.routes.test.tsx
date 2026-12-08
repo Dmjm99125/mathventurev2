@@ -43,11 +43,7 @@ vi.mock('@features/auth/provider', () => ({
 
 vi.mock('@/lib/offline/classroom/useOfflineClassroom', () => ({
   OfflineClassroomProvider: ({ children }: { children: unknown }) => children,
-  useOfflineClassroom: () => ({
-    status: 'online', pendingCount: 0, failedCount: 0, packSavedAt: null, packClassroomCount: 0, packStatus: 'ready', packError: null,
-    mediaStatus: { state: 'ready', totalFiles: 1, completedFiles: 1, totalBytes: 1, completedBytes: 1 },
-    syncNow: vi.fn(), bootstrapNow: vi.fn(), repository: {},
-  }),
+  useOfflineClassroom: () => ({ status: 'online', pendingCount: 0, failedCount: 0, syncNow: vi.fn() }),
 }));
 
 vi.mock('@/components/layout', () => ({
@@ -130,22 +126,5 @@ describe('application route contracts', () => {
     await waitFor(() => {
       expect(screen.getByTestId(marker)).toBeInTheDocument();
     });
-  });
-
-  it('loads offline-created classroom routes from the hash in the static Tauri shell', async () => {
-    window.history.pushState({}, '', '/');
-    Object.defineProperty(window, '__TAURI_INTERNALS__', { configurable: true, value: {} });
-    try {
-      window.location.hash = '/teacher/classes/offline-class-42/students';
-      render(<App />);
-
-      await waitFor(() => {
-        expect(screen.getByTestId('teacher-class-workspace')).toBeInTheDocument();
-      });
-      expect(window.location.pathname).toBe('/');
-    } finally {
-      delete (window as Window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
-      window.location.hash = '';
-    }
   });
 });

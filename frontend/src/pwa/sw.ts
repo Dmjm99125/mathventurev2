@@ -29,14 +29,6 @@ declare let self: ServiceWorkerGlobalScope & {
 
 precacheAndRoute(self.__WB_MANIFEST);
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(self.skipWaiting());
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
-});
-
 const ACTIVE_MEDIA_KEY = 'active-media';
 const STATUS_KEY = 'media-status';
 const MEDIA_CACHE_PREFIX = 'mathventure-free-play-media';
@@ -104,50 +96,6 @@ async function readStatus(): Promise<MediaDownloadStatus> {
   return (await readMetadata<MediaDownloadStatus>(STATUS_KEY)) ?? emptyStatus;
 }
 
-async function inspectMediaCache(
-  manifest: FreePlayMediaManifest,
-  cacheName: string,
-): Promise<MediaDownloadStatus> {
-  const mediaCache = await caches.open(cacheName);
-  const completedUrls = new Set<string>();
-  for (const entry of manifest.entries) {
-    const cached = await mediaCache.match(entry.url);
-    if (cached?.ok) completedUrls.add(entry.url);
-  }
-  return buildMediaDownloadStatus(manifest, completedUrls);
-}
-
-async function readLocalMediaStatus(): Promise<MediaDownloadStatus> {
-  const savedStatus = await readStatus();
-  const activeMedia = await readMetadata<ActiveMediaRecord>(ACTIVE_MEDIA_KEY);
-  if (!activeMedia) {
-    return savedStatus.state === 'ready'
-      ? { ...savedStatus, state: 'error', errorMessage: 'Offline lesson and game files are missing. Reconnect to restore them.' }
-      : savedStatus;
-  }
-
-  const cachedManifestResponse = await matchPrecache(MEDIA_MANIFEST_URL);
-  if (!cachedManifestResponse) return savedStatus;
-  const cachedManifest: unknown = await cachedManifestResponse.json().catch(() => null);
-  if (!isFreePlayMediaManifest(cachedManifest)) return savedStatus;
-
-  if (activeMedia.version !== cachedManifest.version) {
-    return {
-      ...buildMediaDownloadStatus(cachedManifest, new Set()),
-      state: 'update-available',
-    };
-  }
-
-  const actualStatus = await inspectMediaCache(cachedManifest, activeMedia.cacheName);
-  return actualStatus.state === 'ready'
-    ? actualStatus
-    : {
-        ...actualStatus,
-        state: 'error',
-        errorMessage: 'Some offline lesson and game files are missing. Reconnect to restore them.',
-      };
-}
-
 async function saveStatus(status: MediaDownloadStatus): Promise<void> {
   await writeMetadata({ key: STATUS_KEY, value: status });
 }
@@ -208,10 +156,10 @@ function readableError(error: unknown): string {
 }
 
 async function runMediaDownload(clientId: string | undefined, requestId: string): Promise<void> {
-  let progressStatus = emptyStatus;
+  const statusBeforeDownload = await readStatus();
+  let progressStatus = statusBeforeDownload;
 
   try {
-    progressStatus = await readStatus();
     const manifest = await fetchMediaManifest();
     const stagingCacheName = createStagingMediaCacheName(manifest.version);
     const stagingCache = await caches.open(stagingCacheName);
@@ -273,8 +221,8 @@ async function runMediaDownload(clientId: string | undefined, requestId: string)
       state: 'error',
       errorMessage: readableError(error),
     };
-    await saveStatus(status).catch(() => undefined);
-    await postToClients({ type: 'MEDIA_ERROR', requestId, status }, clientId).catch(() => undefined);
+    await saveStatus(status);
+    await postToClients({ type: 'MEDIA_ERROR', requestId, status }, clientId);
   } finally {
     downloadAbortController = null;
   }
@@ -285,30 +233,14 @@ async function startMediaDownload(clientId: string | undefined, requestId: strin
     downloadPromise = runMediaDownload(clientId, requestId).finally(() => {
       downloadPromise = null;
     });
-    await downloadPromise;
-    return;
   }
-
-  // A second tab can join an automatic teacher download that Free Play started.
-  // Resolve that tab's request when the shared download finishes.
   await downloadPromise;
-  let status: MediaDownloadStatus;
-  try {
-    status = await readStatus();
-  } catch (error) {
-    status = { ...emptyStatus, state: 'error', errorMessage: readableError(error) };
-  }
-  await postToClients(
-    status.state === 'error'
-      ? { type: 'MEDIA_ERROR', requestId, status }
-      : { type: 'MEDIA_STATUS', requestId, status },
-    clientId,
-  ).catch(() => undefined);
 }
 
 async function checkForMediaUpdate(): Promise<MediaDownloadStatus> {
   const manifest = await fetchMediaManifest();
   const activeMedia = await readMetadata<ActiveMediaRecord>(ACTIVE_MEDIA_KEY);
+  const savedStatus = await readStatus();
 
   if (!activeMedia) {
     return {
@@ -329,12 +261,17 @@ async function checkForMediaUpdate(): Promise<MediaDownloadStatus> {
     };
   }
 
-  return inspectMediaCache(manifest, activeMedia.cacheName);
+  return savedStatus.state === 'ready'
+    ? savedStatus
+    : {
+        ...buildMediaDownloadStatus(manifest, new Set(manifest.entries.map((entry) => entry.url))),
+        state: 'ready',
+      };
 }
 
 async function handleWorkerMessage(message: FreePlayWorkerRequest, clientId?: string): Promise<void> {
   if (message.type === 'GET_MEDIA_STATUS') {
-    let status = await readLocalMediaStatus();
+    let status = await readStatus();
     if (!status.totalFiles) {
       try {
         status = await checkForMediaUpdate();
@@ -343,7 +280,6 @@ async function handleWorkerMessage(message: FreePlayWorkerRequest, clientId?: st
         // The shell can still open when the manifest is temporarily unavailable.
       }
     }
-    await saveStatus(status).catch(() => undefined);
     await broadcastStatus(status, message.requestId, clientId);
     return;
   }

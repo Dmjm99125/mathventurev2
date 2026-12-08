@@ -76,14 +76,7 @@ vi.mock('@/lib/offline/classroom/useOfflineClassroom', () => ({
     status: 'online',
     pendingCount: 0,
     failedCount: 0,
-    packSavedAt: null,
-    packClassroomCount: 0,
-    packStatus: 'ready',
-    packError: null,
-    mediaStatus: { state: 'ready', totalFiles: 1, completedFiles: 1, totalBytes: 1, completedBytes: 1 },
     syncNow: vi.fn(),
-    bootstrapNow: vi.fn(),
-    repository: {},
   }),
 }));
 

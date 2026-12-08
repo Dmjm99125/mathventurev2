@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { useAuth } from '@/lib/auth';
-import { rememberTeacherReturnPath } from './model/student-return';
 
 export function useTeacherStudentAccountActions() {
   const { viewStudentAccount, viewingStudent } = useAuth();
-  const [location, setLocation] = useLocation();
+  const [, setLocation] = useLocation();
   const [viewError, setViewError] = useState<string | null>(null);
   const [viewingStudentId, setViewingStudentId] = useState<string | null>(null);
 
@@ -14,7 +13,6 @@ export function useTeacherStudentAccountActions() {
     setViewingStudentId(studentId);
     try {
       await viewStudentAccount(studentId);
-      rememberTeacherReturnPath(location);
       setLocation('/student');
     } catch (caught) {
       setViewError(

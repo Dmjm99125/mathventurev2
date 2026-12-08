@@ -1,17 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildAuthViewState, isAuthReadyForData, shouldApplyTeacherAuthStateChange } from '@features/auth/model/session-state';
+import { buildAuthViewState, isAuthReadyForData } from '@features/auth/model/session-state';
 import { profileFromAuthSession } from './profile';
 
 const teacher = { id: 'teacher-1', role: 'teacher' as const, full_name: 'Ana Teacher' };
 const student = { id: 'student-1', role: 'student' as const, full_name: 'Bela Student' };
 
 describe('authentication view state', () => {
-  it('does not let an empty initial Supabase session clear a restored offline teacher', () => {
-    expect(shouldApplyTeacherAuthStateChange('INITIAL_SESSION', null)).toBe(false);
-    expect(shouldApplyTeacherAuthStateChange('SIGNED_OUT', null)).toBe(true);
-    expect(shouldApplyTeacherAuthStateChange('SIGNED_IN', teacher)).toBe(true);
-  });
-
   it('does not enable protected data while auth is loading or signed out', () => {
     expect(isAuthReadyForData(true, teacher)).toBe(false);
     expect(isAuthReadyForData(false, null)).toBe(false);

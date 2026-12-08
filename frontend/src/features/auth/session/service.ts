@@ -4,7 +4,6 @@ export type AuthSessionResult = {
   teacherUser: UserProfile | null;
   viewingStudent: UserProfile | null;
   useStudentAuthClient: boolean;
-  hasOnlineTeacherSession: boolean;
 };
 
 export type AuthSessionDependencies = {
@@ -35,31 +34,14 @@ export async function loadAuthSession({
       teacherUser: offlineSession,
       viewingStudent: offlineSession && selectedStudent?.role === 'student' ? selectedStudent : null,
       useStudentAuthClient: offlineSession !== null && selectedStudent?.role === 'student',
-      hasOnlineTeacherSession: false,
     };
   }
 
-  const [profileResult, studentSessionResult, offlineSession] = await Promise.all([
-    getProfile().then((profile) => ({ profile }), (error: unknown) => ({ error })),
-    getStudentSession().catch(() => ({ session: null })),
+  const [profile, studentSessionResult, offlineSession] = await Promise.all([
+    getProfile(),
+    getStudentSession(),
     readOfflineSession(),
   ]);
-
-  if ('error' in profileResult) {
-    const [teacherUser, selectedStudent] = await Promise.all([
-      restoreOfflineSession({ online: false }),
-      readOfflineViewingStudent(),
-    ]);
-    const viewingStudent = teacherUser && selectedStudent?.role === 'student' ? selectedStudent : null;
-    return {
-      teacherUser,
-      viewingStudent,
-      useStudentAuthClient: viewingStudent !== null,
-      hasOnlineTeacherSession: false,
-    };
-  }
-
-  const { profile } = profileResult;
   const teacherUser = profile?.role === 'teacher' ? profile : offlineSession;
   const studentProfile = profileFromSession(studentSessionResult.session);
   const viewingStudent = teacherUser && studentProfile?.role === 'student' ? studentProfile : null;
@@ -68,6 +50,5 @@ export async function loadAuthSession({
     teacherUser,
     viewingStudent,
     useStudentAuthClient: viewingStudent !== null,
-    hasOnlineTeacherSession: profile?.role === 'teacher',
   };
 }

@@ -3,23 +3,16 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OfflineRepository } from '@/lib/offline/classroom/repository';
-import { createMemoryStore } from '@/lib/offline/classroom/memoryStore';
-import { createOfflineRepository } from '@/lib/offline/classroom/repository';
 
 const mocks = vi.hoisted(() => ({
   assignmentQuiz: vi.fn(),
   listAssignments: vi.fn(),
-  restoreOfflineSession: vi.fn(),
   useAuth: vi.fn(),
   useOfflineClassroom: vi.fn(),
 }));
 
 vi.mock('@/lib/auth', () => ({
   useAuth: mocks.useAuth,
-}));
-
-vi.mock('@/lib/auth/auth', () => ({
-  restoreOfflineSession: mocks.restoreOfflineSession,
 }));
 
 vi.mock('@/lib/api/client', () => ({
@@ -55,7 +48,6 @@ describe('assignment classroom offline fallback', () => {
       } as unknown as OfflineRepository,
     });
     mocks.listAssignments.mockRejectedValue(new TypeError('Failed to fetch'));
-    mocks.restoreOfflineSession.mockResolvedValue({ id: 'teacher-1', role: 'teacher', full_name: 'Teacher' });
   });
 
   afterEach(() => {
@@ -75,34 +67,6 @@ describe('assignment classroom offline fallback', () => {
       assignments: [],
       page: { nextCursor: null, hasMore: false },
     });
-  });
-
-  it('loads a saved class assignment when auth context is empty and online requests fail', async () => {
-    const repository = createOfflineRepository(createMemoryStore());
-    await repository.putSnapshot('classrooms', [{
-      id: 'class-1',
-      name: 'Pilot Testing',
-      created_at: '2026-11-21T00:00:00.000Z',
-      archived_at: null,
-    }]);
-    await repository.putSnapshot('assignments', [{
-      id: 'assignment-1',
-      class_id: 'class-1',
-      lesson_id: 'fractions',
-      name: 'Fractions practice',
-      created_at: '2026-11-21T00:00:00.000Z',
-    }]);
-    mocks.useAuth.mockReturnValue({ user: null, isLoading: false });
-    mocks.useOfflineClassroom.mockReturnValue({ repository });
-
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const wrapper = ({ children }: { children: ReactNode }) => (
-      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-    );
-    const { result } = renderHook(() => useAssignments('class-1'), { wrapper });
-
-    await waitFor(() => expect(result.current.data?.pages[0]?.assignments[0]?.name).toBe('Fractions practice'));
-    expect(mocks.restoreOfflineSession).toHaveBeenCalledWith({ online: false });
   });
 
   it('uses cached not-started quiz state when the server fetch fails', async () => {

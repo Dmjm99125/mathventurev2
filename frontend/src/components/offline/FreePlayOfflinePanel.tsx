@@ -68,7 +68,7 @@ export function FreePlayOfflinePanel() {
             </div>
           </div>
           <p className="mt-5 max-w-xl text-base font-semibold leading-7 text-muted-foreground">
-            Signed-in teacher accounts download the complete lesson and game media library automatically. Guests can save every Free Play image, sound, and video here.
+            Save every Free Play image, sound, and video on this device. Nothing downloads until a parent chooses to start it.
           </p>
 
           {!isSupported ? (
@@ -155,7 +155,7 @@ export function FreePlayOfflinePanel() {
             </p>
           </div>
           <p className="mt-6 text-sm font-semibold leading-6 text-muted-foreground">
-            Classroom quizzes and progress save offline after sign-in and sync automatically when you reconnect.
+            Free Play stays local. Quizzes and teacher progress still need an internet connection.
           </p>
         </div>
       </div>

@@ -4,32 +4,6 @@ import { createOfflineRepository } from '../../../../../src/lib/offline/classroo
 import { createMemorySqlite } from '../../../../../src/lib/offline/sqlite/memoryAdapter.ts';
 import type { OfflineStore } from '../../../../../src/lib/offline/classroom/store.ts';
 
-Deno.test('persisting a complete teacher snapshot records its own saved time and class count', async () => {
-  const savedAt = '2026-12-08T11:50:18.000Z';
-  const repository = createOfflineRepository(createMemoryStore(), () => savedAt);
-
-  await repository.persistBootstrap({
-    revision: 17,
-    teacher: { id: 'teacher-1', role: 'teacher', fullName: 'Teacher' },
-    classrooms: [
-      { id: 'class-1', name: 'Year 1' },
-      { id: 'class-2', name: 'Year 2' },
-    ],
-    students: [],
-    assignments: [],
-    attempts: [],
-    gameResults: [],
-    posts: [],
-    freePlaySessions: [],
-    freePlayProgress: [],
-  });
-
-  assertEquals(await repository.readMeta('offlinePack'), {
-    savedAt,
-    classroomCount: 2,
-  });
-});
-
 Deno.test('local mutation is visible immediately and creates one pending outbox entry', async () => {
   const repository = createOfflineRepository(
     createMemoryStore(),

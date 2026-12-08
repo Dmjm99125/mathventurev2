@@ -29,13 +29,13 @@ MathVenture is an interactive, gamified math learning platform designed for youn
 
 ### Offline classroom use
 
-After one successful online teacher login, the classroom pack downloads automatically and the installed PWA can continue working without internet. Class creation and renaming, assignments, roster changes, posts, quiz checkpoints, attempts, dashboards, authenticated Free Play progress, and cached student switching are saved in SQLite or IndexedDB locally and synchronized automatically when online. Pack downloads and queued changes retry automatically after connection failures. The first online login starts a sliding seven-day lease; force-reloads do not extend it. Registration, initial login, teacher account changes, and class archive/unarchive still require internet; offline prompts say **check internet connection as this is online-only**. See [Offline classroom operation](docs/offline-classroom.md).
+After one successful online teacher login and classroom-pack download, the installed PWA can continue working without internet. Class creation and renaming, assignments, roster changes, posts, quiz checkpoints, attempts, dashboards, authenticated Free Play progress, and cached student switching are saved in SQLite or IndexedDB locally and synchronized later with **Sync now**. The first online login starts a sliding seven-day lease; force-reloads do not extend it. Registration, initial login, teacher account changes, and class archive/unarchive still require internet; offline prompts say **check internet connection as this is online-only**. See [Offline classroom operation](docs/offline-classroom.md).
 
 ---
 
 ## 🛠️ Technology Stack
 
-*   **Frontend Framework:** Next.js static export + React 19 + TypeScript
+*   **Frontend Framework:** React 19 + TypeScript + Vite 6
 *   **Styling:** Tailwind CSS v4 + Vanilla CSS
 *   **UI Components:** Radix UI primitives, Lucide Icons, and Framer Motion (for fluid animations)
 *   **Routing:** Wouter (lightweight React router)
@@ -50,7 +50,7 @@ After one successful online teacher login, the classroom pack downloads automati
 
 ```text
 mathventure/
-├── frontend/            # Next.js app shell, React app, assets, tests, and tooling
+├── frontend/            # React, Vite, assets, tests, and frontend tooling
 │   ├── src/             # Application source and PWA code
 │   ├── public/          # Browser-served assets and media
 │   ├── test/            # Frontend tests
@@ -99,17 +99,11 @@ The frontend does not contain a transport encryption key and does not wrap app-d
    ```bash
    npm run dev
    ```
-   Open your browser and navigate to `http://localhost:3000` to view the application.
+   Open your browser and navigate to `http://localhost:5173` to view the application.
 
 5. **Build the frontend for production:**
    ```bash
    npm run build
-   ```
-
-   Preview the exported static app and run its route/asset smoke check with:
-   ```bash
-   npm run serve
-   npm run verify:export --prefix frontend
    ```
 
 The root scripts delegate to the self-contained `frontend/` project. You can

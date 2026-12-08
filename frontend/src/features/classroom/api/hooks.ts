@@ -1,6 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
-import { resolveOfflineReadUser } from '@/lib/auth/offline-read';
 import { isAuthReadyForData } from '@features/auth/model/session-state';
 import {
   api,
@@ -10,9 +9,8 @@ import {
   type TeacherClassroomSummary,
   type TeacherClassesListResponse,
 } from '@/lib/api/client';
-import type { TeacherAddStudentDraft, TeacherAddStudentsResult } from '@/lib/teacher/add-students';
+import type { TeacherAddStudentDraft } from '@/lib/teacher/add-students';
 import { useOfflineClassroom } from '@/lib/offline/classroom/useOfflineClassroom';
-import type { OfflineRepository } from '@/lib/offline/classroom/repository';
 import {
   addOfflineStudents,
   createOfflineClass,
@@ -32,20 +30,6 @@ import {
 
 function browserIsOffline(): boolean {
   return typeof navigator !== 'undefined' && navigator.onLine === false;
-}
-
-async function cacheTeacherClassrooms(repository: OfflineRepository, classrooms: TeacherClassSummary[]) {
-  if (classrooms.length === 0) return;
-  try {
-    await repository.putSnapshot('classrooms', classrooms.map((classroom) => ({
-      id: classroom.id,
-      name: classroom.name,
-      created_at: classroom.createdAt,
-      archived_at: classroom.archivedAt,
-    })));
-  } catch (error) {
-    console.warn('Could not save the online classroom list for offline use.', error);
-  }
 }
 
 function toLegacyClassesResponse(input: {
@@ -76,17 +60,14 @@ function toLegacyClassesResponse(input: {
 }
 
 export function useClasses() {
-  const { user, teacherUser, isLoading } = useAuth();
-  const { repository, bootstrapNow } = useOfflineClassroom();
+  const { user, isLoading } = useAuth();
+  const { repository } = useOfflineClassroom();
 
   return useQuery({
     queryKey: classroomKeys.all(),
     queryFn: async () => {
-      const activeUser = await resolveOfflineReadUser(
-        teacherUser?.role === 'teacher' ? teacherUser : user?.role === 'teacher' ? user : null,
-      );
-      if (activeUser) {
-        if (activeUser.role === 'teacher') {
+      if (user) {
+        if (user.role === 'teacher') {
           const cachedClasses = await readOfflineTeacherClasses(repository);
           const pendingClassIds = new Set(await readPendingClassMutationIds(repository));
           if (browserIsOffline()) {
@@ -107,16 +88,13 @@ export function useClasses() {
                 classes: serverData.classes ?? [],
                 archivedClasses: serverData.archivedClasses ?? [],
               } satisfies TeacherClassesListResponse;
-              const result = pendingClassIds.size > 0
+              return pendingClassIds.size > 0
                 ? mergePendingTeacherClasses(cachedClasses, remote, pendingClassIds)
                 : remote;
-              await cacheTeacherClassrooms(repository, [...result.classes, ...result.archivedClasses]);
-              void bootstrapNow({ teacherId: activeUser.id, authenticatedRequest: true }).catch(() => undefined);
-              return result;
             },
           });
         }
-        const cached = await readOfflineClassroom(repository, activeUser.role);
+        const cached = await readOfflineClassroom(repository, user.role);
         return loadOnlineFirst({
           isOffline: browserIsOffline(),
           readCache: async () => cached || browserIsOffline() ? toLegacyClassesResponse({ classroom: cached }) : null,
@@ -135,34 +113,23 @@ export function useClasses() {
       }
       return toLegacyClassesResponse({ classroom: data.classroom ?? null });
     },
-    enabled: !isLoading || browserIsOffline(),
+    enabled: isAuthReadyForData(isLoading, user),
   });
 }
 
 export function useTeacherClassroom(classId?: string) {
-  const { user, teacherUser, isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
   const { repository } = useOfflineClassroom();
 
   return useQuery({
     queryKey: classroomKeys.teacher(classId ?? null),
     queryFn: async () => {
       if (!classId) return { classroom: null };
-      const activeUser = await resolveOfflineReadUser(
-        teacherUser?.role === 'teacher' ? teacherUser : user?.role === 'teacher' ? user : null,
-      );
-      if (activeUser?.role === 'teacher') {
+      if (user) {
         const cached = await readOfflineClassroom(repository, 'teacher', classId);
         const cachedTeacher = cached && 'studentCount' in cached ? cached as TeacherClassSummary : null;
         const pendingClassIds = new Set(await readPendingClassMutationIds(repository));
-        if (browserIsOffline()) {
-          if (!cachedTeacher || cachedTeacher.id !== classId) {
-            const savedClassIds = (await repository.readCollection('classrooms'))
-              .flatMap((classroom) => typeof classroom.id === 'string' ? [classroom.id] : []);
-            throw new Error(`Offline classroom lookup missed ID ${classId}. Saved classroom IDs: ${savedClassIds.join(', ') || 'none'}.`);
-          }
-          return { classroom: cachedTeacher };
-        }
-        if (pendingClassIds.has(classId)) return { classroom: cachedTeacher && cachedTeacher.id === classId ? cachedTeacher : null };
+        if (browserIsOffline() || pendingClassIds.has(classId)) return { classroom: cachedTeacher && cachedTeacher.id === classId ? cachedTeacher : null };
 
         const data = await loadOnlineFirst<TeacherClassesListResponse>({
           isOffline: false,
@@ -174,12 +141,10 @@ export function useTeacherClassroom(classId?: string) {
           },
           readServer: async () => {
             const serverData = await api.classes.list();
-            const result = {
+            return {
               classes: serverData.classes ?? [],
               archivedClasses: serverData.archivedClasses ?? [],
             };
-            await cacheTeacherClassrooms(repository, [...result.classes, ...result.archivedClasses]);
-            return result;
           },
         });
         const classrooms = [...(data.classes ?? []), ...(data.archivedClasses ?? [])];
@@ -189,7 +154,7 @@ export function useTeacherClassroom(classId?: string) {
       const classrooms = [...(data.classes ?? []), ...(data.archivedClasses ?? [])];
       return { classroom: classrooms.find((classroom) => classroom.id === classId) ?? null };
     },
-    enabled: Boolean(classId) && (!isLoading || browserIsOffline()),
+    enabled: Boolean(classId) && isAuthReadyForData(isLoading, user),
   });
 }
 
@@ -223,28 +188,23 @@ export function useStudentClassroom() {
 }
 
 export function useClassRoster(classId?: string) {
-  const { user, teacherUser, isLoading } = useAuth();
+  const { user, isLoading } = useAuth();
   const { repository } = useOfflineClassroom();
 
   return useInfiniteQuery({
     queryKey: classroomKeys.roster(classId ?? null),
     queryFn: async ({ pageParam }) => {
-      const activeUser = await resolveOfflineReadUser(
-        teacherUser?.role === 'teacher' ? teacherUser : user?.role === 'teacher' ? user : null,
-      );
       const cached = await readOfflineRoster(repository, classId);
-      const hasClassroom = activeUser?.role === 'teacher'
-        ? await readOfflineClassroom(repository, 'teacher', classId)
-        : null;
+      const hasClassroom = await readOfflineClassroom(repository, 'teacher', classId);
       return loadOnlineFirst({
         isOffline: browserIsOffline(),
-        readCache: async () => hasClassroom ? cached : null,
+        readCache: async () => hasClassroom || browserIsOffline() ? cached : null,
         readServer: () => api.classes.roster(classId!, { cursor: pageParam }),
       });
     },
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.page.hasMore ? lastPage.page.nextCursor : undefined,
-    enabled: Boolean(classId) && (!isLoading || browserIsOffline()),
+    enabled: Boolean(classId) && isAuthReadyForData(isLoading, user),
   });
 }
 
@@ -349,11 +309,7 @@ export function useAddStudentsToClass() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { repository, syncNow } = useOfflineClassroom();
-  return useMutation<
-    TeacherAddStudentsResult | { createdCount: number; syncState: 'pending' },
-    Error,
-    { classId: string; students: TeacherAddStudentDraft[] }
-  >({
+  return useMutation({
     mutationFn: ({ classId, students }: { classId: string; students: TeacherAddStudentDraft[] }) => {
       if (user) {
         return addOfflineStudents(repository, user.id, classId, students).then((result) => {

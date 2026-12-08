@@ -399,19 +399,19 @@ export async function returnToTeacherAccount(
   password: string,
   deps: TeacherReturnDeps = defaultTeacherReturnDeps,
   options: TeacherReturnOptions = {},
-): Promise<UserProfile | null> {
+) {
   if (!password.trim()) {
     throw new Error('Teacher password is required.');
   }
 
   const useOfflineTeacherReturn = options.isOffline?.() ?? !isBrowserOnline();
   if (useOfflineTeacherReturn) {
-    const teacherProfile = await offlineSignIn(password, options.store);
+    await offlineSignIn(password, options.store);
     resetActiveAuthClient();
     await persistOfflineViewingStudent(null, options.store).catch((error: unknown) => {
       console.warn('Offline student view cleanup skipped', error);
     });
-    return teacherProfile;
+    return;
   }
 
   try {
@@ -431,18 +431,15 @@ export async function returnToTeacherAccount(
     await persistOfflineViewingStudent(null).catch((error: unknown) => {
       console.warn('Offline student view cleanup skipped', error);
     });
-    const teacherProfile = await readOfflineSession(options.store).catch(() => null);
-    return teacherProfile?.role === 'teacher' ? teacherProfile : null;
   } catch (error) {
     const canUseOfflineFallback = isNetworkFailure(error)
       || (error instanceof Error && error.message === 'Teacher session unavailable.');
     if (!canUseOfflineFallback) throw error;
-    const teacherProfile = await offlineSignIn(password, options.store);
+    await offlineSignIn(password, options.store);
     resetActiveAuthClient();
     await persistOfflineViewingStudent(null, options.store).catch((cleanupError: unknown) => {
       console.warn('Offline student view cleanup skipped', cleanupError);
     });
-    return teacherProfile;
   }
 }
 

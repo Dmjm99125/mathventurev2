@@ -24,7 +24,5 @@ If the download is interrupted, choose **Retry download**. Completed files remai
 
 - Service workers require HTTPS in production; `localhost` is also supported for local testing.
 - The deployed origin must serve `/sw.js`, `/manifest.webmanifest`, `/icons/mathventure-192.svg`, `/icons/mathventure-512.svg`, and `/free-play-media-manifest.json` from the same origin as the app.
-- The Next.js static export is published from `frontend/out`. Hosting rewrites must send extensionless app routes to `index.html`, while missing chunks and media return 404. Keep the configured cross-origin isolation headers so SQLite WASM can use OPFS where supported.
 - The production build generates the media manifest from the actual `public/assets` files. Do not hand-edit the generated manifest or move media behind a different origin without updating the worker design.
-- After building, run `npm run verify:export --prefix frontend` to check direct classroom URLs, JavaScript chunks, `/sw.js`, the generated media manifest, SQLite WASM, isolation headers, and 404 responses for missing assets.
 - Verify the production build manually on a supported mobile browser: install the PWA, download the library, disable network access, reload Free Play, play audio, open images, and seek in a cached video.

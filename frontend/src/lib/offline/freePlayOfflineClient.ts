@@ -107,7 +107,7 @@ export function createFreePlayOfflineClient(
       globalThis.clearTimeout(request.timeoutId);
     }
 
-    if (message.type === 'MEDIA_ERROR') {
+    if (message.type === 'MEDIA_ERROR' || message.status.state === 'error') {
       request.reject(messageError(message.status));
     } else {
       request.resolve(message.status);

@@ -1,7 +1,8 @@
+# Netlify entrypoint for the frontend project.
 [build]
   base = "frontend"
   command = "npm run build"
-  publish = "out"
+  publish = "dist"
 
 [build.environment]
   NODE_VERSION = "22.23.4"
@@ -11,56 +12,6 @@
   [headers.values]
     Cross-Origin-Opener-Policy = "same-origin"
     Cross-Origin-Embedder-Policy = "require-corp"
-
-[[redirects]]
-  from = "/_next/*"
-  to = "/404.html"
-  status = 404
-
-[[redirects]]
-  from = "/assets/*"
-  to = "/404.html"
-  status = 404
-
-[[redirects]]
-  from = "/icons/*"
-  to = "/404.html"
-  status = 404
-
-[[redirects]]
-  from = "/sw.js"
-  to = "/404.html"
-  status = 404
-
-[[redirects]]
-  from = "/*.js"
-  to = "/404.html"
-  status = 404
-
-[[redirects]]
-  from = "/*.css"
-  to = "/404.html"
-  status = 404
-
-[[redirects]]
-  from = "/*.wasm"
-  to = "/404.html"
-  status = 404
-
-[[redirects]]
-  from = "/*.json"
-  to = "/404.html"
-  status = 404
-
-[[redirects]]
-  from = "/*.webmanifest"
-  to = "/404.html"
-  status = 404
-
-[[redirects]]
-  from = "/*.svg"
-  to = "/404.html"
-  status = 404
 
 [[redirects]]
   from = "/*"

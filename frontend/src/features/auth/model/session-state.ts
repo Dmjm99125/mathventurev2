@@ -14,10 +14,6 @@ export function isAuthReadyForData(
   return !isLoading && user !== null;
 }
 
-export function shouldApplyTeacherAuthStateChange(event: string, profile: UserProfile | null): boolean {
-  return event !== 'INITIAL_SESSION' || profile !== null;
-}
-
 export function buildAuthViewState(
   teacherUser: UserProfile | null,
   viewingStudent: UserProfile | null,

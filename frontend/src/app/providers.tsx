@@ -1,12 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Router as WouterRouter } from 'wouter';
-import { useHashLocation } from 'wouter/use-hash-location';
 
 import { AuthProvider, useAuth } from '@features/auth/provider';
 import { LanguageProvider } from '@features/i18n/provider';
 import { OfflineClassroomProvider } from '@/lib/offline/classroom/useOfflineClassroom';
 import { AppRoutes } from '@app/routes';
-import { isTauriRuntime } from '@/lib/offline/sqlite/platform';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,18 +16,14 @@ const queryClient = new QueryClient({
 });
 
 function AuthenticatedApp() {
-  const { teacherUser, hasOnlineTeacherSession } = useAuth();
+  const { teacherUser } = useAuth();
 
   return (
-    <OfflineClassroomProvider
-      teacherId={teacherUser?.id ?? null}
-      hasOnlineTeacherSession={hasOnlineTeacherSession}
-    >
+    <OfflineClassroomProvider teacherId={teacherUser?.id ?? null}>
       <LanguageProvider>
-        <WouterRouter
-          hook={isTauriRuntime() ? useHashLocation : undefined}
-          base={(process.env.NEXT_PUBLIC_BASE_PATH ?? '').replace(/\/$/, '')}
-        >
+        <WouterRouter base={((import.meta as ImportMeta & {
+          env?: Record<string, string | undefined>;
+        }).env?.BASE_URL ?? '').replace(/\/$/, '')}>
           <AppRoutes />
         </WouterRouter>
       </LanguageProvider>
