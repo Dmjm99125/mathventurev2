@@ -78,7 +78,13 @@ function createLegacyOfflineRepository(
 ): OfflineRepository {
   const readCollection = async (storeName: OfflineEntityName) => {
     const records = await store.getAll(storeName);
-    return records.map((record) => record.value as Record<string, unknown>);
+    return records.map((record) => {
+      const value = record.value as Record<string, unknown>;
+      if (storeName !== 'meta' && value && typeof value === 'object' && typeof value.id !== 'string') {
+        return { ...value, id: record.key };
+      }
+      return value;
+    });
   };
 
   return {
@@ -172,6 +178,10 @@ function createLegacyOfflineRepository(
         }
         await transactionStore.put('meta', { key: 'revision', value: snapshot.revision });
         await transactionStore.put('meta', { key: 'lastSyncedAt', value: syncedAt });
+        await transactionStore.put('meta', {
+          key: 'offlinePack',
+          value: { savedAt: syncedAt, classroomCount: classroomRows.length },
+        });
       });
     },
     async applyMutation(input) {
@@ -756,8 +766,14 @@ function createSqliteRepository(
         }
         await tx.execute('delete from app_meta where key = ?', ['revision']);
         await tx.execute('delete from app_meta where key = ?', ['lastSyncedAt']);
+        await tx.execute('delete from app_meta where key = ?', ['offlinePack']);
         await tx.execute('insert into app_meta (key, value, updated_at) values (?, ?, ?)', ['revision', sqliteJson(snapshot.revision), syncedAt]);
         await tx.execute('insert into app_meta (key, value, updated_at) values (?, ?, ?)', ['lastSyncedAt', sqliteJson(syncedAt), syncedAt]);
+        await tx.execute('insert into app_meta (key, value, updated_at) values (?, ?, ?)', [
+          'offlinePack',
+          sqliteJson({ savedAt: syncedAt, classroomCount: (snapshot.classrooms ?? []).length }),
+          syncedAt,
+        ]);
       });
     },
     async applyMutation(input) {

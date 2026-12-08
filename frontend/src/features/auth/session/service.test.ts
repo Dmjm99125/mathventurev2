@@ -25,6 +25,7 @@ describe('auth session service', () => {
       teacherUser: teacher,
       viewingStudent: student,
       useStudentAuthClient: true,
+      studentPrincipalId: student.id,
     });
   });
 
@@ -56,6 +57,36 @@ describe('auth session service', () => {
       teacherUser: offlineTeacher,
       viewingStudent: student,
       useStudentAuthClient: true,
+    });
+  });
+
+  it('restores offline teacher and viewing student when online profile loading fails', async () => {
+    const deps = dependencies({
+      getProfile: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
+      getStudentSession: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
+      readOfflineViewingStudent: vi.fn().mockResolvedValue(student),
+    });
+
+    await expect(loadAuthSession(deps)).resolves.toEqual({
+      teacherUser: teacher,
+      viewingStudent: student,
+      useStudentAuthClient: false,
+      studentPrincipalId: null,
+    });
+  });
+
+  it('preserves persisted offline student view without hijacking principal when student sessionStorage was cleared on reload', async () => {
+    const deps = dependencies({
+      getStudentSession: vi.fn().mockResolvedValue({ session: null }),
+      profileFromSession: vi.fn().mockReturnValue(null),
+      readOfflineViewingStudent: vi.fn().mockResolvedValue(student),
+    });
+
+    await expect(loadAuthSession(deps)).resolves.toEqual({
+      teacherUser: teacher,
+      viewingStudent: student,
+      useStudentAuthClient: false,
+      studentPrincipalId: null,
     });
   });
 });

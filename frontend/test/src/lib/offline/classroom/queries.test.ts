@@ -136,3 +136,30 @@ Deno.test('pending local class rows win over stale server class snapshots', () =
     archivedClasses: remote.archivedClasses,
   });
 });
+
+Deno.test('student classroom and assignment lookups resolve by student membership across multiple classrooms', async () => {
+  const repository = createOfflineRepository(createMemoryStore());
+  await repository.putSnapshot('profiles', [
+    { id: 'teacher-1', role: 'teacher', full_name: 'Ms. Rivera' },
+  ]);
+  await repository.putSnapshot('classrooms', [
+    { id: 'class-1', teacher_id: 'teacher-1', name: 'Morning', created_at: '2026-10-01T00:00:00.000Z' },
+    { id: 'class-2', teacher_id: 'teacher-1', name: 'Afternoon', created_at: '2026-10-02T00:00:00.000Z' },
+  ]);
+  await repository.putSnapshot('classStudents', [
+    { id: 'student-1', student_id: 'student-1', class_id: 'class-1', joined_at: '2026-10-01T01:00:00.000Z' },
+    { id: 'student-2', student_id: 'student-2', class_id: 'class-2', joined_at: '2026-10-02T01:00:00.000Z' },
+  ]);
+  await repository.putSnapshot('assignments', [
+    { id: 'assign-1', class_id: 'class-1', lesson_id: 'colors', name: 'Morning Colors', created_at: '2026-10-01T02:00:00.000Z' },
+    { id: 'assign-2', class_id: 'class-2', lesson_id: 'shapes', name: 'Afternoon Shapes', created_at: '2026-10-02T02:00:00.000Z' },
+  ]);
+
+  assertEquals(await readOfflineClassroom(repository, 'student', undefined, 'student-2'), {
+    id: 'class-2',
+    teacherName: 'Ms. Rivera',
+    joinedAt: '2026-10-02T01:00:00.000Z',
+  });
+  assertEquals(await readOfflineClassroom(repository, 'student', undefined, 'student-missing'), null);
+  assertEquals((await readOfflineAssignments(repository, undefined, 'student-2')).map((row) => row.id), ['assign-2']);
+});

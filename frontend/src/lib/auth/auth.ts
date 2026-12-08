@@ -107,6 +107,7 @@ export async function enrollOfflineDevice(
     await storage.put('meta', { key: 'offlineEnrollment', value: record });
     await storage.put('meta', { key: 'deviceId', value: deviceId });
     await storage.put('meta', { key: 'offlineSession', value: teacherProfile });
+    await storage.delete('meta', 'offlineViewingStudent');
   }
   return record;
 }
@@ -256,7 +257,32 @@ export async function readOfflineStudentProfile(
     ? { ...objectValue(parseJson((value as SqliteRow | undefined)?.data_json)), ...(value ?? {}) }
     : value;
   const profile = studentProfileFromValue(parsedValue);
-  return profile?.id === studentId ? profile : null;
+  if (profile?.id === studentId) return profile;
+
+  const membership = isSqliteStorage(storage)
+    ? (await storage.query<SqliteRow>('select * from class_students where student_id = ?', [studentId]))[0]
+    : (await storage.get('classStudents', studentId))?.value
+      ?? (await storage.getAll('classStudents'))
+        .map((record) => record.value)
+        .find((row) => {
+          const candidate = objectValue(row);
+          return candidate.student_id === studentId || candidate.studentId === studentId || candidate.id === studentId;
+        });
+  if (!membership) return null;
+
+  const membershipObj = isSqliteStorage(storage)
+    ? { ...objectValue(parseJson((membership as SqliteRow).data_json)), ...(membership as SqliteRow) }
+    : objectValue(membership);
+  const nestedProfile = objectValue(
+    parseJson(membershipObj.profile_json ?? membershipObj.profile ?? membershipObj.profiles),
+  );
+  const fullName = typeof nestedProfile.full_name === 'string' && nestedProfile.full_name
+    ? nestedProfile.full_name
+    : typeof membershipObj.full_name === 'string' && membershipObj.full_name
+      ? membershipObj.full_name
+      : `${typeof membershipObj.first_name === 'string' ? membershipObj.first_name : ''} ${typeof membershipObj.last_name === 'string' ? membershipObj.last_name : ''}`.trim();
+  if (!fullName) return null;
+  return { id: studentId, role: 'student', full_name: fullName };
 }
 
 export async function offlineSignOut(store?: OfflineStorage): Promise<void> {
@@ -353,6 +379,7 @@ export async function viewStudentAccount(
   options: StudentAccountViewOptions = {},
 ): Promise<UserProfile> {
   let profile: UserProfile | null = null;
+  let hasStudentSession = false;
   const isOffline = options.isOffline?.() ?? (typeof navigator !== 'undefined'
     && (navigator as Navigator & { onLine?: boolean }).onLine === false);
   if (isOffline) {
@@ -381,8 +408,12 @@ export async function viewStudentAccount(
         await studentSupabase.auth.signOut();
         throw new Error("We couldn't open that student account.");
       }
+      hasStudentSession = true;
     } catch (error) {
-      if (!isNetworkFailure(error)) throw error;
+      const hasOfflineTeacher = await readOfflineSession(options.store).then((session) => Boolean(session), () => false);
+      const canFallbackOffline = isNetworkFailure(error)
+        || (hasOfflineTeacher && error instanceof Error && /unauthorized/i.test(error.message));
+      if (!canFallbackOffline) throw error;
       profile = await readOfflineStudentProfile(studentId, options.store);
       if (!profile) throw new Error('That student is not available in the offline classroom pack.');
     }
@@ -391,7 +422,12 @@ export async function viewStudentAccount(
   await persistOfflineViewingStudent(profile, options.store).catch((error: unknown) => {
     console.warn('Offline student view persistence skipped', error);
   });
-  setActiveAuthClient(studentSupabase);
+  if (hasStudentSession) {
+    setActiveAuthClient(studentSupabase, profile.id);
+  } else {
+    await studentSupabase.auth.signOut({ scope: 'local' }).catch(() => {});
+    resetActiveAuthClient();
+  }
   return profile;
 }
 
@@ -399,19 +435,19 @@ export async function returnToTeacherAccount(
   password: string,
   deps: TeacherReturnDeps = defaultTeacherReturnDeps,
   options: TeacherReturnOptions = {},
-) {
+): Promise<UserProfile | null> {
   if (!password.trim()) {
     throw new Error('Teacher password is required.');
   }
 
   const useOfflineTeacherReturn = options.isOffline?.() ?? !isBrowserOnline();
   if (useOfflineTeacherReturn) {
-    await offlineSignIn(password, options.store);
+    const teacherProfile = await offlineSignIn(password, options.store);
     resetActiveAuthClient();
     await persistOfflineViewingStudent(null, options.store).catch((error: unknown) => {
       console.warn('Offline student view cleanup skipped', error);
     });
-    return;
+    return teacherProfile;
   }
 
   try {
@@ -428,18 +464,21 @@ export async function returnToTeacherAccount(
     const signOutError = await deps.signOutStudent();
     if (signOutError) throw new Error(signOutError.message);
     resetActiveAuthClient();
-    await persistOfflineViewingStudent(null).catch((error: unknown) => {
+    await persistOfflineViewingStudent(null, options.store).catch((error: unknown) => {
       console.warn('Offline student view cleanup skipped', error);
     });
+    const teacherProfile = await readOfflineSession(options.store).catch(() => null);
+    return teacherProfile?.role === 'teacher' ? teacherProfile : null;
   } catch (error) {
     const canUseOfflineFallback = isNetworkFailure(error)
       || (error instanceof Error && error.message === 'Teacher session unavailable.');
     if (!canUseOfflineFallback) throw error;
-    await offlineSignIn(password, options.store);
+    const teacherProfile = await offlineSignIn(password, options.store);
     resetActiveAuthClient();
     await persistOfflineViewingStudent(null, options.store).catch((cleanupError: unknown) => {
       console.warn('Offline student view cleanup skipped', cleanupError);
     });
+    return teacherProfile;
   }
 }
 
@@ -456,13 +495,16 @@ export async function signIn(email: string, password: string) {
 
 export async function signOut() {
   const [studentResult, teacherResult] = await Promise.all([
-    studentSupabase.auth.signOut(),
-    supabase.auth.signOut(),
+    studentSupabase.auth.signOut().catch((error: unknown) => ({ error })),
+    supabase.auth.signOut().catch((error: unknown) => ({ error })),
   ]);
   resetActiveAuthClient();
   await offlineSignOut().catch(() => {});
-  if (studentResult.error) throw studentResult.error;
-  if (teacherResult.error) throw teacherResult.error;
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('mathventure:signed-out'));
+  }
+  if (studentResult.error && !isNetworkFailure(studentResult.error)) throw studentResult.error;
+  if (teacherResult.error && !isNetworkFailure(teacherResult.error)) throw teacherResult.error;
 }
 
 export async function getProfile(): Promise<{ id: string; role: Role; full_name: string } | null> {

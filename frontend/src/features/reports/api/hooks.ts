@@ -13,8 +13,9 @@ function browserIsOffline(): boolean {
 }
 
 export function useTeacherReportsOverview(classId: string, window: TeacherReportsWindowKey, studentCursor?: string | null) {
-  const { user, isLoading } = useAuth();
+  const { user, teacherUser, isLoading } = useAuth();
   const { repository } = useOfflineClassroom();
+  const teacherActor = teacherUser?.role === 'teacher' ? teacherUser : user;
 
   return useQuery({
     queryKey: reportKeys.overview(classId, window, studentCursor ?? null),
@@ -39,13 +40,14 @@ export function useTeacherReportsOverview(classId: string, window: TeacherReport
         readServer: () => api.reports.overview(classId, window, { studentCursor }),
       });
     },
-    enabled: Boolean(classId) && isAuthReadyForData(isLoading, user),
+    enabled: Boolean(classId) && isAuthReadyForData(isLoading, teacherActor),
   });
 }
 
 export function useTeacherClassReport(classId: string, window: TeacherReportsWindowKey, studentCursor?: string | null) {
-  const { user, isLoading } = useAuth();
+  const { user, teacherUser, isLoading } = useAuth();
   const { repository } = useOfflineClassroom();
+  const teacherActor = teacherUser?.role === 'teacher' ? teacherUser : user;
 
   return useQuery({
     queryKey: reportKeys.class(classId, window, studentCursor ?? null),
@@ -64,6 +66,6 @@ export function useTeacherClassReport(classId: string, window: TeacherReportsWin
         readServer: () => api.reports.classDetail(classId, window, { studentCursor }),
       });
     },
-    enabled: !!classId && isAuthReadyForData(isLoading, user),
+    enabled: !!classId && isAuthReadyForData(isLoading, teacherActor),
   });
 }

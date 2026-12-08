@@ -4,31 +4,39 @@ import { isAuthReadyForData } from '@features/auth/model/session-state';
 import type { StudentDashboard, TeacherDashboard } from '@/lib/api/client';
 import { api } from '@/lib/api/client';
 import { useOfflineClassroom } from '@/lib/offline/classroom/useOfflineClassroom';
-import { hasOfflineClassroom } from '@/lib/offline/classroom/queries';
+import { hasOfflineClassroom, readOfflineClassroom } from '@/lib/offline/classroom/queries';
 import {
   buildOfflineStudentDashboard,
   buildOfflineTeacherDashboard,
 } from '@/lib/offline/classroom/reports';
 import { dashboardKeys } from '@infrastructure/api/queryKeys';
 import { loadOnlineFirst } from '@infrastructure/api/online-first';
+import { getActiveStudentPrincipalId } from '@infrastructure/api/transport';
 
 function browserIsOffline(): boolean {
   return typeof navigator !== 'undefined' && navigator.onLine === false;
 }
 
 export function useStudentDashboard() {
-  const { user, isLoading } = useAuth();
+  const { user, isViewingStudent, isLoading } = useAuth();
   const { repository } = useOfflineClassroom();
+  const offlineOnlyStudentView = Boolean(isViewingStudent) && user?.role === 'student'
+    && getActiveStudentPrincipalId() !== user.id;
 
   return useQuery<StudentDashboard>({
-    queryKey: dashboardKeys.student(),
+    queryKey: dashboardKeys.student(user?.id ?? null),
     queryFn: async () => {
       return loadOnlineFirst({
-        isOffline: browserIsOffline(),
+        isOffline: browserIsOffline() || offlineOnlyStudentView,
         readCache: async () => {
-          const attempts = await repository.readCollection('attempts');
-          const hasClassroom = await hasOfflineClassroom(repository);
-          if (!attempts.length && !hasClassroom && !browserIsOffline()) return null;
+          const allAttempts = await repository.readCollection('attempts');
+          const attempts = user?.role === 'student'
+            ? allAttempts.filter((attempt) => String(attempt.student_id ?? attempt.studentId ?? '') === user.id)
+            : allAttempts;
+          const hasClassroom = user?.role === 'student'
+            ? Boolean(await readOfflineClassroom(repository, 'student', undefined, user.id))
+            : await hasOfflineClassroom(repository);
+          if (!attempts.length && !hasClassroom && !browserIsOffline() && !offlineOnlyStudentView) return null;
           return buildOfflineStudentDashboard(attempts);
         },
         readServer: () => api.dashboard.student(),
@@ -39,8 +47,9 @@ export function useStudentDashboard() {
 }
 
 export function useTeacherDashboard() {
-  const { user, isLoading } = useAuth();
+  const { user, teacherUser, isLoading } = useAuth();
   const { repository } = useOfflineClassroom();
+  const teacherActor = teacherUser?.role === 'teacher' ? teacherUser : user;
 
   return useQuery<TeacherDashboard>({
     queryKey: dashboardKeys.teacher(),
@@ -59,6 +68,6 @@ export function useTeacherDashboard() {
         readServer: () => api.dashboard.teacher(),
       });
     },
-    enabled: isAuthReadyForData(isLoading, user),
+    enabled: isAuthReadyForData(isLoading, teacherActor),
   });
 }

@@ -19,6 +19,7 @@ import { hasOfflineAssignment, readOfflineAssignments, readOfflineClassroom } fr
 import { waitForOnlineAssignmentSync } from './online';
 import { assignmentKeys, classroomKeys, dashboardKeys } from '@infrastructure/api/queryKeys';
 import { loadOnlineFirst } from '@infrastructure/api/online-first';
+import { getActiveStudentPrincipalId } from '@infrastructure/api/transport';
 import {
   invalidateAssignmentChanged,
   invalidateAssignmentCheckpointed,
@@ -33,20 +34,28 @@ function browserIsOffline(): boolean {
 }
 
 export function useAssignments(classId?: string) {
-  const { user, isLoading } = useAuth();
+  const { user, teacherUser, isViewingStudent, isLoading } = useAuth();
   const { repository } = useOfflineClassroom();
+  const activeActor = classId && teacherUser?.role === 'teacher' ? teacherUser : user;
+  const offlineOnlyStudentView = !classId && Boolean(isViewingStudent) && activeActor?.role === 'student'
+    && getActiveStudentPrincipalId() !== activeActor.id;
 
   return useInfiniteQuery({
-    queryKey: assignmentKeys.list(classId),
+    queryKey: assignmentKeys.list(classId, activeActor?.role === 'student' ? activeActor.id : undefined),
     queryFn: async ({ pageParam }) => {
       return loadOnlineFirst({
-        isOffline: browserIsOffline(),
+        isOffline: browserIsOffline() || offlineOnlyStudentView,
         readCache: async () => {
-          const cached = await readOfflineAssignments(repository, classId, user?.role === 'student' ? user.id : null);
-          const cachedClassroom = user
-            ? await readOfflineClassroom(repository, user.role, user.role === 'teacher' ? classId : undefined)
+          const cached = await readOfflineAssignments(repository, classId, activeActor?.role === 'student' ? activeActor.id : null);
+          const cachedClassroom = activeActor
+            ? await readOfflineClassroom(
+              repository,
+              activeActor.role,
+              activeActor.role === 'teacher' ? classId : undefined,
+              activeActor.role === 'student' ? activeActor.id : undefined,
+            )
             : null;
-          if (cached.length > 0 || cachedClassroom || browserIsOffline()) {
+          if (cached.length > 0 || cachedClassroom || browserIsOffline() || offlineOnlyStudentView) {
             return { assignments: cached, page: { nextCursor: null, hasMore: false } };
           }
           return null;
@@ -56,24 +65,26 @@ export function useAssignments(classId?: string) {
     },
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.page.hasMore ? lastPage.page.nextCursor : undefined,
-    enabled: isAuthReadyForData(isLoading, user),
+    enabled: isAuthReadyForData(isLoading, activeActor),
   });
 }
 
 export function useAssignmentQuiz(assignmentId?: string, lessonId?: string) {
-  const { user, isLoading } = useAuth();
+  const { user, isViewingStudent, isLoading } = useAuth();
   const { repository } = useOfflineClassroom();
+  const offlineOnlyStudentView = Boolean(isViewingStudent) && user?.role === 'student'
+    && getActiveStudentPrincipalId() !== user.id;
 
   return useQuery({
     queryKey: assignmentKeys.quiz(assignmentId, lessonId),
     queryFn: async () => {
       return loadOnlineFirst({
-        isOffline: browserIsOffline(),
+        isOffline: browserIsOffline() || offlineOnlyStudentView,
         readCache: async () => {
           if (!user) return null;
           const state = await readOfflineAssignmentQuiz(repository, user.id, assignmentId!, lessonId!);
           const hasAssignment = await hasOfflineAssignment(repository, assignmentId!);
-          return state.attemptId || hasAssignment || browserIsOffline() ? { state } : null;
+          return state.attemptId || hasAssignment || browserIsOffline() || offlineOnlyStudentView ? { state } : null;
         },
         readServer: () => api.assignmentQuiz.get(assignmentId!, lessonId!),
       });
@@ -109,7 +120,8 @@ export function useCheckpointAssignmentQuiz() {
     mutationFn: async (input: Parameters<typeof api.assignmentQuiz.checkpoint>[0]) => {
       if (user) {
         const attempt = (await repository.readCollection('attempts')).find((row) => {
-          return row.assignment_id === input.assignmentId && row.student_id === user.id;
+          return (row.assignment_id ?? row.assignmentId) === input.assignmentId
+            && (row.student_id ?? row.studentId) === user.id;
         });
         if (!attempt?.id) throw new Error('Start the assignment quiz before saving progress.');
         const result = {
@@ -137,7 +149,8 @@ export function useCompleteAssignmentQuiz() {
     mutationFn: async (input: Parameters<typeof api.assignmentQuiz.complete>[0]) => {
       if (user) {
         const attempt = (await repository.readCollection('attempts')).find((row) => {
-          return row.assignment_id === input.assignmentId && row.student_id === user.id;
+          return (row.assignment_id ?? row.assignmentId) === input.assignmentId
+            && (row.student_id ?? row.studentId) === user.id;
         });
         if (!attempt?.id) throw new Error('Start the assignment quiz before completing it.');
         const result = {

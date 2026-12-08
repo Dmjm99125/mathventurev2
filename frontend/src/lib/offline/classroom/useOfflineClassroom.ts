@@ -38,6 +38,7 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
   const [applicationStorage, setApplicationStorage] = useState<ApplicationStorage | null>(null);
   const [storageError, setStorageError] = useState<Error | null>(null);
   const syncInFlight = useRef<Promise<SyncProgress | null> | null>(null);
+  const bootstrapInFlight = useRef<Promise<void> | null>(null);
   const resolvedRepository = useMemo(() => {
     if (repository) return repository;
     if (!applicationStorage) return null;
@@ -51,8 +52,19 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
     void getApplicationStorage()
       .then(async (opened) => {
         const health = 'health' in opened ? await opened.health() : null;
+        const storageManager = typeof navigator !== 'undefined'
+          ? (navigator as Navigator & { storage?: { persisted?: () => Promise<boolean> } }).storage
+          : undefined;
+        const persisted = !health && storageManager?.persisted
+          ? await storageManager.persisted().catch(() => false)
+          : false;
         if (active) {
-          dispatch({ type: 'storage-health', storage: health?.quality === 'best-effort' || !health ? 'best-effort' : 'healthy' });
+          dispatch({
+            type: 'storage-health',
+            storage: health
+              ? (health.quality === 'best-effort' ? 'best-effort' : 'healthy')
+              : persisted ? 'healthy' : 'best-effort',
+          });
           setApplicationStorage(opened);
         }
       })
@@ -101,19 +113,36 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
   }, [invoke, resolvedRepository]);
   const bootstrapNow = useCallback(async () => {
     if (!resolvedRepository) return;
+    if (bootstrapInFlight.current) return bootstrapInFlight.current;
+
     const activeRepository = resolvedRepository;
     if (typeof navigator !== 'undefined' && (navigator as Navigator & { onLine?: boolean }).onLine === false) {
       throw new Error('An internet connection is required to refresh the classroom pack.');
     }
-    const request = invoke ?? (async (name, options) => {
-      const { invokeTeacherFunction } = await import('../../api/client.ts');
-      return invokeTeacherFunction<unknown>(name, options);
-    });
-    await bootstrapRepository(activeRepository, () => downloadClassroomPack(request));
-    const summary = await activeRepository.getSyncSummary();
-    dispatch({ type: 'sync-success', pendingCount: summary.pendingCount, failedCount: summary.failedCount, lastSyncedAt: new Date().toISOString() });
-    const leaseExpiresAt = await activeRepository.readMeta('offlineAccessUntil');
-    if (typeof leaseExpiresAt === 'string') dispatch({ type: 'lease-update', leaseExpiresAt });
+    const run = (async () => {
+      const request = invoke ?? (async (name, options) => {
+        const { invokeTeacherFunction } = await import('../../api/client.ts');
+        return invokeTeacherFunction<unknown>(name, options);
+      });
+      await bootstrapRepository(activeRepository, () => downloadClassroomPack(request));
+      const summary = await activeRepository.getSyncSummary();
+      const lastSyncedAt = await activeRepository.readMeta('lastSyncedAt');
+      dispatch({
+        type: 'sync-success',
+        pendingCount: summary.pendingCount,
+        failedCount: summary.failedCount,
+        lastSyncedAt: typeof lastSyncedAt === 'string' ? lastSyncedAt : new Date().toISOString(),
+      });
+      const leaseExpiresAt = await activeRepository.readMeta('offlineAccessUntil');
+      if (typeof leaseExpiresAt === 'string') dispatch({ type: 'lease-update', leaseExpiresAt });
+    })();
+
+    bootstrapInFlight.current = run;
+    try {
+      await run;
+    } finally {
+      if (bootstrapInFlight.current === run) bootstrapInFlight.current = null;
+    }
   }, [invoke, resolvedRepository]);
   useEffect(() => {
     if (!resolvedRepository || !teacherId || (typeof navigator !== 'undefined' && (navigator as Navigator & { onLine?: boolean }).onLine === false)) return;
@@ -135,9 +164,21 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
     const onOffline = () => dispatch({ type: 'network-offline' });
     addEventListener('online', onOnline);
     addEventListener('offline', onOffline);
-    void activeRepository.getSyncSummary().then((summary) => dispatch({ type: 'counts', ...summary }));
-    void activeRepository.readMeta('offlineAccessUntil').then((value) => {
-      if (typeof value === 'string') dispatch({ type: 'lease-update', leaseExpiresAt: value });
+    void Promise.all([
+      activeRepository.getSyncSummary(),
+      activeRepository.readMeta('offlineAccessUntil'),
+      activeRepository.readMeta('lastSyncedAt'),
+      activeRepository.readMeta('offlinePack'),
+    ]).then(([summary, leaseExpiresAt, lastSyncedAt, offlinePack]) => {
+      dispatch({ type: 'counts', ...summary });
+      if (typeof leaseExpiresAt === 'string') dispatch({ type: 'lease-update', leaseExpiresAt });
+      const savedPackAt = offlinePack && typeof offlinePack === 'object'
+        ? (offlinePack as { savedAt?: unknown }).savedAt
+        : null;
+      const resolvedSyncedAt = typeof lastSyncedAt === 'string'
+        ? lastSyncedAt
+        : typeof savedPackAt === 'string' ? savedPackAt : null;
+      if (resolvedSyncedAt) dispatch({ type: 'last-synced', lastSyncedAt: resolvedSyncedAt });
     });
     return () => {
       removeEventListener('online', onOnline);

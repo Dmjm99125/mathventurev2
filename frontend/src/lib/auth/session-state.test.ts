@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { buildAuthViewState, isAuthReadyForData } from '@features/auth/model/session-state';
+import {
+  buildAuthViewState,
+  isAuthReadyForData,
+  shouldApplyStudentAuthStateChange,
+  shouldApplyTeacherAuthStateChange,
+} from '@features/auth/model/session-state';
 import { profileFromAuthSession } from './profile';
 
 const teacher = { id: 'teacher-1', role: 'teacher' as const, full_name: 'Ana Teacher' };
@@ -58,5 +63,14 @@ describe('auth session profile mapping', () => {
 
   it('maps a missing session to no profile', () => {
     expect(profileFromAuthSession(null)).toBeNull();
+  });
+
+  it('guards offline teacher and student sessions against empty auth callbacks', () => {
+    expect(shouldApplyTeacherAuthStateChange('INITIAL_SESSION', null, false)).toBe(false);
+    expect(shouldApplyTeacherAuthStateChange('SIGNED_OUT', null, true)).toBe(false);
+    expect(shouldApplyTeacherAuthStateChange('SIGNED_OUT', null, false)).toBe(true);
+    expect(shouldApplyTeacherAuthStateChange('SIGNED_IN', teacher, true)).toBe(true);
+    expect(shouldApplyStudentAuthStateChange(null)).toBe(false);
+    expect(shouldApplyStudentAuthStateChange(student)).toBe(true);
   });
 });

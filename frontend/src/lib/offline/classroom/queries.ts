@@ -75,13 +75,56 @@ export async function hasPendingClassMutations(repository: OfflineRepository): P
   return (await readPendingClassMutationIds(repository)).length > 0;
 }
 
-export async function readOfflineClassroom(repository: OfflineRepository, role: 'teacher' | 'student', classId?: string) {
-  const classrooms = await repository.readCollection('classrooms');
+function resolveStudentMembership(students: Record<string, unknown>[], studentId: string) {
+  return students
+    .filter((row) => String(row.student_id ?? row.studentId ?? row.id ?? '') === studentId)
+    .sort((left, right) => {
+      const leftJoined = String(left.joined_at ?? left.joinedAt ?? '');
+      const rightJoined = String(right.joined_at ?? right.joinedAt ?? '');
+      return rightJoined.localeCompare(leftJoined);
+    })[0] ?? null;
+}
+
+function resolveTeacherName(
+  classroom: Record<string, unknown>,
+  profiles: Record<string, unknown>[],
+): string {
+  const direct = classroom.teacher_name ?? classroom.teacherName;
+  if (typeof direct === 'string' && direct.trim()) return direct;
+  const teacherId = String(classroom.teacher_id ?? classroom.teacherId ?? '');
+  const teacherProfile = (teacherId
+    ? profiles.find((profile) => String(profile.id ?? '') === teacherId)
+    : undefined)
+    ?? profiles.find((profile) => profile.role === 'teacher');
+  const fullName = teacherProfile?.full_name ?? teacherProfile?.fullName;
+  return typeof fullName === 'string' && fullName.trim() ? fullName : 'Teacher';
+}
+
+export async function readOfflineClassroom(
+  repository: OfflineRepository,
+  role: 'teacher' | 'student',
+  classId?: string,
+  studentId?: string,
+) {
+  const [classrooms, students, profiles] = await Promise.all([
+    repository.readCollection('classrooms'),
+    repository.readCollection('classStudents'),
+    role === 'student' ? repository.readCollection('profiles') : Promise.resolve([]),
+  ]);
+  const membership = role === 'student' && studentId
+    ? resolveStudentMembership(students, studentId)
+    : null;
+  const membershipClassId = membership ? String(membership.class_id ?? membership.classId ?? '') : '';
   const classroom = role === 'teacher'
     ? (classId ? classrooms.find((row) => String(row.id) === classId) : classrooms.length === 1 ? classrooms[0] : undefined) ?? null
-    : classrooms[0] ?? null;
+    : studentId
+      ? (membership
+        ? (membershipClassId
+          ? classrooms.find((row) => String(row.id) === membershipClassId)
+          : classrooms.length === 1 ? classrooms[0] : undefined)
+        : students.length === 0 && classrooms.length === 1 ? classrooms[0] : undefined) ?? null
+      : (classId ? classrooms.find((row) => String(row.id) === classId) : classrooms[0]) ?? null;
   if (!classroom) return null;
-  const students = await repository.readCollection('classStudents');
   if (role === 'teacher') {
     const studentClassIds = new Set(students.map((row) => String(row.class_id ?? row.classId ?? '')).filter(Boolean));
     const classStudentCount = studentClassIds.size === 0 && classrooms.length === 1
@@ -97,8 +140,8 @@ export async function readOfflineClassroom(repository: OfflineRepository, role: 
   }
   return {
     id: String(classroom.id),
-    teacherName: String(classroom.teacher_name ?? classroom.teacherName ?? 'Teacher'),
-    joinedAt: String(classroom.joined_at ?? classroom.joinedAt ?? ''),
+    teacherName: resolveTeacherName(classroom, profiles),
+    joinedAt: String(membership?.joined_at ?? membership?.joinedAt ?? classroom.joined_at ?? classroom.joinedAt ?? ''),
   };
 }
 
@@ -142,14 +185,20 @@ export async function readOfflineAssignments(
   classIdOrStudentId?: string,
   studentId?: string | null,
 ): Promise<(AssignmentForStudent & Partial<AssignmentForTeacher>)[]> {
-  const [assignments, attempts] = await Promise.all([
+  const [assignments, attempts, classrooms, classStudents] = await Promise.all([
     repository.readCollection('assignments'),
     repository.readCollection('attempts'),
+    repository.readCollection('classrooms'),
+    repository.readCollection('classStudents'),
   ]);
-  const possibleClassIds = new Set((await repository.readCollection('classrooms')).map((row) => String(row.id)));
+  const possibleClassIds = new Set(classrooms.map((row) => String(row.id)));
   const isClassScoped = studentId !== undefined || possibleClassIds.has(classIdOrStudentId ?? '');
-  const classId = isClassScoped ? classIdOrStudentId : undefined;
   const selectedStudentId = isClassScoped ? studentId ?? undefined : classIdOrStudentId;
+  const explicitClassId = isClassScoped ? classIdOrStudentId : undefined;
+  const studentMembership = !explicitClassId && selectedStudentId
+    ? resolveStudentMembership(classStudents, selectedStudentId)
+    : null;
+  const classId = explicitClassId ?? (studentMembership ? nullableStringValue(studentMembership, 'class_id', 'classId') ?? undefined : undefined);
   return assignments
     .filter((assignment) => {
       if (classId && nullableStringValue(assignment, 'class_id', 'classId') !== classId) return false;

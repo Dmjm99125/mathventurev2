@@ -18,6 +18,7 @@ export type OfflineLifecycleAction =
   | { type: 'sync-error'; error: string; pendingCount: number; failedCount: number }
   | { type: 'needs-auth' }
   | { type: 'counts'; pendingCount: number; failedCount: number }
+  | { type: 'last-synced'; lastSyncedAt: string | null }
   | { type: 'lease-update'; leaseExpiresAt: string | null }
   | { type: 'storage-health'; storage: 'healthy' | 'best-effort' | 'unavailable' | 'unknown' };
 
@@ -40,6 +41,8 @@ export function offlineStatusReducer(
       return { ...state, status: 'needs-auth' };
     case 'counts':
       return { ...state, pendingCount: action.pendingCount, failedCount: action.failedCount };
+    case 'last-synced':
+      return { ...state, lastSyncedAt: action.lastSyncedAt ?? state.lastSyncedAt };
     case 'lease-update':
       return { ...state, leaseExpiresAt: action.leaseExpiresAt };
     case 'storage-health':

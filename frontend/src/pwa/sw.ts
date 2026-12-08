@@ -29,6 +29,14 @@ declare let self: ServiceWorkerGlobalScope & {
 
 precacheAndRoute(self.__WB_MANIFEST);
 
+self.addEventListener('install', (event) => {
+  event.waitUntil(self.skipWaiting());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
 const ACTIVE_MEDIA_KEY = 'active-media';
 const STATUS_KEY = 'media-status';
 const MEDIA_CACHE_PREFIX = 'mathventure-free-play-media';
@@ -341,7 +349,7 @@ self.addEventListener('fetch', (event: FetchEvent) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).catch(async () => {
-        const cachedShell = await matchPrecache('/index.html');
+        const cachedShell = (await matchPrecache('/index.html')) ?? (await matchPrecache('index.html'));
         return cachedShell ?? new Response('MathVenture is offline.', { status: 503 });
       }),
     );

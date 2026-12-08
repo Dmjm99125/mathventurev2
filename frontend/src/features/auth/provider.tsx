@@ -13,7 +13,11 @@ import {
   viewStudentAccount as openStudentAccount,
 } from '@/lib/auth/auth';
 import { profileFromAuthSession, type UserProfile } from '@/lib/auth/profile';
-import { buildAuthViewState } from '@features/auth/model/session-state';
+import {
+  buildAuthViewState,
+  shouldApplyStudentAuthStateChange,
+  shouldApplyTeacherAuthStateChange,
+} from '@features/auth/model/session-state';
 import { loadAuthSession } from '@features/auth/session/service';
 import { AuthContext } from '@features/auth/context';
 export type { AuthContextType } from '@features/auth/context';
@@ -45,8 +49,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       });
       setTeacherUser(session.teacherUser);
       setViewingStudent(session.viewingStudent);
-      if (session.useStudentAuthClient) {
-        setActiveAuthClient(studentSupabase);
+      if (session.useStudentAuthClient && session.viewingStudent) {
+        setActiveAuthClient(studentSupabase, session.studentPrincipalId ?? session.viewingStudent.id);
       } else {
         resetActiveAuthClient();
       }
@@ -67,7 +71,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const returnToTeacherAccount = async (password: string) => {
-    await clearStudentAccount(password);
+    const restoredTeacher = await clearStudentAccount(password);
+    if (restoredTeacher?.role === 'teacher') {
+      setTeacherUser(restoredTeacher);
+    }
     queryClient.clear();
     setViewingStudent(null);
   };
@@ -83,11 +90,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     void fetchProfile();
 
-    const { data: { subscription: teacherSubscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const onSignedOut = () => {
+      setTeacherUser(null);
+      setViewingStudent(null);
+      resetActiveAuthClient();
+      queryClient.clear();
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('mathventure:signed-out', onSignedOut);
+    }
+
+    const { data: { subscription: teacherSubscription } } = supabase.auth.onAuthStateChange((event, session) => {
       // Auth callbacks run while supabase-js holds its internal auth lock.
       // Do not call getSession(), getUser(), or any other async Supabase API
       // here; update from the session that the callback already provides.
       const profile = profileFromAuthSession(session);
+      const isOffline = typeof navigator !== 'undefined'
+        && (navigator as Navigator & { onLine?: boolean }).onLine === false;
+      if (!shouldApplyTeacherAuthStateChange(event, profile, isOffline)) return;
       setTeacherUser(profile?.role === 'teacher' ? profile : null);
       if (!profile) {
         setViewingStudent(null);
@@ -97,16 +117,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const { data: { subscription: studentSubscription } } = studentSupabase.auth.onAuthStateChange((_event, session) => {
       const profile = profileFromAuthSession(session);
-      if (profile?.role === 'student') {
-        setActiveAuthClient(studentSupabase);
+      const isOffline = typeof navigator !== 'undefined'
+        && (navigator as Navigator & { onLine?: boolean }).onLine === false;
+      if (!isOffline && shouldApplyStudentAuthStateChange(profile)) {
+        setActiveAuthClient(studentSupabase, profile!.id);
         setViewingStudent(profile);
-      } else {
-        resetActiveAuthClient();
-        setViewingStudent(null);
       }
     });
 
     return () => {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('mathventure:signed-out', onSignedOut);
+      }
       teacherSubscription.unsubscribe();
       studentSubscription.unsubscribe();
     };

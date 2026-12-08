@@ -5,13 +5,20 @@ export type AuthClient = {
 };
 
 let activeAuthClient: AuthClient = supabase;
+let activeStudentPrincipalId: string | null = null;
 
-export function setActiveAuthClient(client: AuthClient) {
+export function setActiveAuthClient(client: AuthClient, studentPrincipalId: string | null = null) {
   activeAuthClient = client;
+  activeStudentPrincipalId = studentPrincipalId;
 }
 
 export function resetActiveAuthClient() {
   activeAuthClient = supabase;
+  activeStudentPrincipalId = null;
+}
+
+export function getActiveStudentPrincipalId(): string | null {
+  return activeStudentPrincipalId;
 }
 
 export type InvokeFunctionOptions = {

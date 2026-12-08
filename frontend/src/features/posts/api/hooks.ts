@@ -8,6 +8,7 @@ import { hasOfflineClassroom } from '@/lib/offline/classroom/queries';
 import { readOfflinePosts } from '@/lib/offline/classroom/reports';
 import { postKeys } from '@infrastructure/api/queryKeys';
 import { loadOnlineFirst } from '@infrastructure/api/online-first';
+import { getActiveStudentPrincipalId } from '@infrastructure/api/transport';
 import { invalidatePostCreated } from '@infrastructure/api/invalidation';
 
 function browserIsOffline(): boolean {
@@ -15,18 +16,20 @@ function browserIsOffline(): boolean {
 }
 
 export function useClassPosts(classId: string) {
-  const { user, isLoading } = useAuth();
+  const { user, isViewingStudent, isLoading } = useAuth();
   const { repository } = useOfflineClassroom();
+  const offlineOnlyStudentView = Boolean(isViewingStudent) && user?.role === 'student'
+    && getActiveStudentPrincipalId() !== user.id;
 
   return useQuery({
     queryKey: postKeys.list(classId),
     queryFn: async () => {
       return loadOnlineFirst({
-        isOffline: browserIsOffline(),
+        isOffline: browserIsOffline() || offlineOnlyStudentView,
         readCache: async () => {
           const posts = await readOfflinePosts(repository, classId);
           const hasClassroom = await hasOfflineClassroom(repository, classId);
-          if (!posts.length && !hasClassroom && !browserIsOffline()) return null;
+          if (!posts.length && !hasClassroom && !browserIsOffline() && !offlineOnlyStudentView) return null;
           return { posts };
         },
         readServer: () => api.posts.list(classId),

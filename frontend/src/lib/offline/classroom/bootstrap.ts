@@ -34,7 +34,24 @@ export async function bootstrapRepository(
     throw new Error('The offline classroom pack is invalid.');
   }
   const normalized = normalizeOfflineBootstrapResponse(response);
+  const expectedClassIds = normalized.classrooms.flatMap((classroom) =>
+    typeof classroom.id === 'string' ? [classroom.id] : [],
+  );
   await repository.persistBootstrap(normalized);
-  await repository.renewOfflineLease(clock());
+  if (expectedClassIds.length > 0) {
+    const savedClassIds = new Set((await repository.readCollection('classrooms')).flatMap((classroom) =>
+      typeof classroom.id === 'string' ? [classroom.id] : [],
+    ));
+    const missingCount = expectedClassIds.filter((id) => !savedClassIds.has(id)).length;
+    if (missingCount > 0) {
+      throw new Error(`The classroom pack saved ${expectedClassIds.length - missingCount} of ${expectedClassIds.length} classrooms.`);
+    }
+  }
+  const savedAt = clock();
+  await repository.writeMeta('offlinePack', {
+    savedAt,
+    classroomCount: expectedClassIds.length,
+  });
+  await repository.renewOfflineLease(savedAt);
   return normalized;
 }

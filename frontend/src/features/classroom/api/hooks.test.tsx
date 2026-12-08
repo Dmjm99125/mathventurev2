@@ -127,4 +127,68 @@ describe('classroom offline fallback', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.classes).toEqual([expect.objectContaining({ id: 'class-1' })]);
   });
+
+  it('resolves the student classroom by membership across multiple cached classrooms', async () => {
+    mocks.useAuth.mockReturnValue({
+      user: { id: 'student-2', role: 'student', full_name: 'Student Two' },
+      isLoading: false,
+    });
+    mocks.useOfflineClassroom.mockReturnValue({
+      repository: {
+        readCollection: vi.fn(async (collection: string) => {
+          if (collection === 'classrooms') {
+            return [
+              { id: 'class-1', teacher_id: 'teacher-1', name: 'Morning', created_at: '2026-11-21T00:00:00.000Z' },
+              { id: 'class-2', teacher_id: 'teacher-1', name: 'Afternoon', created_at: '2026-11-22T00:00:00.000Z' },
+            ];
+          }
+          if (collection === 'classStudents') {
+            return [
+              { id: 'student-1', student_id: 'student-1', class_id: 'class-1', joined_at: '2026-11-21T01:00:00.000Z' },
+              { id: 'student-2', student_id: 'student-2', class_id: 'class-2', joined_at: '2026-11-22T01:00:00.000Z' },
+            ];
+          }
+          if (collection === 'profiles') {
+            return [{ id: 'teacher-1', role: 'teacher', full_name: 'Ms. Rivera' }];
+          }
+          return [];
+        }),
+        getOutbox: vi.fn().mockResolvedValue([]),
+      } as unknown as OfflineRepository,
+    });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    const { result } = renderHook(() => useStudentClassroom(), { wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.classroom).toEqual({
+      id: 'class-2',
+      teacherName: 'Ms. Rivera',
+      joinedAt: '2026-11-22T01:00:00.000Z',
+    });
+  });
+
+  it('preserves teacher classroom reads using teacherUser when viewing a student offline', async () => {
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    mocks.useAuth.mockReturnValue({
+      user: { id: 'student-1', role: 'student', full_name: 'Student' },
+      teacherUser: { id: 'teacher-1', role: 'teacher', full_name: 'Teacher' },
+      isLoading: false,
+    });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    const { result } = renderHook(() => useTeacherClassroom('class-1'), { wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toEqual({
+      classroom: expect.objectContaining({ id: 'class-1', name: 'Offline Class' }),
+    });
+    expect(mocks.listClasses).not.toHaveBeenCalled();
+  });
 });

@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/auth';
 import { useLanguage } from '@features/i18n/context';
 import { STUDENT_NAV_ITEMS, isStudentNavActive } from '@features/student/model/navigation';
 import { TEACHER_NAV_ITEMS, isTeacherNavActive } from '@features/teacher/model/navigation';
+import { consumeTeacherReturnPath } from '@features/teacher/model/student-return';
 import { signOut } from '@/lib/auth';
 import { Button, Input } from './ui';
 import { LogOut, Globe, Compass, Users, LayoutDashboard, Settings, Map, Menu, User, ClipboardList, BarChart3 } from 'lucide-react';
@@ -64,7 +65,7 @@ export function TopNav() {
       await returnToTeacherAccount(teacherPassword);
       setIsReturnDialogOpen(false);
       setTeacherPassword('');
-      setLocation('/teacher');
+      setLocation(consumeTeacherReturnPath());
     } catch (caught) {
       setReturnError(
         caught instanceof Error

@@ -14,6 +14,7 @@ import { assignmentApi } from '@infrastructure/api/assignment';
 import { dashboardApi, reportApi } from '@infrastructure/api/dashboard-report';
 import { attemptApi, postApi } from '@infrastructure/api/attempt-post';
 export {
+  getActiveStudentPrincipalId,
   invokeFunction,
   invokeTeacherFunction,
   resetActiveAuthClient,

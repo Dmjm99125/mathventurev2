@@ -4,6 +4,7 @@ export type AuthSessionResult = {
   teacherUser: UserProfile | null;
   viewingStudent: UserProfile | null;
   useStudentAuthClient: boolean;
+  studentPrincipalId?: string | null;
 };
 
 export type AuthSessionDependencies = {
@@ -37,18 +38,43 @@ export async function loadAuthSession({
     };
   }
 
-  const [profile, studentSessionResult, offlineSession] = await Promise.all([
-    getProfile(),
-    getStudentSession(),
-    readOfflineSession(),
+  const [profileResult, studentSessionResult, offlineSession, offlineViewingStudent] = await Promise.all([
+    getProfile().then((profile) => ({ profile }), (error: unknown) => ({ error })),
+    getStudentSession().catch(() => ({ session: null })),
+    readOfflineSession().catch(() => null),
+    readOfflineViewingStudent().catch(() => null),
   ]);
+
+  if ('error' in profileResult) {
+    const teacherUser = await restoreOfflineSession({ online: false }).catch(() => offlineSession);
+    const viewingStudent = teacherUser && offlineViewingStudent?.role === 'student'
+      ? offlineViewingStudent
+      : null;
+    return {
+      teacherUser,
+      viewingStudent,
+      useStudentAuthClient: false,
+      studentPrincipalId: null,
+    };
+  }
+
+  const { profile } = profileResult;
   const teacherUser = profile?.role === 'teacher' ? profile : offlineSession;
   const studentProfile = profileFromSession(studentSessionResult.session);
-  const viewingStudent = teacherUser && studentProfile?.role === 'student' ? studentProfile : null;
+  const selectedStudent = studentProfile?.role === 'student'
+    ? studentProfile
+    : offlineViewingStudent?.role === 'student'
+      ? offlineViewingStudent
+      : null;
+  const viewingStudent = teacherUser && selectedStudent ? selectedStudent : null;
+  const hasMatchingStudentSession = Boolean(
+    viewingStudent && studentProfile?.role === 'student' && studentProfile.id === viewingStudent.id,
+  );
 
   return {
     teacherUser,
     viewingStudent,
-    useStudentAuthClient: viewingStudent !== null,
+    useStudentAuthClient: hasMatchingStudentSession,
+    studentPrincipalId: hasMatchingStudentSession ? studentProfile!.id : null,
   };
 }

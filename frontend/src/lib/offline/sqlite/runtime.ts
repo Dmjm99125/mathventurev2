@@ -131,6 +131,12 @@ export async function openApplicationDatabase(options: ApplicationDatabaseOption
 export async function openApplicationStorage(options: ApplicationStorageOptions = {}): Promise<ApplicationStorage> {
   if (options.runtime === 'tauri' || isTauriRuntime()) return openApplicationDatabase(options);
 
+  if (!options.databaseFactory) {
+    const store = (options.fallbackStoreFactory ?? (() => createIndexedDbStore()))();
+    await store.getAll('meta');
+    return store;
+  }
+
   try {
     return await openApplicationDatabase(options);
   } catch (error) {
