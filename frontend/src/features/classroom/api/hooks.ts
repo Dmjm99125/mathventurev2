@@ -155,7 +155,15 @@ export function useTeacherClassroom(classId?: string) {
         const cached = await readOfflineClassroom(repository, 'teacher', classId);
         const cachedTeacher = cached && 'studentCount' in cached ? cached as TeacherClassSummary : null;
         const pendingClassIds = new Set(await readPendingClassMutationIds(repository));
-        if (browserIsOffline() || pendingClassIds.has(classId)) return { classroom: cachedTeacher && cachedTeacher.id === classId ? cachedTeacher : null };
+        if (browserIsOffline()) {
+          if (!cachedTeacher || cachedTeacher.id !== classId) {
+            const savedClassIds = (await repository.readCollection('classrooms'))
+              .flatMap((classroom) => typeof classroom.id === 'string' ? [classroom.id] : []);
+            throw new Error(`Offline classroom lookup missed ID ${classId}. Saved classroom IDs: ${savedClassIds.join(', ') || 'none'}.`);
+          }
+          return { classroom: cachedTeacher };
+        }
+        if (pendingClassIds.has(classId)) return { classroom: cachedTeacher && cachedTeacher.id === classId ? cachedTeacher : null };
 
         const data = await loadOnlineFirst<TeacherClassesListResponse>({
           isOffline: false,

@@ -78,7 +78,13 @@ function createLegacyOfflineRepository(
 ): OfflineRepository {
   const readCollection = async (storeName: OfflineEntityName) => {
     const records = await store.getAll(storeName);
-    return records.map((record) => record.value as Record<string, unknown>);
+    return records.map((record) => {
+      const value = record.value as Record<string, unknown>;
+      if (storeName === 'classrooms' && typeof value.id !== 'string') {
+        return { ...value, id: record.key };
+      }
+      return value;
+    });
   };
 
   return {

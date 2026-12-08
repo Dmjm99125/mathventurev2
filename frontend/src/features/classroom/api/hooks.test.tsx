@@ -200,6 +200,29 @@ describe('classroom offline fallback', () => {
     expect(result.current.data).toBeUndefined();
   });
 
+  it('reports the requested and saved IDs when an offline classroom lookup misses', async () => {
+    const repository = createOfflineRepository(createMemoryStore());
+    await repository.putSnapshot('classrooms', [{
+      id: 'saved-class-1',
+      name: 'Pilot Testing',
+      created_at: '2026-11-21T00:00:00.000Z',
+      archived_at: null,
+    }]);
+    mocks.useOfflineClassroom.mockReturnValue({ repository, bootstrapNow: mocks.bootstrapNow });
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useTeacherClassroom('requested-class-1'), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.error).toBeInstanceOf(Error);
+    expect(result.current.error?.message).toContain('requested-class-1');
+    expect(result.current.error?.message).toContain('saved-class-1');
+  });
+
   it('caches a classroom opened directly online for a later offline revisit', async () => {
     const repository = createOfflineRepository(createMemoryStore());
     mocks.useOfflineClassroom.mockReturnValue({ repository, bootstrapNow: mocks.bootstrapNow });

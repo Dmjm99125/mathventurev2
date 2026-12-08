@@ -102,6 +102,27 @@ Deno.test('offline classroom and roster queries expose the cached teacher view',
   });
 });
 
+Deno.test('teacher classroom lookup uses the IndexedDB record key when its value has no id', async () => {
+  const store = createMemoryStore();
+  await store.put('classrooms', {
+    key: 'pilot-class-1',
+    value: {
+      name: 'Pilot Testing',
+      created_at: '2026-10-07T00:00:00.000Z',
+      archived_at: null,
+    },
+  });
+  const repository = createOfflineRepository(store);
+
+  assertEquals(await readOfflineClassroom(repository, 'teacher', 'pilot-class-1'), {
+    id: 'pilot-class-1',
+    name: 'Pilot Testing',
+    createdAt: '2026-10-07T00:00:00.000Z',
+    archivedAt: null,
+    studentCount: 0,
+  });
+});
+
 Deno.test('class mutation status reports pending create and rename work', async () => {
   const repository = createOfflineRepository(createMemoryStore());
   assertEquals(await hasPendingClassMutations(repository), false);
