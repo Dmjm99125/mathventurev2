@@ -13,21 +13,23 @@ Deno.test('teacher class management shows the automatic offline pack control', a
   assertStringIncludes(classList, 'OfflinePackPanel');
 });
 
-Deno.test('offline classroom provider declares callbacks before its loading return', async () => {
+Deno.test('offline classroom provider declares callbacks before loading and syncs after startup', async () => {
   const provider = await Deno.readTextFile(new URL('../../../src/lib/offline/classroom/useOfflineClassroom.ts', import.meta.url));
   const loadingReturn = provider.indexOf("if (!resolvedRepository) {");
   const syncCallback = provider.indexOf('const syncNow = useCallback');
   const bootstrapCallback = provider.indexOf('const bootstrapNow = useCallback');
-  const automaticBootstrap = provider.indexOf('Automatic offline classroom refresh skipped');
   const initialEffectStart = provider.indexOf('if (!resolvedRepository || !teacherId');
-  const initialEffectEnd = provider.indexOf('  }, [bootstrapNow, resolvedRepository, teacherId]);', initialEffectStart);
+  const initialEffectEnd = provider.indexOf('\n  }, [', initialEffectStart);
   const initialEffect = provider.slice(initialEffectStart, initialEffectEnd);
 
-  if (loadingReturn < 0 || syncCallback < 0 || bootstrapCallback < 0 || automaticBootstrap < 0 || syncCallback > loadingReturn || bootstrapCallback > loadingReturn) {
+  if (loadingReturn < 0 || syncCallback < 0 || bootstrapCallback < 0 || syncCallback > loadingReturn || bootstrapCallback > loadingReturn) {
     throw new Error('Offline callbacks must be declared before the provider loading return.');
   }
-  if (!initialEffect.includes('.finally(() => { void syncNow(); })')) {
+  if (initialEffectEnd < 0 || !initialEffect.includes('void downloadAndSync();') || !initialEffect.includes('if (active) void syncNow();')) {
     throw new Error('Automatic online startup must also flush the durable outbox.');
+  }
+  if (!initialEffect.includes('Automatic offline classroom download failed; it will retry.') || !initialEffect.includes('retryTimer = setTimeout(')) {
+    throw new Error('Failed classroom downloads must retry automatically.');
   }
   const retryEffect = provider.slice(provider.indexOf('const AUTO_SYNC_INTERVAL_MS'));
   if (!retryEffect.includes('window.setInterval') || !retryEffect.includes('summary.pendingCount > 0')) {

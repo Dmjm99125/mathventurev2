@@ -1,9 +1,13 @@
 import { assertStringIncludes } from 'jsr:@std/assert';
 
-Deno.test('offline classroom documentation explains provisioning, sync, and online-only account actions', async () => {
+Deno.test('offline classroom documentation explains automatic provisioning, sync, and online-only account actions', async () => {
   const document = await Deno.readTextFile(new URL('../../../../../../docs/offline-classroom.md', import.meta.url));
   assertStringIncludes(document, 'first online login');
-  assertStringIncludes(document, 'Sync now');
+  assertStringIncludes(document, 'download automatically after sign-in');
+  assertStringIncludes(document, 'complete lesson/game image, sound, and video library');
+  assertStringIncludes(document, 'automatically refreshes classroom records');
+  assertStringIncludes(document, 'syncs dependency-ordered operations');
+  assertStringIncludes(document, 'retry automatically with backoff');
   assertStringIncludes(document, 'password reset');
   assertStringIncludes(document, 'SQLite');
   assertStringIncludes(document, 'seven-day');

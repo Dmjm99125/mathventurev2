@@ -5,8 +5,8 @@ MathVenture classroom work is offline-first after the device has been provisione
 ## One-time online setup
 
 1. Complete the first online login with the teacher account.
-2. Open the teacher class list and wait for the offline classroom pack to finish downloading.
-3. Confirm that each downloaded class, its roster, assignments, lesson catalog, and recent progress are visible before leaving coverage.
+2. Open the teacher class list. Classroom records and the complete lesson/game image, sound, and video library download automatically after sign-in. Wait for **All classroom records, lessons, games, images, sounds, and videos are ready offline** before disconnecting.
+3. Confirm that each class, its roster, assignments, lesson content, media, and recent progress are available before leaving coverage.
 
 The device stores a salted password verifier, never the raw password. The first online login, account creation, first classroom provisioning, password reset, and password change require a network connection. A successful online validation starts a sliding seven-day offline lease. The lease renews after a successful bootstrap or sync; a reload or force-reload never renews it.
 
@@ -18,7 +18,7 @@ Every local write is saved immediately to the active durable adapter—SQLite wh
 
 ## Returning online
 
-When coverage returns, MathVenture syncs dependency-ordered operations automatically. Use **Sync now** to retry manually. Use **Refresh classroom pack** while online to download an updated server snapshot; pending local work is preserved during refresh. Rejected operations remain available in the conflict/recovery panel. Server duplicates are safe to retry, stale mutable edits become explicit conflicts, and roster provisioning returns canonical server IDs for local rows.
+When coverage returns, MathVenture automatically refreshes classroom records, resumes the full lesson/game media download, and syncs dependency-ordered operations. Failed downloads retry automatically with backoff while online. Pending local work is preserved during refresh. Rejected operations remain available in the conflict/recovery panel. Server duplicates are safe to retry, stale mutable edits become explicit conflicts, and roster provisioning returns canonical server IDs for local rows.
 
 ## Storage and recovery
 

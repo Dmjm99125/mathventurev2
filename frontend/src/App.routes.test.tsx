@@ -43,7 +43,11 @@ vi.mock('@features/auth/provider', () => ({
 
 vi.mock('@/lib/offline/classroom/useOfflineClassroom', () => ({
   OfflineClassroomProvider: ({ children }: { children: unknown }) => children,
-  useOfflineClassroom: () => ({ status: 'online', pendingCount: 0, failedCount: 0, syncNow: vi.fn() }),
+  useOfflineClassroom: () => ({
+    status: 'online', pendingCount: 0, failedCount: 0, packStatus: 'ready', packError: null,
+    mediaStatus: { state: 'ready', totalFiles: 1, completedFiles: 1, totalBytes: 1, completedBytes: 1 },
+    syncNow: vi.fn(), bootstrapNow: vi.fn(), repository: {},
+  }),
 }));
 
 vi.mock('@/components/layout', () => ({
