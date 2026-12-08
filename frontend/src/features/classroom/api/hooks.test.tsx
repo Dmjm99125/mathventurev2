@@ -10,12 +10,17 @@ const mocks = vi.hoisted(() => ({
   listClasses: vi.fn(),
   roster: vi.fn(),
   bootstrapNow: vi.fn(),
+  restoreOfflineSession: vi.fn(),
   useAuth: vi.fn(),
   useOfflineClassroom: vi.fn(),
 }));
 
 vi.mock('@/lib/auth', () => ({
   useAuth: mocks.useAuth,
+}));
+
+vi.mock('@/lib/auth/auth', () => ({
+  restoreOfflineSession: mocks.restoreOfflineSession,
 }));
 
 vi.mock('@/lib/api/client', () => ({
@@ -51,6 +56,7 @@ describe('classroom offline fallback', () => {
     mocks.listClasses.mockRejectedValue(new TypeError('Failed to fetch'));
     mocks.roster.mockRejectedValue(new TypeError('Failed to fetch'));
     mocks.bootstrapNow.mockResolvedValue(undefined);
+    mocks.restoreOfflineSession.mockResolvedValue({ id: 'teacher-1', role: 'teacher', full_name: 'Teacher' });
   });
 
   afterEach(() => {
@@ -125,6 +131,73 @@ describe('classroom offline fallback', () => {
       name: 'Year 5',
     }));
     expect(mocks.listClasses).toHaveBeenCalledOnce();
+  });
+
+  it('restores cached classrooms offline when the auth context has not restored yet', async () => {
+    const repository = createOfflineRepository(createMemoryStore());
+    await repository.putSnapshot('classrooms', [{
+      id: 'pilot-class-1',
+      name: 'Pilot Testing',
+      created_at: '2026-11-21T00:00:00.000Z',
+      archived_at: null,
+    }]);
+    mocks.useOfflineClassroom.mockReturnValue({ repository, bootstrapNow: mocks.bootstrapNow });
+    mocks.useAuth.mockReturnValue({ user: null, isLoading: false });
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useTeacherClassroom('pilot-class-1'), { wrapper });
+
+    await waitFor(() => expect(result.current.data?.classroom?.name).toBe('Pilot Testing'));
+    expect(mocks.restoreOfflineSession).toHaveBeenCalledWith({ online: false });
+    expect(mocks.listClasses).not.toHaveBeenCalled();
+  });
+
+  it('restores the cached teacher class list offline when the auth context has not restored yet', async () => {
+    const repository = createOfflineRepository(createMemoryStore());
+    await repository.putSnapshot('classrooms', [
+      { id: 'pilot-class-1', name: 'Pilot Testing', created_at: '2026-11-21T00:00:00.000Z', archived_at: null },
+      { id: 'test-class-1', name: 'Test Class', created_at: '2026-11-21T00:00:00.000Z', archived_at: null },
+    ]);
+    mocks.useOfflineClassroom.mockReturnValue({ repository, bootstrapNow: mocks.bootstrapNow });
+    mocks.useAuth.mockReturnValue({ user: null, isLoading: false });
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useClasses(), { wrapper });
+
+    await waitFor(() => expect(result.current.data?.classes.map((classroom) => classroom.name)).toEqual(['Pilot Testing', 'Test Class']));
+    expect(mocks.restoreOfflineSession).toHaveBeenCalledWith({ online: false });
+    expect(mocks.listClasses).not.toHaveBeenCalled();
+  });
+
+  it('does not expose cached classroom data without a valid offline session', async () => {
+    const repository = createOfflineRepository(createMemoryStore());
+    await repository.putSnapshot('classrooms', [{
+      id: 'pilot-class-1',
+      name: 'Pilot Testing',
+      created_at: '2026-11-21T00:00:00.000Z',
+      archived_at: null,
+    }]);
+    mocks.useOfflineClassroom.mockReturnValue({ repository, bootstrapNow: mocks.bootstrapNow });
+    mocks.useAuth.mockReturnValue({ user: null, isLoading: false });
+    mocks.restoreOfflineSession.mockRejectedValue(new Error('Offline teacher sign-in is required.'));
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useTeacherClassroom('pilot-class-1'), { wrapper });
+
+    await waitFor(() => expect(result.current.error?.message).toBe('Offline teacher sign-in is required.'));
+    expect(result.current.data).toBeUndefined();
   });
 
   it('caches a classroom opened directly online for a later offline revisit', async () => {

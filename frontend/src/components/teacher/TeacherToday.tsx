@@ -88,7 +88,7 @@ export function TeacherToday({
       <TeacherWorkspaceBoard heading={heading} action={actions} classId={classId} readOnly={readOnly}>
         <Card className="teacher-section border-[var(--teacher-moss)]/20 bg-[var(--teacher-oat)]/55 p-8">
           <h2 className="font-display text-2xl font-bold text-[var(--teacher-ink)]">Classroom unavailable</h2>
-          <p className="mt-2 font-semibold text-[var(--teacher-ink)]/70">We could not load your classroom right now.</p>
+          <p className="mt-2 font-semibold text-[var(--teacher-ink)]/70">{classroomQuery.error instanceof Error ? classroomQuery.error.message : 'We could not load your classroom right now.'}</p>
           <Button type="button" variant="outline" className="mt-5 border-[var(--teacher-moss)]/30 text-[var(--teacher-ink)]" onClick={retry}>Retry</Button>
         </Card>
       </TeacherWorkspaceBoard>

@@ -13,7 +13,7 @@ import {
   viewStudentAccount as openStudentAccount,
 } from '@/lib/auth/auth';
 import { profileFromAuthSession, type UserProfile } from '@/lib/auth/profile';
-import { buildAuthViewState } from '@features/auth/model/session-state';
+import { buildAuthViewState, shouldApplyTeacherAuthStateChange } from '@features/auth/model/session-state';
 import { loadAuthSession } from '@features/auth/session/service';
 import { AuthContext } from '@features/auth/context';
 export type { AuthContextType } from '@features/auth/context';
@@ -87,11 +87,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     void fetchProfile();
 
-    const { data: { subscription: teacherSubscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription: teacherSubscription } } = supabase.auth.onAuthStateChange((event, session) => {
       // Auth callbacks run while supabase-js holds its internal auth lock.
       // Do not call getSession(), getUser(), or any other async Supabase API
       // here; update from the session that the callback already provides.
       const profile = profileFromAuthSession(session);
+      if (!shouldApplyTeacherAuthStateChange(event, profile)) return;
       setTeacherUser(profile?.role === 'teacher' ? profile : null);
       setHasOnlineTeacherSession(profile?.role === 'teacher');
       if (!profile) {

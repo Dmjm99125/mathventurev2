@@ -9,5 +9,5 @@ Deno.test('successful online teacher sign-in enrolls for automatic offline class
   assertStringIncludes(provider, 'snapshot.classrooms.length');
   assertStringIncludes(provider, 'Automatic offline classroom download failed; it will retry.');
   const hooks = await Deno.readTextFile(new URL('../../../../src/features/classroom/api/hooks.ts', import.meta.url));
-  assertStringIncludes(hooks, 'bootstrapNow({ teacherId: user.id, authenticatedRequest: true })');
+  assertStringIncludes(hooks, 'bootstrapNow({ teacherId: activeUser.id, authenticatedRequest: true })');
 });
