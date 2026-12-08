@@ -39,6 +39,7 @@ Deno.test("PWA config precaches the app shell without silently precaching the me
   );
   assertEquals(config.includes("globIgnores: ['assets/**']"), false);
   assertMatch(config, /filename:\s*['"]sw\.ts['"]/);
+  assertMatch(config, /maximumFileSizeToCacheInBytes:\s*10 \* 1024 \* 1024/);
   assertMatch(config, /devOptions:\s*\{[\s\S]*enabled:\s*true/);
   assertMatch(config, /devOptions:\s*\{[\s\S]*type:\s*['"]module['"]/);
   assertMatch(config, /configureServer/);
