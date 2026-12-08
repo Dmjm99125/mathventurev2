@@ -2,10 +2,12 @@ import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 const renderOrder = vi.hoisted(() => [] as string[]);
+const queryClientConfigs = vi.hoisted(() => [] as unknown[]);
 
 vi.mock('@tanstack/react-query', () => ({
   QueryClient: class QueryClient {
-    constructor() {
+    constructor(options?: unknown) {
+      queryClientConfigs.push(options);
       renderOrder.push('query-client');
     }
   },
@@ -82,5 +84,11 @@ describe('application provider composition', () => {
       'router',
       'routes',
     ]);
+    expect(queryClientConfigs[0]).toMatchObject({
+      defaultOptions: {
+        queries: { networkMode: 'always' },
+        mutations: { networkMode: 'always' },
+      },
+    });
   });
 });
