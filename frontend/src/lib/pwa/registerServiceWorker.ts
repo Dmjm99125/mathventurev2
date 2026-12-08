@@ -21,5 +21,15 @@ export async function registerPwaServiceWorker({
     return undefined;
   }
 
+  const hadController = Boolean(serviceWorker.controller);
+  if (hadController && reload) {
+    let didReload = false;
+    serviceWorker.addEventListener('controllerchange', () => {
+      if (didReload) return;
+      didReload = true;
+      reload();
+    }, { once: true });
+  }
+
   return serviceWorker.register('/sw.js', { scope: '/' });
 }

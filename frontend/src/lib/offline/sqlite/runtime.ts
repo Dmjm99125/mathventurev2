@@ -28,7 +28,7 @@ export type ApplicationDatabaseOptions = {
 export type ApplicationStorage = SqliteDatabase | OfflineStore;
 
 export type ApplicationStorageOptions = ApplicationDatabaseOptions & {
-  fallbackStoreFactory?: () => OfflineStore;
+  indexedDbStoreFactory?: () => OfflineStore;
 };
 
 let sharedDatabasePromise: Promise<SqliteDatabase> | null = null;
@@ -52,20 +52,6 @@ function errorDetail(error: unknown): string | null {
 function storageError(message: string, cause: unknown): OfflineDurableStorageError {
   const detail = errorDetail(cause);
   return new OfflineDurableStorageError(detail ? `${message} ${detail}` : message, { cause });
-}
-
-function errorText(error: unknown, seen = new Set<unknown>()): string {
-  if (seen.has(error)) return '';
-  seen.add(error);
-  if (error instanceof Error) {
-    const cause = 'cause' in error ? (error as Error & { cause?: unknown }).cause : undefined;
-    return [error.message, cause ? errorText(cause, seen) : ''].filter(Boolean).join(' ');
-  }
-  return typeof error === 'string' ? error : '';
-}
-
-function shouldUseIndexedDbFallback(error: unknown): boolean {
-  return /SQLite OPFS is unavailable|SQLite opened without durable storage|cross-origin isolation|durable browser storage is unavailable/i.test(errorText(error));
 }
 
 async function validateOpenedDatabase(database: SqliteDatabase): Promise<SqliteDatabase> {
@@ -131,14 +117,9 @@ export async function openApplicationDatabase(options: ApplicationDatabaseOption
 export async function openApplicationStorage(options: ApplicationStorageOptions = {}): Promise<ApplicationStorage> {
   if (options.runtime === 'tauri' || isTauriRuntime()) return openApplicationDatabase(options);
 
-  try {
-    return await openApplicationDatabase(options);
-  } catch (error) {
-    if (!shouldUseIndexedDbFallback(error)) throw error;
-    const store = (options.fallbackStoreFactory ?? (() => createIndexedDbStore()))();
-    await store.getAll('meta');
-    return store;
-  }
+  const store = (options.indexedDbStoreFactory ?? (() => createIndexedDbStore()))();
+  await store.getAll('meta');
+  return store;
 }
 
 export function getApplicationStorage(options: ApplicationStorageOptions = {}): Promise<ApplicationStorage> {

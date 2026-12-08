@@ -1,5 +1,8 @@
 import { assertEquals, assertRejects, assertStringIncludes } from 'jsr:@std/assert';
 import { createMemoryStore } from '../../../../../src/lib/offline/classroom/memoryStore.ts';
+import { bootstrapRepository } from '../../../../../src/lib/offline/classroom/bootstrap.ts';
+import { createOfflineRepository } from '../../../../../src/lib/offline/classroom/repository.ts';
+import { readOfflineClassroom } from '../../../../../src/lib/offline/classroom/queries.ts';
 import { createMemorySqlite } from '../../../../../src/lib/offline/sqlite/memoryAdapter.ts';
 import {
   OfflineDurableStorageError,
@@ -80,27 +83,52 @@ Deno.test('runtime preserves the underlying browser SQLite error for diagnostics
   assertStringIncludes(caught.message, 'SQLite OPFS is unavailable. Enable cross-origin isolation.');
 });
 
-Deno.test('runtime falls back to durable IndexedDB storage when browser OPFS is unavailable', async () => {
-  const fallbackStore = createMemoryStore();
+Deno.test('PWA classroom storage uses the existing IndexedDB classroom store', async () => {
+  const classroomStore = createMemoryStore();
+  let sqliteOpened = false;
   const storage = await openApplicationStorage({
+    runtime: 'browser',
     storage: { persist: async () => false },
     databaseFactory: async () => {
+      sqliteOpened = true;
       throw new Error('SQLite OPFS is unavailable. Enable a supported browser and cross-origin isolation.');
     },
-    fallbackStoreFactory: () => fallbackStore,
+    indexedDbStoreFactory: () => classroomStore,
   });
 
-  assertEquals(storage, fallbackStore);
+  assertEquals(storage, classroomStore);
+  assertEquals(sqliteOpened, false);
+
+  const repository = createOfflineRepository(classroomStore, () => '2026-12-08T00:00:00.000Z');
+  await bootstrapRepository(repository, async () => ({
+    revision: 1,
+    teacher: { id: 'teacher-1', role: 'teacher', fullName: 'Teacher' },
+    classrooms: [{ id: 'class-1', teacher_id: 'teacher-1', name: 'Math', archived_at: null }],
+    students: [],
+    assignments: [],
+    attempts: [],
+    gameResults: [],
+    posts: [],
+    freePlaySessions: [],
+    freePlayProgress: [],
+  }));
+
+  assertEquals(await readOfflineClassroom(repository, 'teacher', 'class-1'), {
+    id: 'class-1',
+    name: 'Math',
+    createdAt: '',
+    archivedAt: null,
+    studentCount: 0,
+  });
 });
 
 Deno.test('runtime does not hide an unrelated browser SQLite failure behind IndexedDB', async () => {
   await assertRejects(
-    () => openApplicationStorage({
+    () => openApplicationDatabase({
       storage: { persist: async () => false },
       databaseFactory: async () => {
         throw new Error('SQLite schema migration failed.');
       },
-      fallbackStoreFactory: createMemoryStore,
     }),
     OfflineDurableStorageError,
   );
