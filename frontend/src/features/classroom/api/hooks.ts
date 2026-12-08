@@ -76,7 +76,7 @@ function toLegacyClassesResponse(input: {
 
 export function useClasses() {
   const { user, isLoading } = useAuth();
-  const { repository } = useOfflineClassroom();
+  const { repository, bootstrapNow } = useOfflineClassroom();
 
   return useQuery({
     queryKey: classroomKeys.all(),
@@ -107,6 +107,7 @@ export function useClasses() {
                 ? mergePendingTeacherClasses(cachedClasses, remote, pendingClassIds)
                 : remote;
               await cacheTeacherClassrooms(repository, [...result.classes, ...result.archivedClasses]);
+              void bootstrapNow().catch(() => undefined);
               return result;
             },
           });

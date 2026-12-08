@@ -9,6 +9,7 @@ import { createOfflineRepository } from '@/lib/offline/classroom/repository';
 const mocks = vi.hoisted(() => ({
   listClasses: vi.fn(),
   roster: vi.fn(),
+  bootstrapNow: vi.fn(),
   useAuth: vi.fn(),
   useOfflineClassroom: vi.fn(),
 }));
@@ -39,6 +40,7 @@ describe('classroom offline fallback', () => {
       isLoading: false,
     });
     mocks.useOfflineClassroom.mockReturnValue({
+      bootstrapNow: mocks.bootstrapNow,
       repository: {
         readCollection: vi.fn(async (collection: string) => collection === 'classrooms'
           ? [{ id: 'class-1', name: 'Offline Class', created_at: '2026-11-21T00:00:00.000Z', archived_at: null }]
@@ -48,6 +50,7 @@ describe('classroom offline fallback', () => {
     });
     mocks.listClasses.mockRejectedValue(new TypeError('Failed to fetch'));
     mocks.roster.mockRejectedValue(new TypeError('Failed to fetch'));
+    mocks.bootstrapNow.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -85,7 +88,7 @@ describe('classroom offline fallback', () => {
 
   it('keeps a classroom loaded online available from IndexedDB after disconnecting', async () => {
     const repository = createOfflineRepository(createMemoryStore());
-    mocks.useOfflineClassroom.mockReturnValue({ repository });
+    mocks.useOfflineClassroom.mockReturnValue({ repository, bootstrapNow: mocks.bootstrapNow });
     mocks.listClasses.mockResolvedValue({
       classes: [{
         id: 'class-online-1',
@@ -103,6 +106,7 @@ describe('classroom offline fallback', () => {
     );
     const { result } = renderHook(() => useClasses(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mocks.bootstrapNow).toHaveBeenCalledOnce();
 
     Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
     const offlineClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -121,7 +125,7 @@ describe('classroom offline fallback', () => {
 
   it('caches a classroom opened directly online for a later offline revisit', async () => {
     const repository = createOfflineRepository(createMemoryStore());
-    mocks.useOfflineClassroom.mockReturnValue({ repository });
+    mocks.useOfflineClassroom.mockReturnValue({ repository, bootstrapNow: mocks.bootstrapNow });
     mocks.listClasses.mockResolvedValue({
       classes: [{
         id: 'class-direct-1',
