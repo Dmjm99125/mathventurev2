@@ -5,7 +5,7 @@ MathVenture classroom work is offline-first after the device has been provisione
 ## One-time online setup
 
 1. Complete the first online login with the teacher account.
-2. Open the teacher class list. Classroom records and the complete lesson/game image, sound, and video library download automatically after sign-in. Wait for **All classroom records, lessons, games, images, sounds, and videos are ready offline** before disconnecting.
+2. Open the teacher class list while signed in online with the teacher account. Classroom records and the complete lesson/game image, sound, and video library download automatically. A locally unlocked teacher session can use an existing pack but cannot download or refresh server records. Wait for **All classroom records, lessons, games, images, sounds, and videos are ready offline** before disconnecting.
 3. Confirm that each class, its roster, assignments, lesson content, media, and recent progress are available before leaving coverage.
 
 The device stores a salted password verifier, never the raw password. The first online login, account creation, first classroom provisioning, password reset, and password change require a network connection. A successful online validation starts a sliding seven-day offline lease. The lease renews after a successful bootstrap or sync; a reload or force-reload never renews it.

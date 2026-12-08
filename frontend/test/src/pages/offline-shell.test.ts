@@ -5,6 +5,7 @@ Deno.test('app shell mounts the offline classroom provider and status indicator'
   const providers = await Deno.readTextFile(new URL('../../../src/app/providers.tsx', import.meta.url));
   const layout = await Deno.readTextFile(new URL('../../../src/components/layout.tsx', import.meta.url));
   assertStringIncludes(`${app}\n${providers}`, 'OfflineClassroomProvider');
+  assertStringIncludes(providers, 'hasOnlineTeacherSession={hasOnlineTeacherSession}');
   assertStringIncludes(layout, 'OfflineStatusIndicator');
 });
 
@@ -25,8 +26,17 @@ Deno.test('offline classroom provider declares callbacks before loading and sync
   if (loadingReturn < 0 || syncCallback < 0 || bootstrapCallback < 0 || syncCallback > loadingReturn || bootstrapCallback > loadingReturn) {
     throw new Error('Offline callbacks must be declared before the provider loading return.');
   }
-  if (initialEffectEnd < 0 || !initialEffect.includes('void downloadAndSync();') || !initialEffect.includes('if (active) void syncNow();')) {
+  if (initialEffectEnd < 0 || !initialEffect.includes('void downloadAndSync();') || !initialEffect.includes('if (active && !authenticationFailed) void syncNow();')) {
     throw new Error('Automatic online startup must also flush the durable outbox.');
+  }
+  if (!initialEffect.includes('shouldAutoBootstrapClassroom(teacherId, hasOnlineTeacherSession, isOnline)')) {
+    throw new Error('Automatic classroom downloads must have a signed-in teacher session and network connection.');
+  }
+  const authFailureBranch = initialEffect.indexOf('if (classroomPackNeedsSignIn(error))');
+  const authFailureReturn = initialEffect.indexOf('return;', authFailureBranch);
+  const retryTimer = initialEffect.indexOf('retryTimer = setTimeout(', authFailureBranch);
+  if (authFailureBranch < 0 || authFailureReturn < 0 || (retryTimer >= 0 && authFailureReturn > retryTimer)) {
+    throw new Error('Unauthorized classroom downloads must request sign-in without entering the retry loop.');
   }
   if (!initialEffect.includes('Automatic offline classroom download failed; it will retry.') || !initialEffect.includes('retryTimer = setTimeout(')) {
     throw new Error('Failed classroom downloads must retry automatically.');

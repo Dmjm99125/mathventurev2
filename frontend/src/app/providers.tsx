@@ -18,10 +18,13 @@ const queryClient = new QueryClient({
 });
 
 function AuthenticatedApp() {
-  const { teacherUser } = useAuth();
+  const { teacherUser, hasOnlineTeacherSession } = useAuth();
 
   return (
-    <OfflineClassroomProvider teacherId={teacherUser?.id ?? null}>
+    <OfflineClassroomProvider
+      teacherId={teacherUser?.id ?? null}
+      hasOnlineTeacherSession={hasOnlineTeacherSession}
+    >
       <LanguageProvider>
         <WouterRouter
           hook={isTauriRuntime() ? useHashLocation : undefined}

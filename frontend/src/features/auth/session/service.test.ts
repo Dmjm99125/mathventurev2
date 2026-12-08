@@ -25,6 +25,7 @@ describe('auth session service', () => {
       teacherUser: teacher,
       viewingStudent: student,
       useStudentAuthClient: true,
+      hasOnlineTeacherSession: true,
     });
   });
 
@@ -40,6 +41,7 @@ describe('auth session service', () => {
       teacherUser: teacher,
       viewingStudent: student,
       useStudentAuthClient: true,
+      hasOnlineTeacherSession: false,
     });
     expect(deps.getProfile).not.toHaveBeenCalled();
     expect(deps.restoreOfflineSession).toHaveBeenCalledWith({ online: false });
@@ -56,6 +58,7 @@ describe('auth session service', () => {
       teacherUser: offlineTeacher,
       viewingStudent: student,
       useStudentAuthClient: true,
+      hasOnlineTeacherSession: false,
     });
   });
 });

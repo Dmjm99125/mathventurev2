@@ -1,5 +1,8 @@
 import { assert, assertEquals } from 'jsr:@std/assert';
-import { downloadClassroomPack } from '../../../../../src/lib/offline/classroom/bootstrap.ts';
+import {
+  classroomPackNeedsSignIn,
+  downloadClassroomPack,
+} from '../../../../../src/lib/offline/classroom/bootstrap.ts';
 import { isOfflineBootstrapResponse } from '../../../../../src/lib/offline/classroom/types.ts';
 
 Deno.test('bootstrap contract requires a revision and classroom collections', () => {
@@ -31,4 +34,9 @@ Deno.test('downloadClassroomPack validates the server response', async () => {
     freePlayProgress: [],
   }));
   assertEquals(response.revision, 3);
+});
+
+Deno.test('classroom pack unauthorized responses require an online sign-in', () => {
+  assert(classroomPackNeedsSignIn(new Error('Unauthorized')));
+  assert(!classroomPackNeedsSignIn(new Error('Network request failed')));
 });

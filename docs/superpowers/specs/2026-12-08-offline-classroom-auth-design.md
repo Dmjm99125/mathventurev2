@@ -14,14 +14,14 @@ Track online teacher authentication separately from the teacher identity restore
 
 The classroom provider starts or retries the bootstrap only when it has a teacher ID, an online teacher session, and network connectivity. It continues restoring cached pack state independently, so offline teachers retain access to downloaded classes and local work.
 
-When the pack endpoint returns `Unauthorized`, stop the automatic retry loop, set the lifecycle to `needs-auth`, and show a direct instruction to sign in online before downloading or refreshing classroom data. Keep the server-side profile and teacher-role checks unchanged. Other failures continue using the current bounded-backoff retry behavior.
+When the pack endpoint returns `Unauthorized`, stop the automatic retry loop, set the lifecycle to `needs-auth`, and show a direct instruction to sign in online before downloading or refreshing classroom data. Preserve an existing pack only when its persisted bootstrap revision confirms that a classroom snapshot was downloaded; a generic outbox sync timestamp does not prove the pack exists. Keep the server-side profile and teacher-role checks unchanged. Other failures continue using the current bounded-backoff retry behavior.
 
 ## Components and data flow
 
 - `loadAuthSession` returns whether a teacher profile came from the online auth session, separately from `teacherUser` which may be restored locally.
 - `AuthProvider` maintains and publishes that flag through `AuthContext`, updating it on auth-state changes and clearing it on offline sign-in or sign-out.
 - `AppProviders` passes the flag into `OfflineClassroomProvider`.
-- `OfflineClassroomProvider` gates only the teacher pack bootstrap on the flag. Cached pack restoration and local repository reads remain available regardless of online authentication.
+- `OfflineClassroomProvider` gates only the teacher pack bootstrap on the flag. Cached pack restoration uses the persisted bootstrap revision marker, and local repository reads remain available regardless of online authentication.
 - The offline status reducer and pack panel represent authentication-required as a distinct state with actionable copy. A 401 does not enter the timed retry loop.
 
 ## Error handling and security
@@ -32,7 +32,7 @@ The Edge Function continues to require a resolved teacher profile and returns it
 
 - Add auth-session tests proving online teacher sessions are distinguished from offline teacher fallback and offline startup.
 - Add lifecycle tests proving the pack bootstrap policy requires a teacher ID, online teacher auth, and network connectivity.
-- Add reducer and panel coverage for the authentication-required state and ensure it does not report the pack as ready.
+- Add reducer and panel coverage for the authentication-required state, preserving ready status only when a persisted pack is present and preventing sync timestamps from implying the pack exists.
 - Run the frontend Vitest and Deno suites, TypeScript check, Next production build, export verification, and Windows Tauri build required by the repository workflows.
 - Confirm remote GitHub Actions after pushing; until then remote CI remains unverified.
 

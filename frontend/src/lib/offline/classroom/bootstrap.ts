@@ -10,6 +10,10 @@ export type BootstrapInvoker = (
   options?: { method?: 'GET' | 'POST'; body?: Record<string, unknown> },
 ) => Promise<unknown>;
 
+export function classroomPackNeedsSignIn(error: unknown): boolean {
+  return error instanceof Error && error.message === 'Unauthorized';
+}
+
 export async function downloadClassroomPack(
   invoke?: BootstrapInvoker,
 ): Promise<OfflineBootstrapResponse> {
