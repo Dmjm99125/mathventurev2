@@ -76,13 +76,15 @@ function toLegacyClassesResponse(input: {
 }
 
 export function useClasses() {
-  const { user, isLoading } = useAuth();
+  const { user, teacherUser, isLoading } = useAuth();
   const { repository, bootstrapNow } = useOfflineClassroom();
 
   return useQuery({
     queryKey: classroomKeys.all(),
     queryFn: async () => {
-      const activeUser = await resolveOfflineReadUser(user);
+      const activeUser = await resolveOfflineReadUser(
+        teacherUser?.role === 'teacher' ? teacherUser : user?.role === 'teacher' ? user : null,
+      );
       if (activeUser) {
         if (activeUser.role === 'teacher') {
           const cachedClasses = await readOfflineTeacherClasses(repository);
@@ -138,14 +140,16 @@ export function useClasses() {
 }
 
 export function useTeacherClassroom(classId?: string) {
-  const { user, isLoading } = useAuth();
+  const { user, teacherUser, isLoading } = useAuth();
   const { repository } = useOfflineClassroom();
 
   return useQuery({
     queryKey: classroomKeys.teacher(classId ?? null),
     queryFn: async () => {
       if (!classId) return { classroom: null };
-      const activeUser = await resolveOfflineReadUser(user);
+      const activeUser = await resolveOfflineReadUser(
+        teacherUser?.role === 'teacher' ? teacherUser : user?.role === 'teacher' ? user : null,
+      );
       if (activeUser?.role === 'teacher') {
         const cached = await readOfflineClassroom(repository, 'teacher', classId);
         const cachedTeacher = cached && 'studentCount' in cached ? cached as TeacherClassSummary : null;
@@ -219,13 +223,15 @@ export function useStudentClassroom() {
 }
 
 export function useClassRoster(classId?: string) {
-  const { user, isLoading } = useAuth();
+  const { user, teacherUser, isLoading } = useAuth();
   const { repository } = useOfflineClassroom();
 
   return useInfiniteQuery({
     queryKey: classroomKeys.roster(classId ?? null),
     queryFn: async ({ pageParam }) => {
-      const activeUser = await resolveOfflineReadUser(user);
+      const activeUser = await resolveOfflineReadUser(
+        teacherUser?.role === 'teacher' ? teacherUser : user?.role === 'teacher' ? user : null,
+      );
       const cached = await readOfflineRoster(repository, classId);
       const hasClassroom = activeUser?.role === 'teacher'
         ? await readOfflineClassroom(repository, 'teacher', classId)

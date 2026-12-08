@@ -241,6 +241,32 @@ describe('classroom offline fallback', () => {
     expect(mocks.listClasses).not.toHaveBeenCalled();
   });
 
+  it('uses the retained teacher profile when the active view is still a student after returning offline', async () => {
+    const repository = createOfflineRepository(createMemoryStore());
+    await repository.putSnapshot('classrooms', [{
+      id: 'pilot-class-1',
+      name: 'Pilot Testing',
+      created_at: '2026-11-21T00:00:00.000Z',
+      archived_at: null,
+    }]);
+    mocks.useOfflineClassroom.mockReturnValue({ repository, bootstrapNow: mocks.bootstrapNow });
+    mocks.useAuth.mockReturnValue({
+      user: { id: 'student-1', role: 'student', full_name: 'Student' },
+      teacherUser: { id: 'teacher-1', role: 'teacher', full_name: 'Teacher' },
+      isLoading: false,
+    });
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useTeacherClassroom('pilot-class-1'), { wrapper });
+
+    await waitFor(() => expect(result.current.data?.classroom?.name).toBe('Pilot Testing'));
+    expect(mocks.listClasses).not.toHaveBeenCalled();
+  });
+
   it('does not expose cached classroom data without a valid offline session', async () => {
     const repository = createOfflineRepository(createMemoryStore());
     await repository.putSnapshot('classrooms', [{
