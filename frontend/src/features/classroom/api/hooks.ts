@@ -11,6 +11,7 @@ import {
 } from '@/lib/api/client';
 import type { TeacherAddStudentDraft, TeacherAddStudentsResult } from '@/lib/teacher/add-students';
 import { useOfflineClassroom } from '@/lib/offline/classroom/useOfflineClassroom';
+import type { OfflineRepository } from '@/lib/offline/classroom/repository';
 import {
   addOfflineStudents,
   createOfflineClass,
@@ -30,6 +31,20 @@ import {
 
 function browserIsOffline(): boolean {
   return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+
+async function cacheTeacherClassrooms(repository: OfflineRepository, classrooms: TeacherClassSummary[]) {
+  if (classrooms.length === 0) return;
+  try {
+    await repository.putSnapshot('classrooms', classrooms.map((classroom) => ({
+      id: classroom.id,
+      name: classroom.name,
+      created_at: classroom.createdAt,
+      archived_at: classroom.archivedAt,
+    })));
+  } catch (error) {
+    console.warn('Could not save the online classroom list for offline use.', error);
+  }
 }
 
 function toLegacyClassesResponse(input: {
@@ -88,9 +103,11 @@ export function useClasses() {
                 classes: serverData.classes ?? [],
                 archivedClasses: serverData.archivedClasses ?? [],
               } satisfies TeacherClassesListResponse;
-              return pendingClassIds.size > 0
+              const result = pendingClassIds.size > 0
                 ? mergePendingTeacherClasses(cachedClasses, remote, pendingClassIds)
                 : remote;
+              await cacheTeacherClassrooms(repository, [...result.classes, ...result.archivedClasses]);
+              return result;
             },
           });
         }
@@ -141,10 +158,12 @@ export function useTeacherClassroom(classId?: string) {
           },
           readServer: async () => {
             const serverData = await api.classes.list();
-            return {
+            const result = {
               classes: serverData.classes ?? [],
               archivedClasses: serverData.archivedClasses ?? [],
             };
+            await cacheTeacherClassrooms(repository, [...result.classes, ...result.archivedClasses]);
+            return result;
           },
         });
         const classrooms = [...(data.classes ?? []), ...(data.archivedClasses ?? [])];

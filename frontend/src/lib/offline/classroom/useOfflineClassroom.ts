@@ -311,12 +311,13 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
       activeRepository.readMeta('offlineAccessUntil'),
       activeRepository.readMeta('lastSyncedAt'),
       activeRepository.readMeta('revision'),
-    ]).then(([summary, leaseExpiresAt, lastSyncedAt, revision]) => {
+      activeRepository.readCollection('classrooms'),
+    ]).then(([summary, leaseExpiresAt, lastSyncedAt, revision, classrooms]) => {
       dispatch({ type: 'counts', ...summary });
       if (typeof leaseExpiresAt === 'string') dispatch({ type: 'lease-update', leaseExpiresAt });
       dispatch({
         type: 'pack-restored',
-        hasCachedPack: typeof revision === 'number' && Number.isInteger(revision),
+        hasCachedPack: typeof revision === 'number' && Number.isInteger(revision) && classrooms.length > 0,
         lastSyncedAt: typeof lastSyncedAt === 'string' ? lastSyncedAt : null,
       });
     });

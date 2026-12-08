@@ -38,6 +38,9 @@ export async function bootstrapRepository(
     throw new Error('The offline classroom pack is invalid.');
   }
   const normalized = normalizeOfflineBootstrapResponse(response);
+  if (normalized.classrooms.length === 0) {
+    throw new Error('The classroom pack contains no classroom records.');
+  }
   await repository.persistBootstrap(normalized);
   await repository.renewOfflineLease(clock());
   return normalized;

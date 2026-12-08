@@ -3,6 +3,8 @@ import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OfflineRepository } from '@/lib/offline/classroom/repository';
+import { createMemoryStore } from '@/lib/offline/classroom/memoryStore';
+import { createOfflineRepository } from '@/lib/offline/classroom/repository';
 
 const mocks = vi.hoisted(() => ({
   listClasses: vi.fn(),
@@ -79,6 +81,74 @@ describe('classroom offline fallback', () => {
       classes: [expect.objectContaining({ id: 'class-1', name: 'Offline Class' })],
       archivedClasses: [],
     });
+  });
+
+  it('keeps a classroom loaded online available from IndexedDB after disconnecting', async () => {
+    const repository = createOfflineRepository(createMemoryStore());
+    mocks.useOfflineClassroom.mockReturnValue({ repository });
+    mocks.listClasses.mockResolvedValue({
+      classes: [{
+        id: 'class-online-1',
+        name: 'Year 5',
+        createdAt: '2026-11-21T00:00:00.000Z',
+        archivedAt: null,
+        studentCount: 24,
+      }],
+      archivedClasses: [],
+    });
+
+    const onlineClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={onlineClient}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useClasses(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    const offlineClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const offlineWrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={offlineClient}>{children}</QueryClientProvider>
+    );
+    const offlineClassroom = renderHook(() => useTeacherClassroom('class-online-1'), { wrapper: offlineWrapper });
+
+    await waitFor(() => expect(offlineClassroom.result.current.isSuccess).toBe(true));
+    expect(offlineClassroom.result.current.data?.classroom).toEqual(expect.objectContaining({
+      id: 'class-online-1',
+      name: 'Year 5',
+    }));
+    expect(mocks.listClasses).toHaveBeenCalledOnce();
+  });
+
+  it('caches a classroom opened directly online for a later offline revisit', async () => {
+    const repository = createOfflineRepository(createMemoryStore());
+    mocks.useOfflineClassroom.mockReturnValue({ repository });
+    mocks.listClasses.mockResolvedValue({
+      classes: [{
+        id: 'class-direct-1',
+        name: 'Year 6',
+        createdAt: '2026-11-21T00:00:00.000Z',
+        archivedAt: null,
+        studentCount: 18,
+      }],
+      archivedClasses: [],
+    });
+
+    const onlineClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const onlineWrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={onlineClient}>{children}</QueryClientProvider>
+    );
+    const onlineClassroom = renderHook(() => useTeacherClassroom('class-direct-1'), { wrapper: onlineWrapper });
+    await waitFor(() => expect(onlineClassroom.result.current.data?.classroom?.id).toBe('class-direct-1'));
+
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    const offlineClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const offlineWrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={offlineClient}>{children}</QueryClientProvider>
+    );
+    const offlineClassroom = renderHook(() => useTeacherClassroom('class-direct-1'), { wrapper: offlineWrapper });
+
+    await waitFor(() => expect(offlineClassroom.result.current.data?.classroom?.name).toBe('Year 6'));
+    expect(mocks.listClasses).toHaveBeenCalledOnce();
   });
 
   it('keeps an empty cached roster usable when the browser reports online but the server fetch fails', async () => {
