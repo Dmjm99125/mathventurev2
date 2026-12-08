@@ -35,7 +35,7 @@ After one successful online teacher login, the classroom pack downloads automati
 
 ## 🛠️ Technology Stack
 
-*   **Frontend Framework:** React 19 + TypeScript + Vite 6
+*   **Frontend Framework:** Next.js static export + React 19 + TypeScript
 *   **Styling:** Tailwind CSS v4 + Vanilla CSS
 *   **UI Components:** Radix UI primitives, Lucide Icons, and Framer Motion (for fluid animations)
 *   **Routing:** Wouter (lightweight React router)
@@ -50,7 +50,7 @@ After one successful online teacher login, the classroom pack downloads automati
 
 ```text
 mathventure/
-├── frontend/            # React, Vite, assets, tests, and frontend tooling
+├── frontend/            # Next.js app shell, React app, assets, tests, and tooling
 │   ├── src/             # Application source and PWA code
 │   ├── public/          # Browser-served assets and media
 │   ├── test/            # Frontend tests
@@ -99,11 +99,17 @@ The frontend does not contain a transport encryption key and does not wrap app-d
    ```bash
    npm run dev
    ```
-   Open your browser and navigate to `http://localhost:5173` to view the application.
+   Open your browser and navigate to `http://localhost:3000` to view the application.
 
 5. **Build the frontend for production:**
    ```bash
    npm run build
+   ```
+
+   Preview the exported static app and run its route/asset smoke check with:
+   ```bash
+   npm run serve
+   npm run verify:export --prefix frontend
    ```
 
 The root scripts delegate to the self-contained `frontend/` project. You can

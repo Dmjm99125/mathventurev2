@@ -25,6 +25,7 @@
         "npm:@radix-ui/react-slot@^1.2.0",
         "npm:@sqlite.org/sqlite-wasm@3.53.4-build2",
         "npm:@supabase/supabase-js@^2.45.4",
+        "npm:@tailwindcss/postcss@^4.3.5",
         "npm:@tailwindcss/typography@~0.5.15",
         "npm:@tailwindcss/vite@4",
         "npm:@tanstack/react-query@^5.64.0",
@@ -46,6 +47,7 @@
         "npm:jspdf-autotable@^5.0.8",
         "npm:jspdf@^4.2.1",
         "npm:lucide-react@0.473",
+        "npm:next@^16.5.0",
         "npm:react-day-picker@^9.11.1",
         "npm:react-dom@19",
         "npm:react@19",
@@ -57,6 +59,7 @@
         "npm:vite-plugin-pwa@~0.21.2",
         "npm:vite@^6.0.7",
         "npm:vitest@^2.1.9",
+        "npm:workbox-build@^7.4.1",
         "npm:wouter@^3.3.5",
         "npm:xlsx@~0.18.5"
       ]

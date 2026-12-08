@@ -131,4 +131,21 @@ describe('application route contracts', () => {
       expect(screen.getByTestId(marker)).toBeInTheDocument();
     });
   });
+
+  it('loads offline-created classroom routes from the hash in the static Tauri shell', async () => {
+    window.history.pushState({}, '', '/');
+    Object.defineProperty(window, '__TAURI_INTERNALS__', { configurable: true, value: {} });
+    try {
+      window.location.hash = '/teacher/classes/offline-class-42/students';
+      render(<App />);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('teacher-class-workspace')).toBeInTheDocument();
+      });
+      expect(window.location.pathname).toBe('/');
+    } finally {
+      delete (window as Window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
+      window.location.hash = '';
+    }
+  });
 });

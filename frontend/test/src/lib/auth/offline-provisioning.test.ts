@@ -5,5 +5,5 @@ Deno.test('successful online teacher sign-in enrolls for automatic offline class
   assertStringIncludes(source, 'enrollOfflineDevice(profile, password, store)');
   const provider = await Deno.readTextFile(new URL('../../../../src/lib/offline/classroom/useOfflineClassroom.ts', import.meta.url));
   assertStringIncludes(provider, 'bootstrapRepository(activeRepository, () => downloadClassroomPack(request))');
-  assertStringIncludes(provider, 'Automatic offline classroom refresh skipped');
+  assertStringIncludes(provider, 'Automatic offline classroom download failed; it will retry.');
 });

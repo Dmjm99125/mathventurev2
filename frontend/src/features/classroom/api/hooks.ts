@@ -9,7 +9,7 @@ import {
   type TeacherClassroomSummary,
   type TeacherClassesListResponse,
 } from '@/lib/api/client';
-import type { TeacherAddStudentDraft } from '@/lib/teacher/add-students';
+import type { TeacherAddStudentDraft, TeacherAddStudentsResult } from '@/lib/teacher/add-students';
 import { useOfflineClassroom } from '@/lib/offline/classroom/useOfflineClassroom';
 import {
   addOfflineStudents,
@@ -309,7 +309,11 @@ export function useAddStudentsToClass() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
   const { repository, syncNow } = useOfflineClassroom();
-  return useMutation({
+  return useMutation<
+    TeacherAddStudentsResult | { createdCount: number; syncState: 'pending' },
+    Error,
+    { classId: string; students: TeacherAddStudentDraft[] }
+  >({
     mutationFn: ({ classId, students }: { classId: string; students: TeacherAddStudentDraft[] }) => {
       if (user) {
         return addOfflineStudents(repository, user.id, classId, students).then((result) => {

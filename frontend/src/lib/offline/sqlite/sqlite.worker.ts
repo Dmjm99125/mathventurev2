@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 
-import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import { SQLITE_MIGRATIONS, SQLITE_SCHEMA_VERSION } from './migrations.ts';
+import { supportsPersistentSqliteStorage } from './sqliteCapabilities.ts';
 import {
   isSqliteWorkerRequest,
   type SqliteWorkerRequest,
@@ -14,8 +14,7 @@ type SqliteHandle = {
 };
 
 type WorkerSqlite = {
-  oo1: { OpfsDb: new (filename: string) => SqliteHandle };
-  opfs?: unknown;
+  oo1: { OpfsDb?: new (filename: string) => SqliteHandle };
 };
 
 const workerScope = self as unknown as DedicatedWorkerGlobalScope;
@@ -41,11 +40,17 @@ function query(handle: SqliteHandle, sql: string, params: readonly unknown[] = [
 async function openDatabase(): Promise<SqliteHandle> {
   if (!databasePromise) {
     databasePromise = (async () => {
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+      const sqliteModuleUrl = `${basePath}/sqlite/index.mjs`;
+      const { default: sqlite3InitModule } = await import(
+        /* webpackIgnore: true */ sqliteModuleUrl
+      ) as typeof import('@sqlite.org/sqlite-wasm');
       const sqlite3 = await sqlite3InitModule() as unknown as WorkerSqlite;
-      if (!sqlite3.opfs) {
+      const OpfsDb = sqlite3.oo1.OpfsDb;
+      if (!supportsPersistentSqliteStorage(sqlite3) || !OpfsDb) {
         throw new Error('SQLite OPFS is unavailable. Enable a supported browser and cross-origin isolation.');
       }
-      const handle = new sqlite3.oo1.OpfsDb('/mathventure-app.sqlite3');
+      const handle = new OpfsDb('/mathventure-app.sqlite3');
       execute(handle, 'create table if not exists schema_migrations (version integer primary key, name text not null, applied_at text not null)');
       for (const migration of SQLITE_MIGRATIONS) {
         if (query(handle, 'select version from schema_migrations where version = ?', [migration.version]).length > 0) continue;

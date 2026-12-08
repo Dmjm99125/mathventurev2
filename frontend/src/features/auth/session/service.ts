@@ -4,6 +4,7 @@ export type AuthSessionResult = {
   teacherUser: UserProfile | null;
   viewingStudent: UserProfile | null;
   useStudentAuthClient: boolean;
+  hasOnlineTeacherSession: boolean;
 };
 
 export type AuthSessionDependencies = {
@@ -34,6 +35,7 @@ export async function loadAuthSession({
       teacherUser: offlineSession,
       viewingStudent: offlineSession && selectedStudent?.role === 'student' ? selectedStudent : null,
       useStudentAuthClient: offlineSession !== null && selectedStudent?.role === 'student',
+      hasOnlineTeacherSession: false,
     };
   }
 
@@ -50,5 +52,6 @@ export async function loadAuthSession({
     teacherUser,
     viewingStudent,
     useStudentAuthClient: viewingStudent !== null,
+    hasOnlineTeacherSession: profile?.role === 'teacher',
   };
 }

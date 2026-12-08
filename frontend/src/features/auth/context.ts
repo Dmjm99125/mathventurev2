@@ -6,6 +6,7 @@ export type AuthContextType = {
   teacherUser: UserProfile | null;
   viewingStudent: UserProfile | null;
   isViewingStudent: boolean;
+  hasOnlineTeacherSession: boolean;
   isLoading: boolean;
   refreshProfile: () => Promise<void>;
   viewStudentAccount: (studentId: string) => Promise<void>;
@@ -18,6 +19,7 @@ export const AuthContext = createContext<AuthContextType>({
   teacherUser: null,
   viewingStudent: null,
   isViewingStudent: false,
+  hasOnlineTeacherSession: false,
   isLoading: true,
   refreshProfile: async () => {},
   viewStudentAccount: async () => {},

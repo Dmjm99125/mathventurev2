@@ -2,6 +2,12 @@
 
 The frontend remains a feature-oriented modular monolith. This refactor changes ownership and dependency direction only; it does not intentionally change UI, UX, routes, persistence behavior, offline behavior, authentication behavior, or game internals.
 
+## Runtime and routing
+
+Next.js builds a static export for the web and Windows Tauri. The existing React application runs in a client-only boundary, so browser storage, OPFS, and WebView APIs are not evaluated during server prerendering. TanStack Query remains the server-state layer; Wouter remains the application router inside that boundary. Static hosts must serve the exported shell for extensionless application paths while returning 404 for missing assets.
+
+The web service worker is built from the existing Workbox worker and precaches the exported shell, hashed JavaScript and CSS, icons, manifest, and SQLite WASM runtime. The large Free Play media library stays in its separately versioned Cache Storage flow. Tauri uses hash-based Wouter navigation so locally created classroom routes survive launch and reload without relying on a server rewrite.
+
 ## Boundaries
 
 - `src/app/` owns bootstrap, providers, and route composition.
@@ -35,4 +41,4 @@ Compatibility bridges can be removed only after all consumers migrate and an exp
 
 ## Verification matrix
 
-Run `npm run test:frontend:matrix` before merging architecture-only changes. It runs the frontend Vitest suite, TypeScript validation, and the production/PWA build together. The route, provider-order, API contract, offline media, content-boundary, and import-boundary tests are included in the frontend suite; game internals remain excluded from the architecture scope.
+Run `npm run test:frontend:matrix` before merging architecture-only changes. It runs the frontend Vitest suite, TypeScript validation, the production/PWA build, and the exported-shell HTTP smoke check together. The route, provider-order, API contract, offline media, content-boundary, and import-boundary tests are included in the frontend suite; game internals remain excluded from the architecture scope.

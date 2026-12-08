@@ -4,13 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --config vite.config.ts --host 0.0.0.0",
-    "build": "vite build --config vite.config.ts",
-    "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
-    "test": "deno test --allow-read --allow-env --import-map=deno.json test",
+    "dev": "npm run next:dev",
+    "build": "npm run next:build",
+    "next:dev": "node --experimental-strip-types scripts/generate-next-assets.mjs && next dev --webpack --hostname 0.0.0.0",
+    "next:build": "node --experimental-strip-types scripts/generate-next-assets.mjs && next build --webpack && node scripts/build-next-pwa.mjs",
+    "verify:export": "node --experimental-strip-types scripts/verify-next-export.mjs",
+    "serve": "npm run next:serve",
+    "next:serve": "node --experimental-strip-types scripts/serve-next-export.mjs",
+    "vite:dev": "vite --config vite.config.ts --host 0.0.0.0",
+    "vite:build": "vite build --config vite.config.ts",
+    "vite:serve": "vite preview --config vite.config.ts --host 0.0.0.0",
+    "test": "node scripts/run-deno-tests.mjs",
     "test:frontend": "vitest run --config vitest.config.ts",
     "test:frontend:watch": "vitest --config vitest.config.ts",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "next typegen --webpack && tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
     "@radix-ui/react-dialog": "^1.1.7",
@@ -18,6 +25,7 @@
     "@radix-ui/react-select": "^2.1.7",
     "@radix-ui/react-slot": "^1.2.0",
     "@supabase/supabase-js": "^2.45.4",
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/typography": "^0.5.15",
     "@tailwindcss/vite": "^4.0.0",
     "@tanstack/react-query": "^5.64.0",
@@ -34,6 +42,7 @@
     "framer-motion": "^11.18.1",
     "jsdom": "^25.0.1",
     "lucide-react": "^0.473.0",
+    "next": "^16.5.0",
     "react": "^19.0.0",
     "react-day-picker": "^9.11.1",
     "react-dom": "^19.0.0",
@@ -45,6 +54,7 @@
     "vite": "^6.0.7",
     "vite-plugin-pwa": "^0.21.2",
     "vitest": "^2.1.9",
+    "workbox-build": "^7.4.1",
     "wouter": "^3.3.5"
   },
   "dependencies": {

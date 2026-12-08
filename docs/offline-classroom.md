@@ -5,7 +5,7 @@ MathVenture classroom work is offline-first after the device has been provisione
 ## One-time online setup
 
 1. Complete the first online login with the teacher account.
-2. Open the teacher class list. Classroom records and the complete lesson/game image, sound, and video library download automatically after sign-in. Wait for **All classroom records, lessons, games, images, sounds, and videos are ready offline** before disconnecting.
+2. Open the teacher class list while signed in online with the teacher account. Classroom records and the complete lesson/game image, sound, and video library download automatically. A locally unlocked teacher session can use an existing pack but cannot download or refresh server records. Wait for **All classroom records, lessons, games, images, sounds, and videos are ready offline** before disconnecting.
 3. Confirm that each class, its roster, assignments, lesson content, media, and recent progress are available before leaving coverage.
 
 The device stores a salted password verifier, never the raw password. The first online login, account creation, first classroom provisioning, password reset, and password change require a network connection. A successful online validation starts a sliding seven-day offline lease. The lease renews after a successful bootstrap or sync; a reload or force-reload never renews it.
@@ -27,11 +27,15 @@ On the web, classroom application data prefers the `mathventure-app` SQLite data
 ## Windows Tauri runtime
 
 The supported desktop target for this phase is Windows. Run `npm run tauri:dev`
-for development or `npm run tauri:build -- --debug` for a debug bundle after
-installing Node.js, Rust/MSVC build tools, and WebView2. Tauri applies the
+for development (the Next.js server listens on port 3000) or
+`npm run tauri:build -- --debug` for a debug bundle after installing Node.js,
+Rust/MSVC build tools, and WebView2. Tauri applies the
 canonical TypeScript SQLite migrations through a Rust-managed transaction
 bridge. An interrupted native transaction is rolled back before the next
 startup; entity writes and their outbox rows therefore remain atomic.
+The exported document is loaded from `frontend/out`; Wouter keeps Tauri routes
+in the URL hash so offline-created class IDs can be reopened without a server
+rewrite. Tauri continues to use native SQLite and packaged Free Play media.
 
 Student accounts in this app are teacher-provisioned classroom profiles. Creating accounts, changing or resetting a teacher password, and the first device provisioning remain online-only.
 
@@ -42,7 +46,9 @@ Run the same blocking lanes used by CI from the repository root:
 ```powershell
 npm run typecheck --prefix frontend
 npm test --prefix frontend
+npm run test:frontend --prefix frontend
 npm run build --prefix frontend
+npm run verify:export --prefix frontend
 deno test --allow-env --allow-read --config frontend/deno.json --lock=frontend/deno.lock --frozen test/supabase
 cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
 cargo test --manifest-path src-tauri/Cargo.toml

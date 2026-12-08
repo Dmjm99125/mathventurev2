@@ -1,10 +1,10 @@
 import { AppLoadingScreen } from '@/components/AppLoadingScreen';
 import { createContext, createElement, useContext, useEffect, useMemo, useReducer, useRef, useCallback, useState, type ReactNode } from 'react';
 import { createOfflineRepository, type OfflineRepository } from './repository.ts';
-import { bootstrapRepository, downloadClassroomPack } from './bootstrap.ts';
+import { bootstrapRepository, classroomPackNeedsSignIn, downloadClassroomPack } from './bootstrap.ts';
 import { syncOfflineClassroom } from './index.ts';
 import type { SyncProgress } from './sync.ts';
-import { offlineStatusReducer, type OfflineLifecycleState } from './status.ts';
+import { offlineStatusReducer, shouldAutoBootstrapClassroom, type OfflineLifecycleState } from './status.ts';
 import type { BootstrapInvoker } from './bootstrap.ts';
 import { getOrCreateDeviceId } from './crypto.ts';
 import { createFreePlayOfflineClient, type FreePlayOfflineClient } from '../freePlayOfflineClient';
@@ -24,6 +24,7 @@ const initialState: OfflineLifecycleState = {
   pendingCount: 0,
   failedCount: 0,
   lastSyncedAt: null,
+  hasCachedPack: false,
   packStatus: 'idle',
   packError: null,
   mediaStatus: emptyMediaStatus,
@@ -46,11 +47,12 @@ function browserIsOnline(): boolean {
   return typeof navigator === 'undefined' || (navigator as Navigator & { onLine?: boolean }).onLine !== false;
 }
 
-export function OfflineClassroomProvider({ children, repository, invoke, teacherId = null }: {
+export function OfflineClassroomProvider({ children, repository, invoke, teacherId = null, hasOnlineTeacherSession = false }: {
   children: ReactNode;
   repository?: OfflineRepository;
   invoke?: BootstrapInvoker;
   teacherId?: string | null;
+  hasOnlineTeacherSession?: boolean;
 }) {
   const [state, dispatch] = useReducer(offlineStatusReducer, initialState);
   const [applicationStorage, setApplicationStorage] = useState<ApplicationStorage | null>(null);
@@ -134,6 +136,10 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
     if (!browserIsOnline()) {
       throw new Error('An internet connection is required to refresh the classroom pack.');
     }
+    if (!shouldAutoBootstrapClassroom(teacherId, hasOnlineTeacherSession, true)) {
+      dispatch({ type: 'pack-download-needs-auth' });
+      throw new Error('Sign in online to download or refresh classroom data.');
+    }
     if (bootstrapInFlight.current) return bootstrapInFlight.current;
     const request = invoke ?? (async (name, options) => {
       const { invokeTeacherFunction } = await import('../../api/client.ts');
@@ -150,10 +156,15 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
         const leaseExpiresAt = await activeRepository.readMeta('offlineAccessUntil');
         if (typeof leaseExpiresAt === 'string') dispatch({ type: 'lease-update', leaseExpiresAt });
       } catch (error) {
-        dispatch({
-          type: 'pack-download-failure',
-          error: error instanceof Error ? error.message : 'The classroom pack could not be downloaded.',
-        });
+        const requiresSignIn = classroomPackNeedsSignIn(error);
+        if (requiresSignIn) {
+          dispatch({ type: 'pack-download-needs-auth' });
+        } else {
+          dispatch({
+            type: 'pack-download-failure',
+            error: error instanceof Error ? error.message : 'The classroom pack could not be downloaded.',
+          });
+        }
         throw error;
       }
     })();
@@ -163,39 +174,49 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
     } finally {
       if (bootstrapInFlight.current === run) bootstrapInFlight.current = null;
     }
-  }, [invoke, resolvedRepository]);
+  }, [hasOnlineTeacherSession, invoke, resolvedRepository, teacherId]);
   useEffect(() => {
     if (!resolvedRepository || !teacherId) return;
     let active = true;
     let attemptInFlight = false;
-    let retryTimer: number | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
     let retryAttempt = 0;
 
     const downloadAndSync = async () => {
-      if (!active || !browserIsOnline() || attemptInFlight) return;
+      const isOnline = browserIsOnline();
+      if (!active || !isOnline || attemptInFlight) return;
+      if (!shouldAutoBootstrapClassroom(teacherId, hasOnlineTeacherSession, isOnline)) {
+        dispatch({ type: 'pack-download-needs-auth' });
+        return;
+      }
       attemptInFlight = true;
+      let authenticationFailed = false;
       try {
         await bootstrapNow();
         retryAttempt = 0;
       } catch (error) {
         if (!active) return;
+        if (classroomPackNeedsSignIn(error)) {
+          authenticationFailed = true;
+          return;
+        }
         console.warn('Automatic offline classroom download failed; it will retry.', error);
         const delay = AUTO_BOOTSTRAP_RETRY_DELAYS_MS[
           Math.min(retryAttempt, AUTO_BOOTSTRAP_RETRY_DELAYS_MS.length - 1)
         ];
         retryAttempt += 1;
-        retryTimer = window.setTimeout(() => {
+        retryTimer = setTimeout(() => {
           retryTimer = null;
           void downloadAndSync();
         }, delay);
       } finally {
         attemptInFlight = false;
-        if (active) void syncNow();
+        if (active && !authenticationFailed) void syncNow();
       }
     };
 
     const onOnline = () => {
-      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      if (retryTimer !== null) clearTimeout(retryTimer);
       retryTimer = null;
       retryAttempt = 0;
       void downloadAndSync();
@@ -205,15 +226,15 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
     void downloadAndSync();
     return () => {
       active = false;
-      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      if (retryTimer !== null) clearTimeout(retryTimer);
       window.removeEventListener('online', onOnline);
     };
-  }, [bootstrapNow, resolvedRepository, syncNow, teacherId]);
+  }, [bootstrapNow, hasOnlineTeacherSession, resolvedRepository, syncNow, teacherId]);
   useEffect(() => {
     if (!teacherId || !mediaClient) return;
     let active = true;
     let attemptInFlight = false;
-    let retryTimer: number | null = null;
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
     let retryAttempt = 0;
 
     const downloadAllMedia = async () => {
@@ -254,7 +275,7 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
           Math.min(retryAttempt, AUTO_BOOTSTRAP_RETRY_DELAYS_MS.length - 1)
         ];
         retryAttempt += 1;
-        retryTimer = window.setTimeout(() => {
+        retryTimer = setTimeout(() => {
           retryTimer = null;
           void downloadAllMedia();
         }, delay);
@@ -264,7 +285,7 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
     };
 
     const onOnline = () => {
-      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      if (retryTimer !== null) clearTimeout(retryTimer);
       retryTimer = null;
       retryAttempt = 0;
       void downloadAllMedia();
@@ -274,7 +295,7 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
     void downloadAllMedia();
     return () => {
       active = false;
-      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      if (retryTimer !== null) clearTimeout(retryTimer);
       window.removeEventListener('online', onOnline);
     };
   }, [mediaClient, teacherId]);
@@ -289,10 +310,15 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
       activeRepository.getSyncSummary(),
       activeRepository.readMeta('offlineAccessUntil'),
       activeRepository.readMeta('lastSyncedAt'),
-    ]).then(([summary, leaseExpiresAt, lastSyncedAt]) => {
+      activeRepository.readMeta('revision'),
+    ]).then(([summary, leaseExpiresAt, lastSyncedAt, revision]) => {
       dispatch({ type: 'counts', ...summary });
       if (typeof leaseExpiresAt === 'string') dispatch({ type: 'lease-update', leaseExpiresAt });
-      dispatch({ type: 'pack-restored', lastSyncedAt: typeof lastSyncedAt === 'string' ? lastSyncedAt : null });
+      dispatch({
+        type: 'pack-restored',
+        hasCachedPack: typeof revision === 'number' && Number.isInteger(revision),
+        lastSyncedAt: typeof lastSyncedAt === 'string' ? lastSyncedAt : null,
+      });
     });
     return () => {
       removeEventListener('online', onOnline);

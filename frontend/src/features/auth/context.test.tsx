@@ -7,6 +7,7 @@ const value: AuthContextType = {
   teacherUser: null,
   viewingStudent: null,
   isViewingStudent: false,
+  hasOnlineTeacherSession: false,
   isLoading: false,
   refreshProfile: async () => {},
   viewStudentAccount: async () => {},

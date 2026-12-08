@@ -39,6 +39,8 @@ export function OfflinePackPanel() {
               ? 'All classroom records, lessons, games, images, sounds, and videos are ready offline.'
               : !isOnline
                 ? 'Offline content is incomplete. Downloads will resume automatically when you reconnect.'
+                : packStatus === 'needs-auth'
+                  ? 'Sign in online with the teacher account to download or refresh classroom records.'
                 : 'All classroom records and lesson/game media download automatically after sign-in.'}
           </p>
         </div>
@@ -47,7 +49,8 @@ export function OfflinePackPanel() {
           <p>
             Classroom records: {packStatus === 'ready'
               ? `saved${lastSyncedAt ? ` ${lastSyncedAt}` : ''}`
-              : packStatus === 'downloading' ? 'downloading automatically' : packStatus === 'retrying' ? 'retrying automatically' : 'waiting for download'}.
+              : packStatus === 'needs-auth' ? 'sign-in required'
+                : packStatus === 'downloading' ? 'downloading automatically' : packStatus === 'retrying' ? 'retrying automatically' : 'waiting for download'}.
           </p>
           <p>
             Lesson and game media: {mediaStatus.state === 'ready'
@@ -75,7 +78,7 @@ export function OfflinePackPanel() {
           </div>
         )}
 
-        {packStatus === 'retrying' && packError && <p role="status" className="text-sm text-muted-foreground">Classroom data: {packError}</p>}
+        {(packStatus === 'retrying' || packStatus === 'needs-auth' || packStatus === 'ready') && packError && <p role="status" className="text-sm text-muted-foreground">Classroom data: {packError}</p>}
         {mediaStatus.state === 'error' && mediaStatus.errorMessage && <p role="status" className="text-sm text-muted-foreground">Lesson/game media: {mediaStatus.errorMessage}</p>}
 
         <div>

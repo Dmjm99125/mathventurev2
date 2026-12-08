@@ -7,9 +7,11 @@ const runtimeEnv = (import.meta as ImportMeta & {
 const denoEnv = (globalThis as {
   Deno?: { env?: { get(name: string): string | undefined } };
 }).Deno?.env;
+const nextSupabaseUrl = typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_SUPABASE_URL : undefined;
+const nextSupabaseAnonKey = typeof process !== 'undefined' ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY : undefined;
 
-const rawSupabaseUrl = runtimeEnv.VITE_SUPABASE_URL ?? denoEnv?.get('VITE_SUPABASE_URL');
-const rawSupabaseAnonKey = runtimeEnv.VITE_SUPABASE_ANON_KEY ?? denoEnv?.get('VITE_SUPABASE_ANON_KEY');
+const rawSupabaseUrl = nextSupabaseUrl ?? runtimeEnv.VITE_SUPABASE_URL ?? denoEnv?.get('VITE_SUPABASE_URL');
+const rawSupabaseAnonKey = nextSupabaseAnonKey ?? runtimeEnv.VITE_SUPABASE_ANON_KEY ?? denoEnv?.get('VITE_SUPABASE_ANON_KEY');
 
 if (!rawSupabaseUrl || !rawSupabaseAnonKey) {
   throw new Error('Supabase URL/anon key are missing from the client build.');
