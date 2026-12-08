@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
-import { restoreOfflineSession } from '@/lib/auth/auth';
+import { resolveOfflineReadUser } from '@/lib/auth/offline-read';
 import { isAuthReadyForData } from '@features/auth/model/session-state';
 import {
   api,
@@ -32,11 +32,6 @@ import {
 
 function browserIsOffline(): boolean {
   return typeof navigator !== 'undefined' && navigator.onLine === false;
-}
-
-async function resolveUserForOfflineReads(user: ReturnType<typeof useAuth>['user']) {
-  if (user || !browserIsOffline()) return user;
-  return restoreOfflineSession({ online: false });
 }
 
 async function cacheTeacherClassrooms(repository: OfflineRepository, classrooms: TeacherClassSummary[]) {
@@ -87,7 +82,7 @@ export function useClasses() {
   return useQuery({
     queryKey: classroomKeys.all(),
     queryFn: async () => {
-      const activeUser = await resolveUserForOfflineReads(user);
+      const activeUser = await resolveOfflineReadUser(user);
       if (activeUser) {
         if (activeUser.role === 'teacher') {
           const cachedClasses = await readOfflineTeacherClasses(repository);
@@ -138,7 +133,7 @@ export function useClasses() {
       }
       return toLegacyClassesResponse({ classroom: data.classroom ?? null });
     },
-    enabled: isAuthReadyForData(isLoading, user) || browserIsOffline(),
+    enabled: !isLoading || browserIsOffline(),
   });
 }
 
@@ -150,8 +145,8 @@ export function useTeacherClassroom(classId?: string) {
     queryKey: classroomKeys.teacher(classId ?? null),
     queryFn: async () => {
       if (!classId) return { classroom: null };
-      const activeUser = await resolveUserForOfflineReads(user);
-      if (activeUser) {
+      const activeUser = await resolveOfflineReadUser(user);
+      if (activeUser?.role === 'teacher') {
         const cached = await readOfflineClassroom(repository, 'teacher', classId);
         const cachedTeacher = cached && 'studentCount' in cached ? cached as TeacherClassSummary : null;
         const pendingClassIds = new Set(await readPendingClassMutationIds(repository));
@@ -190,7 +185,7 @@ export function useTeacherClassroom(classId?: string) {
       const classrooms = [...(data.classes ?? []), ...(data.archivedClasses ?? [])];
       return { classroom: classrooms.find((classroom) => classroom.id === classId) ?? null };
     },
-    enabled: Boolean(classId) && (isAuthReadyForData(isLoading, user) || browserIsOffline()),
+    enabled: Boolean(classId) && (!isLoading || browserIsOffline()),
   });
 }
 
@@ -230,17 +225,20 @@ export function useClassRoster(classId?: string) {
   return useInfiniteQuery({
     queryKey: classroomKeys.roster(classId ?? null),
     queryFn: async ({ pageParam }) => {
+      const activeUser = await resolveOfflineReadUser(user);
       const cached = await readOfflineRoster(repository, classId);
-      const hasClassroom = await readOfflineClassroom(repository, 'teacher', classId);
+      const hasClassroom = activeUser?.role === 'teacher'
+        ? await readOfflineClassroom(repository, 'teacher', classId)
+        : null;
       return loadOnlineFirst({
         isOffline: browserIsOffline(),
-        readCache: async () => hasClassroom || browserIsOffline() ? cached : null,
+        readCache: async () => hasClassroom ? cached : null,
         readServer: () => api.classes.roster(classId!, { cursor: pageParam }),
       });
     },
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.page.hasMore ? lastPage.page.nextCursor : undefined,
-    enabled: Boolean(classId) && isAuthReadyForData(isLoading, user),
+    enabled: Boolean(classId) && (!isLoading || browserIsOffline()),
   });
 }
 

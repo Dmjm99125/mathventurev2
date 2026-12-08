@@ -92,6 +92,27 @@ describe('classroom offline fallback', () => {
     });
   });
 
+  it('loads the saved class list after validating an offline session when auth context is empty', async () => {
+    const repository = createOfflineRepository(createMemoryStore());
+    await repository.putSnapshot('classrooms', [{
+      id: 'pilot-class-1',
+      name: 'Pilot Testing',
+      created_at: '2026-11-21T00:00:00.000Z',
+      archived_at: null,
+    }]);
+    mocks.useOfflineClassroom.mockReturnValue({ repository, bootstrapNow: mocks.bootstrapNow });
+    mocks.useAuth.mockReturnValue({ user: null, isLoading: false });
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useClasses(), { wrapper });
+
+    await waitFor(() => expect(result.current.data?.classes[0]?.name).toBe('Pilot Testing'));
+    expect(mocks.restoreOfflineSession).toHaveBeenCalledWith({ online: false });
+  });
+
   it('keeps a classroom loaded online available from IndexedDB after disconnecting', async () => {
     const repository = createOfflineRepository(createMemoryStore());
     mocks.useOfflineClassroom.mockReturnValue({ repository, bootstrapNow: mocks.bootstrapNow });
@@ -156,6 +177,49 @@ describe('classroom offline fallback', () => {
     expect(mocks.listClasses).not.toHaveBeenCalled();
   });
 
+  it('opens the saved classroom when the network fails but the browser still reports online', async () => {
+    const repository = createOfflineRepository(createMemoryStore());
+    await repository.putSnapshot('classrooms', [{
+      id: 'pilot-class-1',
+      name: 'Pilot Testing',
+      created_at: '2026-11-21T00:00:00.000Z',
+      archived_at: null,
+    }]);
+    mocks.useOfflineClassroom.mockReturnValue({ repository, bootstrapNow: mocks.bootstrapNow });
+    mocks.useAuth.mockReturnValue({ user: null, isLoading: false });
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useTeacherClassroom('pilot-class-1'), { wrapper });
+
+    await waitFor(() => expect(result.current.data?.classroom?.name).toBe('Pilot Testing'));
+    expect(mocks.restoreOfflineSession).toHaveBeenCalledWith({ online: false });
+  });
+
+  it('loads the saved class roster when auth context is empty and online requests fail', async () => {
+    const repository = createOfflineRepository(createMemoryStore());
+    await repository.putSnapshot('classrooms', [{
+      id: 'pilot-class-1',
+      name: 'Pilot Testing',
+      created_at: '2026-11-21T00:00:00.000Z',
+      archived_at: null,
+    }]);
+    mocks.useOfflineClassroom.mockReturnValue({ repository, bootstrapNow: mocks.bootstrapNow });
+    mocks.useAuth.mockReturnValue({ user: null, isLoading: false });
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useClassRoster('pilot-class-1'), { wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data?.pages[0]?.students).toEqual([]);
+    expect(mocks.restoreOfflineSession).toHaveBeenCalledWith({ online: false });
+  });
+
   it('restores the cached teacher class list offline when the auth context has not restored yet', async () => {
     const repository = createOfflineRepository(createMemoryStore());
     await repository.putSnapshot('classrooms', [
@@ -198,6 +262,29 @@ describe('classroom offline fallback', () => {
 
     await waitFor(() => expect(result.current.error?.message).toBe('Offline teacher sign-in is required.'));
     expect(result.current.data).toBeUndefined();
+  });
+
+  it('does not expose cached classroom data when offline-session validation fails despite an online signal', async () => {
+    const repository = createOfflineRepository(createMemoryStore());
+    await repository.putSnapshot('classrooms', [{
+      id: 'pilot-class-1',
+      name: 'Pilot Testing',
+      created_at: '2026-11-21T00:00:00.000Z',
+      archived_at: null,
+    }]);
+    mocks.useOfflineClassroom.mockReturnValue({ repository, bootstrapNow: mocks.bootstrapNow });
+    mocks.useAuth.mockReturnValue({ user: null, isLoading: false });
+    mocks.restoreOfflineSession.mockRejectedValue(new Error('Offline teacher sign-in is required.'));
+
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+    const { result } = renderHook(() => useTeacherClassroom('pilot-class-1'), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.data).toBeUndefined();
+    expect(mocks.listClasses).toHaveBeenCalledOnce();
   });
 
   it('reports the requested and saved IDs when an offline classroom lookup misses', async () => {

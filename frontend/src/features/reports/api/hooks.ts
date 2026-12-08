@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
+import { resolveOfflineReadUser } from '@/lib/auth/offline-read';
 import { isAuthReadyForData } from '@features/auth/model/session-state';
 import { api } from '@/lib/api/client';
 import type { TeacherReportsWindowKey } from '@/lib/teacher/reports';
@@ -19,9 +20,11 @@ export function useTeacherReportsOverview(classId: string, window: TeacherReport
   return useQuery({
     queryKey: reportKeys.overview(classId, window, studentCursor ?? null),
     queryFn: async () => {
+      const activeUser = await resolveOfflineReadUser(user);
       return loadOnlineFirst({
         isOffline: browserIsOffline(),
         readCache: async () => {
+          if (activeUser?.role !== 'teacher') return null;
           const [classrooms, students, gameResults] = await Promise.all([
             repository.readCollection('classrooms'),
             repository.readCollection('classStudents'),
@@ -39,7 +42,7 @@ export function useTeacherReportsOverview(classId: string, window: TeacherReport
         readServer: () => api.reports.overview(classId, window, { studentCursor }),
       });
     },
-    enabled: Boolean(classId) && isAuthReadyForData(isLoading, user),
+    enabled: Boolean(classId) && (!isLoading || browserIsOffline()),
   });
 }
 

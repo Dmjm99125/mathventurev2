@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/auth';
+import { resolveOfflineReadUser } from '@/lib/auth/offline-read';
 import { isAuthReadyForData } from '@features/auth/model/session-state';
 import { api, type AttemptGameResultInput } from '@/lib/api/client';
 import { useOfflineClassroom } from '@/lib/offline/classroom/useOfflineClassroom';
@@ -39,14 +40,15 @@ export function useAssignments(classId?: string) {
   return useInfiniteQuery({
     queryKey: assignmentKeys.list(classId),
     queryFn: async ({ pageParam }) => {
+      const activeUser = await resolveOfflineReadUser(user);
       return loadOnlineFirst({
         isOffline: browserIsOffline(),
         readCache: async () => {
-          const cached = await readOfflineAssignments(repository, classId, user?.role === 'student' ? user.id : null);
-          const cachedClassroom = user
-            ? await readOfflineClassroom(repository, user.role, user.role === 'teacher' ? classId : undefined)
+          const cached = await readOfflineAssignments(repository, classId, activeUser?.role === 'student' ? activeUser.id : null);
+          const cachedClassroom = activeUser
+            ? await readOfflineClassroom(repository, activeUser.role, activeUser.role === 'teacher' ? classId : undefined)
             : null;
-          if (cached.length > 0 || cachedClassroom || browserIsOffline()) {
+          if (activeUser && (cached.length > 0 || cachedClassroom)) {
             return { assignments: cached, page: { nextCursor: null, hasMore: false } };
           }
           return null;
@@ -56,7 +58,7 @@ export function useAssignments(classId?: string) {
     },
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.page.hasMore ? lastPage.page.nextCursor : undefined,
-    enabled: isAuthReadyForData(isLoading, user),
+    enabled: !isLoading || browserIsOffline(),
   });
 }
 
