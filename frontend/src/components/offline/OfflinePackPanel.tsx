@@ -16,7 +16,8 @@ export function OfflinePackPanel() {
   const {
     pendingCount,
     failedCount,
-    lastSyncedAt,
+    packSavedAt,
+    packClassroomCount,
     leaseExpiresAt,
     storage,
     packStatus,
@@ -48,7 +49,7 @@ export function OfflinePackPanel() {
         <div className="grid gap-1 text-sm text-muted-foreground sm:grid-cols-2">
           <p>
             Classroom records: {packStatus === 'ready'
-              ? `saved${lastSyncedAt ? ` ${lastSyncedAt}` : ''}`
+              ? `saved for ${packClassroomCount} classroom${packClassroomCount === 1 ? '' : 's'}${packSavedAt ? ` at ${packSavedAt}` : ''}`
               : packStatus === 'needs-auth' ? 'sign-in required'
                 : packStatus === 'downloading' ? 'downloading automatically' : packStatus === 'retrying' ? 'retrying automatically' : 'waiting for download'}.
           </p>

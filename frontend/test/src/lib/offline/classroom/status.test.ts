@@ -11,6 +11,8 @@ Deno.test('offline lifecycle moves from offline to syncing to online', () => {
     pendingCount: 2,
     failedCount: 0,
     lastSyncedAt: null,
+    packSavedAt: null,
+    packClassroomCount: 0,
     hasCachedPack: false,
     packStatus: 'idle',
     packError: null,
@@ -31,6 +33,8 @@ Deno.test('offline lifecycle moves from offline to syncing to online', () => {
     pendingCount: 0,
     failedCount: 0,
     lastSyncedAt: '2026-10-07T00:00:00.000Z',
+    packSavedAt: null,
+    packClassroomCount: 0,
     hasCachedPack: false,
     packStatus: 'idle',
     packError: null,
@@ -45,6 +49,8 @@ Deno.test('offline lifecycle reports browser-managed retention as best effort', 
     pendingCount: 0,
     failedCount: 0,
     lastSyncedAt: null,
+    packSavedAt: null,
+    packClassroomCount: 0,
     hasCachedPack: false,
     packStatus: 'idle',
     packError: null,
@@ -69,6 +75,8 @@ Deno.test('classroom pack authentication failures enter a needs-auth state', () 
     pendingCount: 0,
     failedCount: 0,
     lastSyncedAt: null,
+    packSavedAt: null,
+    packClassroomCount: 0,
     hasCachedPack: false,
     packStatus: 'downloading',
     packError: null,
@@ -89,6 +97,8 @@ Deno.test('classroom pack authentication requirements preserve cached records', 
     pendingCount: 0,
     failedCount: 0,
     lastSyncedAt: savedAt,
+    packSavedAt: savedAt,
+    packClassroomCount: 2,
     hasCachedPack: true,
     packStatus: 'ready',
     packError: null,
@@ -103,9 +113,13 @@ Deno.test('classroom pack authentication requirements preserve cached records', 
   const restored = offlineStatusReducer({
     ...cachedState,
     lastSyncedAt: null,
+    packSavedAt: null,
+    packClassroomCount: 0,
     packStatus: 'needs-auth',
-  }, { type: 'pack-restored', hasCachedPack: true, lastSyncedAt: savedAt });
+  }, { type: 'pack-restored', hasCachedPack: true, lastSyncedAt: savedAt, packSavedAt: savedAt, classroomCount: 2 });
   assertEquals(restored.packStatus, 'ready');
+  assertEquals(restored.packSavedAt, savedAt);
+  assertEquals(restored.packClassroomCount, 2);
 });
 
 Deno.test('a successful outbox sync does not make an empty classroom cache look ready', () => {
@@ -114,6 +128,8 @@ Deno.test('a successful outbox sync does not make an empty classroom cache look 
     pendingCount: 0,
     failedCount: 0,
     lastSyncedAt: null,
+    packSavedAt: null,
+    packClassroomCount: 0,
     hasCachedPack: false,
     packStatus: 'needs-auth',
     packError: 'Sign in online to download or refresh classroom data.',
@@ -131,9 +147,65 @@ Deno.test('a successful outbox sync does not make an empty classroom cache look 
     type: 'pack-restored',
     hasCachedPack: false,
     lastSyncedAt: '2000-01-01T00:00:00.000Z',
+    packSavedAt: null,
+    classroomCount: 0,
   });
   const needsAuth = offlineStatusReducer(restored, { type: 'pack-download-needs-auth' });
 
   assertEquals(needsAuth.hasCachedPack, false);
   assertEquals(needsAuth.packStatus, 'needs-auth');
+});
+
+Deno.test('outbox sync timestamps do not change the last complete classroom pack timestamp', () => {
+  const packSavedAt = '2026-12-08T11:39:04.682Z';
+  const state: OfflineLifecycleState = {
+    status: 'online',
+    pendingCount: 0,
+    failedCount: 0,
+    lastSyncedAt: packSavedAt,
+    packSavedAt,
+    packClassroomCount: 3,
+    hasCachedPack: true,
+    packStatus: 'ready',
+    packError: 'Sign in online to download or refresh classroom data.',
+    mediaStatus: { state: 'not-downloaded', totalFiles: 0, completedFiles: 0, totalBytes: 0, completedBytes: 0 },
+    error: null,
+  };
+
+  const synced = offlineStatusReducer(state, {
+    type: 'sync-success',
+    pendingCount: 0,
+    failedCount: 0,
+    lastSyncedAt: '2026-12-08T11:50:18.000Z',
+  });
+
+  assertEquals(synced.lastSyncedAt, '2026-12-08T11:50:18.000Z');
+  assertEquals(synced.packSavedAt, packSavedAt);
+});
+
+Deno.test('restoring an older saved pack cannot replace a newer pack status', () => {
+  const state: OfflineLifecycleState = {
+    status: 'online',
+    pendingCount: 0,
+    failedCount: 0,
+    lastSyncedAt: '2026-12-08T11:50:18.000Z',
+    packSavedAt: '2026-12-08T11:50:18.000Z',
+    packClassroomCount: 3,
+    hasCachedPack: true,
+    packStatus: 'ready',
+    packError: null,
+    mediaStatus: { state: 'not-downloaded', totalFiles: 0, completedFiles: 0, completedBytes: 0, totalBytes: 0 },
+    error: null,
+  };
+
+  const restored = offlineStatusReducer(state, {
+    type: 'pack-restored',
+    hasCachedPack: true,
+    lastSyncedAt: '2026-12-08T11:39:04.682Z',
+    packSavedAt: '2026-12-08T11:39:04.682Z',
+    classroomCount: 1,
+  });
+
+  assertEquals(restored.packSavedAt, state.packSavedAt);
+  assertEquals(restored.packClassroomCount, state.packClassroomCount);
 });

@@ -24,6 +24,8 @@ const initialState: OfflineLifecycleState = {
   pendingCount: 0,
   failedCount: 0,
   lastSyncedAt: null,
+  packSavedAt: null,
+  packClassroomCount: 0,
   hasCachedPack: false,
   packStatus: 'idle',
   packError: null,
@@ -35,7 +37,7 @@ const initialState: OfflineLifecycleState = {
 
 type OfflineClassroomContextValue = OfflineLifecycleState & {
   repository: OfflineRepository;
-  bootstrapNow: () => Promise<void>;
+  bootstrapNow: (authorization?: { teacherId: string; authenticatedRequest?: boolean }) => Promise<void>;
   syncNow: () => Promise<SyncProgress | null>;
 };
 
@@ -130,13 +132,15 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
       if (syncInFlight.current === run) syncInFlight.current = null;
     }
   }, [invoke, resolvedRepository]);
-  const bootstrapNow = useCallback(async () => {
+  const bootstrapNow = useCallback(async (authorization?: { teacherId: string; authenticatedRequest?: boolean }) => {
     if (!resolvedRepository) return;
     const activeRepository = resolvedRepository;
     if (!browserIsOnline()) {
       throw new Error('An internet connection is required to refresh the classroom pack.');
     }
-    if (!shouldAutoBootstrapClassroom(teacherId, hasOnlineTeacherSession, true)) {
+    const activeTeacherId = authorization?.teacherId ?? teacherId;
+    const hasAuthorizedTeacherSession = hasOnlineTeacherSession || authorization?.authenticatedRequest === true;
+    if (!shouldAutoBootstrapClassroom(activeTeacherId, hasAuthorizedTeacherSession, true)) {
       dispatch({ type: 'pack-download-needs-auth' });
       throw new Error('Sign in online to download or refresh classroom data.');
     }
@@ -148,11 +152,15 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
     const run = (async () => {
       dispatch({ type: 'pack-download-start' });
       try {
-        await bootstrapRepository(activeRepository, () => downloadClassroomPack(request));
-        const summary = await activeRepository.getSyncSummary();
         const savedAt = new Date().toISOString();
+        const snapshot = await bootstrapRepository(
+          activeRepository,
+          () => downloadClassroomPack(request),
+          () => savedAt,
+        );
+        const summary = await activeRepository.getSyncSummary();
         dispatch({ type: 'sync-success', pendingCount: summary.pendingCount, failedCount: summary.failedCount, lastSyncedAt: savedAt });
-        dispatch({ type: 'pack-download-success', lastSyncedAt: savedAt });
+        dispatch({ type: 'pack-download-success', lastSyncedAt: savedAt, classroomCount: snapshot.classrooms.length });
         const leaseExpiresAt = await activeRepository.readMeta('offlineAccessUntil');
         if (typeof leaseExpiresAt === 'string') dispatch({ type: 'lease-update', leaseExpiresAt });
       } catch (error) {
@@ -312,13 +320,24 @@ export function OfflineClassroomProvider({ children, repository, invoke, teacher
       activeRepository.readMeta('lastSyncedAt'),
       activeRepository.readMeta('revision'),
       activeRepository.readCollection('classrooms'),
-    ]).then(([summary, leaseExpiresAt, lastSyncedAt, revision, classrooms]) => {
+      activeRepository.readMeta('offlinePack'),
+    ]).then(([summary, leaseExpiresAt, lastSyncedAt, revision, classrooms, offlinePack]) => {
       dispatch({ type: 'counts', ...summary });
       if (typeof leaseExpiresAt === 'string') dispatch({ type: 'lease-update', leaseExpiresAt });
+      const savedPack = offlinePack && typeof offlinePack === 'object'
+        ? offlinePack as { savedAt?: unknown; classroomCount?: unknown }
+        : null;
+      const hasCachedPack = typeof revision === 'number' && Number.isInteger(revision) && classrooms.length > 0;
       dispatch({
         type: 'pack-restored',
-        hasCachedPack: typeof revision === 'number' && Number.isInteger(revision) && classrooms.length > 0,
+        hasCachedPack,
         lastSyncedAt: typeof lastSyncedAt === 'string' ? lastSyncedAt : null,
+        packSavedAt: typeof savedPack?.savedAt === 'string'
+          ? savedPack.savedAt
+          : hasCachedPack && typeof lastSyncedAt === 'string' ? lastSyncedAt : null,
+        classroomCount: typeof savedPack?.classroomCount === 'number'
+          ? savedPack.classroomCount
+          : hasCachedPack ? classrooms.length : 0,
       });
     });
     return () => {

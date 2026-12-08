@@ -8,6 +8,8 @@ export type OfflineLifecycleState = {
   pendingCount: number;
   failedCount: number;
   lastSyncedAt: string | null;
+  packSavedAt: string | null;
+  packClassroomCount: number;
   hasCachedPack: boolean;
   packStatus: OfflinePackStatus;
   packError: string | null;
@@ -25,9 +27,9 @@ export type OfflineLifecycleAction =
   | { type: 'sync-error'; error: string; pendingCount: number; failedCount: number }
   | { type: 'needs-auth' }
   | { type: 'counts'; pendingCount: number; failedCount: number }
-  | { type: 'pack-restored'; hasCachedPack: boolean; lastSyncedAt: string | null }
+  | { type: 'pack-restored'; hasCachedPack: boolean; lastSyncedAt: string | null; packSavedAt: string | null; classroomCount: number }
   | { type: 'pack-download-start' }
-  | { type: 'pack-download-success'; lastSyncedAt: string }
+  | { type: 'pack-download-success'; lastSyncedAt: string; classroomCount: number }
   | { type: 'pack-download-failure'; error: string }
   | { type: 'pack-download-needs-auth' }
   | { type: 'media-status'; status: MediaDownloadStatus }
@@ -41,6 +43,14 @@ export function shouldAutoBootstrapClassroom(
   isOnline: boolean,
 ): boolean {
   return Boolean(teacherId && hasOnlineTeacherSession && isOnline);
+}
+
+function isTimestampNewer(candidate: string | null, current: string | null): boolean {
+  if (!candidate) return false;
+  if (!current) return true;
+  const candidateTime = Date.parse(candidate);
+  const currentTime = Date.parse(current);
+  return Number.isFinite(candidateTime) && (!Number.isFinite(currentTime) || candidateTime > currentTime);
 }
 
 export function offlineStatusReducer(
@@ -64,10 +74,13 @@ export function offlineStatusReducer(
       return { ...state, pendingCount: action.pendingCount, failedCount: action.failedCount };
     case 'pack-restored': {
       const hasCachedPack = state.hasCachedPack || action.hasCachedPack;
+      const restoredPackIsNewer = isTimestampNewer(action.packSavedAt, state.packSavedAt);
       return {
         ...state,
         hasCachedPack,
         lastSyncedAt: action.lastSyncedAt ?? state.lastSyncedAt,
+        packSavedAt: restoredPackIsNewer ? action.packSavedAt : state.packSavedAt ?? action.packSavedAt,
+        packClassroomCount: restoredPackIsNewer || !state.packSavedAt ? action.classroomCount : state.packClassroomCount,
         packStatus: (state.packStatus === 'idle' || state.packStatus === 'needs-auth') && hasCachedPack
           ? 'ready'
           : state.packStatus,
@@ -76,7 +89,15 @@ export function offlineStatusReducer(
     case 'pack-download-start':
       return { ...state, packStatus: 'downloading', packError: null };
     case 'pack-download-success':
-      return { ...state, hasCachedPack: true, packStatus: 'ready', packError: null, lastSyncedAt: action.lastSyncedAt };
+      return {
+        ...state,
+        hasCachedPack: true,
+        packStatus: 'ready',
+        packError: null,
+        lastSyncedAt: action.lastSyncedAt,
+        packSavedAt: action.lastSyncedAt,
+        packClassroomCount: action.classroomCount,
+      };
     case 'pack-download-failure':
       return { ...state, packStatus: 'retrying', packError: action.error };
     case 'pack-download-needs-auth':

@@ -172,6 +172,10 @@ function createLegacyOfflineRepository(
         }
         await transactionStore.put('meta', { key: 'revision', value: snapshot.revision });
         await transactionStore.put('meta', { key: 'lastSyncedAt', value: syncedAt });
+        await transactionStore.put('meta', {
+          key: 'offlinePack',
+          value: { savedAt: syncedAt, classroomCount: classroomRows.length },
+        });
       });
     },
     async applyMutation(input) {
@@ -716,9 +720,10 @@ function createSqliteRepository(
           return typeof value.id === 'string' ? [value] : [];
         }),
       ];
+      const classroomRows = snapshot.classrooms ?? [];
       const serverCollections = {
         profiles: profileRows,
-        classrooms: snapshot.classrooms ?? [],
+        classrooms: classroomRows,
         classStudents: studentRows,
         assignments: rowsWithIds(snapshot.assignments),
         attempts: rowsWithIds(snapshot.attempts),
@@ -758,6 +763,12 @@ function createSqliteRepository(
         await tx.execute('delete from app_meta where key = ?', ['lastSyncedAt']);
         await tx.execute('insert into app_meta (key, value, updated_at) values (?, ?, ?)', ['revision', sqliteJson(snapshot.revision), syncedAt]);
         await tx.execute('insert into app_meta (key, value, updated_at) values (?, ?, ?)', ['lastSyncedAt', sqliteJson(syncedAt), syncedAt]);
+        await tx.execute('delete from app_meta where key = ?', ['offlinePack']);
+        await tx.execute('insert into app_meta (key, value, updated_at) values (?, ?, ?)', [
+          'offlinePack',
+          sqliteJson({ savedAt: syncedAt, classroomCount: classroomRows.length }),
+          syncedAt,
+        ]);
       });
     },
     async applyMutation(input) {

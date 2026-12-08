@@ -107,7 +107,7 @@ export function useClasses() {
                 ? mergePendingTeacherClasses(cachedClasses, remote, pendingClassIds)
                 : remote;
               await cacheTeacherClassrooms(repository, [...result.classes, ...result.archivedClasses]);
-              void bootstrapNow().catch(() => undefined);
+              void bootstrapNow({ teacherId: user.id, authenticatedRequest: true }).catch(() => undefined);
               return result;
             },
           });

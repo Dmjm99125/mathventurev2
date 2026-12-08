@@ -107,6 +107,10 @@ describe('classroom offline fallback', () => {
     const { result } = renderHook(() => useClasses(), { wrapper });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(mocks.bootstrapNow).toHaveBeenCalledOnce();
+    expect(mocks.bootstrapNow).toHaveBeenCalledWith({
+      teacherId: 'teacher-1',
+      authenticatedRequest: true,
+    });
 
     Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
     const offlineClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
