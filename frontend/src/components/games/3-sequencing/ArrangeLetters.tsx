@@ -4,6 +4,8 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { CheckCircle2, XCircle, TrainFront } from 'lucide-react';
 import { scoreByPosition } from '@/lib/games/sequence-scoring';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
@@ -105,9 +107,16 @@ export function ArrangeLetters({ onComplete, allowSkip = false }: { onComplete?:
   const isCompleted = currentIndex === sequence.length;
   const isPerfect = allowSkip || wrongAttempts === 0;
   const slotSequence = allowSkip === false ? [...placed, ...sequence.slice(placed.length)] : sequence;
+  const hintDetails = getArrangeLettersHint(sequence, currentIndex);
+  const hintEnabled = Boolean(allowSkip) && !isCompleted && Boolean(hintDetails);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${sequence.join('')}-${currentIndex}`,
+  });
+  const hintedLetter = hint.hintVisible ? hintDetails?.targetLetter : null;
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-[#b6d8e3] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-white shrink-0">
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-[#b6d8e3] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-white shrink-0">
       
       {/* Header */}
       <div className="w-full flex justify-between items-center mb-6 bg-white/80 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-cyan-100 flex-wrap gap-4">
@@ -186,6 +195,15 @@ export function ArrangeLetters({ onComplete, allowSkip = false }: { onComplete?:
         </AnimatePresence>
       </div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails?.message ?? ''}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4"
+      />
       {/* Available Letters Station */}
       <div className="bg-[#cfdbea] border-4 border-[#6482a3] rounded-3xl p-6 w-full max-w-2xl mb-8 shadow-md">
          <div className="flex flex-wrap justify-center gap-4 md:gap-6 min-h-[100px]">
@@ -197,6 +215,7 @@ export function ArrangeLetters({ onComplete, allowSkip = false }: { onComplete?:
                return (
                   <motion.button
                   key={`avail-${letter}`}
+                  data-hint-highlighted={hintedLetter === letter ? 'true' : undefined}
                   layout
                   initial={{ opacity: 0, scale: 0 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -204,7 +223,7 @@ export function ArrangeLetters({ onComplete, allowSkip = false }: { onComplete?:
                   whileHover={{ scale: 1.1, rotate: [-5, 5, 0] }}
                   whileTap={{ scale: 0.9 }}
                   onClick={() => handleLetterClick(letter)}
-                  className="w-16 h-20 md:w-20 md:h-24 bg-[#ffdbb5] hover:bg-[#ffeac9] border-4 border-[#ea9549] rounded-2xl flex items-center justify-center text-4xl md:text-5xl font-bold text-[#7a4115] shadow-[0_6px_0_0_#b15f2a] active:translate-y-2 active:shadow-none transition-colors"
+                  className={`w-16 h-20 md:w-20 md:h-24 bg-[#ffdbb5] hover:bg-[#ffeac9] border-4 rounded-2xl flex items-center justify-center text-4xl md:text-5xl font-bold text-[#7a4115] shadow-[0_6px_0_0_#b15f2a] active:translate-y-2 active:shadow-none transition-colors ${hintedLetter === letter ? 'border-amber-400 ring-4 ring-amber-400 animate-pulse' : 'border-[#ea9549]'}`}
                   >
                   {letter}
                   </motion.button>
