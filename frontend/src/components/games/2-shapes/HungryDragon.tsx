@@ -3,6 +3,8 @@ import { Button } from '@/components/ui';
 import { AnimatePresence, motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { ArrowLeft, Heart, Star } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const SHAPES = ['circle', 'square', 'triangle'];
 const QUIZ_ITEMS = 10;
@@ -40,6 +42,13 @@ export function HungryDragon({ onComplete, allowSkip = true }: { onComplete?: (s
   const [completedItems, setCompletedItems] = useState(0);
   const [isRoundLocked, setIsRoundLocked] = useState(false);
   const [message, setMessage] = useState('');
+  const hintEnabled = allowSkip !== false && screen === 'game' && timeLeft > 0 && Boolean(targetShape);
+  const hintDetails = getHungryDragonHint({ targetShape, targetAmount, foundCount });
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${targetShape}-${targetAmount}-${foundCount}-${score}`,
+  });
+  const hintedShape = hint.hintVisible ? hintDetails.targetShape : null;
 
   const nextRound = () => {
     const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
@@ -187,7 +196,7 @@ export function HungryDragon({ onComplete, allowSkip = true }: { onComplete?: (s
   const getScreenClasses = () => 'w-full h-full flex flex-col items-center justify-center p-4 md:p-6 absolute inset-0 z-10';
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-gradient-to-br from-[#2ecc71] to-[#1e8449] rounded-[3rem] shadow-2xl flex flex-col items-center relative overflow-hidden shrink-0 h-[600px] border-4 border-[#34495e]">
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-gradient-to-br from-[#2ecc71] to-[#1e8449] rounded-[3rem] shadow-2xl flex flex-col items-center relative overflow-hidden shrink-0 h-[600px] border-4 border-[#34495e]">
       <div className="absolute top-4 left-4 right-4 z-20 flex flex-col gap-3 md:flex-row md:justify-between md:items-start pointer-events-none">
         <div className="flex gap-2 md:gap-4 flex-wrap">
           <div className="flex items-center gap-2 bg-black/40 backdrop-blur-sm px-4 py-2 rounded-full text-white font-bold shadow-sm pointer-events-auto">
@@ -266,14 +275,24 @@ export function HungryDragon({ onComplete, allowSkip = true }: { onComplete?: (s
               </div>
             )}
 
+            <FreePlayHint
+              enabled={hintEnabled}
+              hintReady={hint.hintReady}
+              hintVisible={hint.hintVisible}
+              hintText={hintDetails.message}
+              onReveal={hint.revealHint}
+              onDismiss={hint.dismissHint}
+              className="mb-3 z-30"
+            />
             <div className="grid grid-cols-4 md:grid-cols-4 gap-4 md:gap-6 w-full max-w-lg mb-8 px-4 z-10 place-items-center">
               {options.map((option) => (
                 <motion.div
                   key={option.id}
+                  data-hint-highlighted={!option.hidden && hintedShape === option.shape ? 'true' : undefined}
                   whileHover={!option.hidden ? { scale: 1.1 } : {}}
                   whileTap={!option.hidden ? { scale: 0.9 } : {}}
                   animate={{ opacity: option.hidden ? 0 : option.wrong ? 0.3 : 1, scale: option.hidden ? 0.5 : 1 }}
-                  className={`w-16 h-16 md:w-20 md:h-20 ${!option.hidden ? 'cursor-pointer' : 'pointer-events-none'}`}
+                  className={`w-16 h-16 md:w-20 md:h-20 rounded-2xl p-1 ${!option.hidden ? 'cursor-pointer' : 'pointer-events-none'} ${!option.hidden && hintedShape === option.shape ? 'ring-4 ring-amber-300 animate-pulse bg-amber-200/30' : ''}`}
                   onClick={() => handleShapeClick(option.id)}
                 >
                   {getSVG(option.shape)}
