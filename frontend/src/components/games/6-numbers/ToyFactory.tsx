@@ -52,6 +52,18 @@ interface ToyFactoryProps {
   allowSkip?: boolean;
 }
 
+export interface ToyFactoryHint {
+  message: string;
+  targetChoice: number;
+}
+
+export function getToyFactoryHint(activeCount: number): ToyFactoryHint {
+  return {
+    message: `Count the toys and choose ${activeCount}.`,
+    targetChoice: activeCount,
+  };
+}
+
 export function ToyFactory({ onComplete, allowSkip = true }: ToyFactoryProps) {
   const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
