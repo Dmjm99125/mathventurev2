@@ -14,6 +14,24 @@ const WORLDS = [
   { id: 'space', name: '🚀 Space', cost: 100, color: 'from-[#2c3e50] to-[#1a252f]', text: 'text-white' },
 ];
 
+export interface ShapeWizardHint {
+  message: string;
+  targetShape: string;
+}
+
+const WIZARD_CLUES: Record<string, string> = {
+  circle: 'Cast the spell on the round CIRCLE (no corners)!',
+  square: 'Cast the spell on the SQUARE with 4 equal sides!',
+  triangle: 'Cast the spell on the TRIANGLE with 3 pointy corners!',
+};
+
+export function getShapeWizardHint(targetShape: string): ShapeWizardHint {
+  return {
+    message: WIZARD_CLUES[targetShape] ?? `Tap the glowing ${targetShape}!`,
+    targetShape,
+  };
+}
+
 export function ShapeWizard({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [screen, setScreen] = useState('start');
   const [stars, setStars] = useState(0);
