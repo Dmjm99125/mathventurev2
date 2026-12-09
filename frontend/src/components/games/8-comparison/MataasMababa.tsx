@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 
@@ -70,6 +72,16 @@ export function MataasMababa({ onComplete, allowSkip = true }: MataasMababaProps
   const [isCompleted, setIsCompleted] = useState(false);
   const [stars, setStars] = useState<{ id: number, x: number, y: number }[]>([]);
   const [answeredItems, setAnsweredItems] = useState(0);
+
+  const hintTargetSide = isLookingForHigh
+    ? (leftIsHigh ? 'left' : 'right')
+    : (leftIsHigh ? 'right' : 'left');
+  const hintDetails = getMataasMababaHint(isLookingForHigh, hintTargetSide);
+  const hintEnabled = allowSkip !== false && !isCompleted;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${isLookingForHigh}-${leftIsHigh}-${currentFriend}`,
+  });
 
   const setupRound = () => {
     setFeedback("");
@@ -150,7 +162,7 @@ export function MataasMababa({ onComplete, allowSkip = true }: MataasMababaProps
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-gradient-to-b from-[#87CEEB] to-[#E0F7FA] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-gradient-to-b from-[#87CEEB] to-[#E0F7FA] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -160,6 +172,16 @@ export function MataasMababa({ onComplete, allowSkip = true }: MataasMababaProps
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-20"
+      />
 
       <div className="w-full max-w-lg mt-auto mb-auto flex flex-col items-center z-10 flex-grow">
         
@@ -180,7 +202,8 @@ export function MataasMababa({ onComplete, allowSkip = true }: MataasMababaProps
           
           <div className="w-[120px] h-full flex flex-col items-center relative">
             <motion.div
-              className={`absolute w-full cursor-pointer flex justify-center text-6xl md:text-7xl drop-shadow-lg ${leftIsHigh ? 'top-0' : 'bottom-16'}`}
+              data-hint-highlighted={hint.hintVisible && hintDetails.targetSide === 'left' ? 'true' : undefined}
+              className={`absolute w-full cursor-pointer flex justify-center text-6xl md:text-7xl drop-shadow-lg ${leftIsHigh ? 'top-0' : 'bottom-16'} ${hint.hintVisible && hintDetails.targetSide === 'left' ? 'rounded-xl ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
               animate={{ y: [0, -15, 0] }}
               transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
               whileHover={{ scale: 1.1 }}
@@ -204,7 +227,8 @@ export function MataasMababa({ onComplete, allowSkip = true }: MataasMababaProps
 
           <div className="w-[120px] h-full flex flex-col items-center relative">
             <motion.div
-              className={`absolute w-full cursor-pointer flex justify-center text-6xl md:text-7xl drop-shadow-lg ${!leftIsHigh ? 'top-0' : 'bottom-16'}`}
+              data-hint-highlighted={hint.hintVisible && hintDetails.targetSide === 'right' ? 'true' : undefined}
+              className={`absolute w-full cursor-pointer flex justify-center text-6xl md:text-7xl drop-shadow-lg ${!leftIsHigh ? 'top-0' : 'bottom-16'} ${hint.hintVisible && hintDetails.targetSide === 'right' ? 'rounded-xl ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
               animate={{ y: [0, -15, 0] }}
               transition={{ repeat: Infinity, duration: 2, ease: "easeInOut", delay: 0.5 }}
               whileHover={{ scale: 1.1 }}
