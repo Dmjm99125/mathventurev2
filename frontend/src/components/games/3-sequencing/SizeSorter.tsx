@@ -4,6 +4,8 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Scaling } from 'lucide-react';
 import { scoreByPosition } from '@/lib/games/sequence-scoring';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const SIZES = [50, 80, 110, 140, 170];
 const COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6'];
@@ -115,9 +117,16 @@ export function SizeSorter({ onComplete, allowSkip = false }: { onComplete?: (sc
   const isCompleted = currentIndex === order.length;
   const isPerfect = allowSkip || wrongAttempts === 0;
   const slotOrder = allowSkip === false ? [...placed, ...order.slice(placed.length)] : order;
+  const hintDetails = getSizeSorterHint(order, currentIndex, mode);
+  const hintEnabled = Boolean(allowSkip) && !isCompleted && Boolean(hintDetails);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${mode}-${currentIndex}`,
+  });
+  const hintedSize = hint.hintVisible ? hintDetails?.targetSize : null;
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-[#fff8dc] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-orange-200 shrink-0 min-h-[600px]">
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-[#fff8dc] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-orange-200 shrink-0 min-h-[600px]">
       
       {/* Header */}
       <div className="w-full flex justify-between items-center mb-6 bg-white/80 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-orange-100 flex-wrap gap-4">
@@ -184,6 +193,15 @@ export function SizeSorter({ onComplete, allowSkip = false }: { onComplete?: (sc
         </AnimatePresence>
       </div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails?.message ?? ''}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4"
+      />
       {/* Available Items */}
       <div className="flex flex-wrap items-center justify-center gap-6 md:gap-8 mb-8 w-full max-w-3xl min-h-[200px]">
         <AnimatePresence>
@@ -194,6 +212,7 @@ export function SizeSorter({ onComplete, allowSkip = false }: { onComplete?: (sc
             return (
               <motion.button
                 key={`avail-${item.size}`}
+                data-hint-highlighted={hintedSize === item.size ? 'true' : undefined}
                 layout
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -201,7 +220,7 @@ export function SizeSorter({ onComplete, allowSkip = false }: { onComplete?: (sc
                 whileHover={{ scale: 1.1, y: -5 }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => handleCircleClick(item.size)}
-                className="rounded-full shadow-[0_8px_0_0_rgba(0,0,0,0.2)] active:translate-y-2 active:shadow-none transition-all cursor-pointer border-4 border-white/50"
+                className={`rounded-full shadow-[0_8px_0_0_rgba(0,0,0,0.2)] active:translate-y-2 active:shadow-none transition-all cursor-pointer border-4 ${hintedSize === item.size ? 'border-amber-400 ring-4 ring-amber-400 animate-pulse' : 'border-white/50'}`}
                 style={{ 
                    width: item.size, 
                    height: item.size, 
