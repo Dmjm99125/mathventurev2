@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui';
 import { ArrowLeft } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const DIFFICULTY_COLORS = {
   easy: ["#ef4444", "#3b82f6", "#22c55e", "#eab308"],
@@ -143,6 +145,12 @@ export function RainbowColorDeluxe({ onComplete, allowSkip = true }: RainbowColo
 
   const correctItems = score;
   const totalItems = Math.max(1, attemptsRef.current);
+  const hintEnabled = allowSkip !== false && screen === 'game' && !isGameOver && !isCompleted;
+  const hintDetails = getRainbowColorDeluxeHint(targetColor);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${difficulty}-${targetColor}-${score}`,
+  });
 
   useEffect(() => {
     if (isGameOver && score > highScore) {
@@ -152,7 +160,7 @@ export function RainbowColorDeluxe({ onComplete, allowSkip = true }: RainbowColo
   }, [isGameOver, score, highScore]);
 
   return (
-    <div className="w-full max-w-4xl mx-auto min-h-[700px] flex flex-col relative rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-gradient-to-b from-[#87CEEB] via-[#E0F7FF] to-[#FFF9D6]">
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto min-h-[700px] flex flex-col relative rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-gradient-to-b from-[#87CEEB] via-[#E0F7FF] to-[#FFF9D6]">
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes floatCloud {
           from { left: -200px; }
@@ -274,16 +282,29 @@ export function RainbowColorDeluxe({ onComplete, allowSkip = true }: RainbowColo
             </div>
             
             <div className={`min-h-10 text-center text-xl font-bold sm:text-2xl ${messageColor}`}>{message}</div>
+            <FreePlayHint
+              enabled={hintEnabled}
+              hintReady={hint.hintReady}
+              hintVisible={hint.hintVisible}
+              hintText={hintDetails.message}
+              onReveal={hint.revealHint}
+              onDismiss={hint.dismissHint}
+              className="mt-2"
+            />
 
             <div className="mt-6 grid w-full max-w-[420px] grid-cols-2 gap-4 sm:max-w-[460px]">
-              {options.map((color, i) => (
+              {options.map((color, i) => {
+                const isHinted = hint.hintVisible && color === hintDetails.targetColorHex;
+                return (
                 <button
                   key={i}
-                  className="aspect-square w-full rounded-3xl border-8 border-white shadow-lg transition-transform hover:scale-105 active:scale-95"
+                  data-hint-highlighted={isHinted ? 'true' : undefined}
+                  className={`aspect-square w-full rounded-3xl border-8 border-white shadow-lg transition-transform hover:scale-105 active:scale-95 ${isHinted ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                   style={{ backgroundColor: color }}
                   onClick={(e) => handleColorClick(color, e)}
                 />
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
