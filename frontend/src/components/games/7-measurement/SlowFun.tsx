@@ -55,6 +55,13 @@ const playSlowFunSound = (type: 'pop' | 'success' | 'error' | 'fanfare') => {
 
 const items = ["✏️", "🍎", "🚗", "🦴", "🎁"];
 
+export function getSlowFunHint(targetSize: 'BIG' | 'SMALL') {
+  return {
+    message: `Find the ${targetSize} mole and tap it.`,
+    targetSize,
+  };
+}
+
 interface SlowFunProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
