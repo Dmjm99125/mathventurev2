@@ -5,6 +5,7 @@ import {
   getMathDetectiveStatement,
   isMathDetectiveAnswerCorrect,
   MATH_DETECTIVE_QUESTIONS,
+  type MathDetectiveQuestion,
 } from '@/lib/games/math-detectives';
 
 const AUDIO_ROOT = '/assets/audio/little-math-detectives';
@@ -20,6 +21,13 @@ const AUDIO_CLIPS = {
   correct: `${AUDIO_ROOT}/correct.m4a`,
   retry: `${AUDIO_ROOT}/retry.m4a`,
 } as const;
+
+export function getLittleMathDetectivesHint(question: MathDetectiveQuestion) {
+  return {
+    message: 'Compare the statement with the groups you counted.',
+    targetAnswer: isMathDetectiveAnswerCorrect(question, true),
+  };
+}
 
 let activeAudio: HTMLAudioElement | null = null;
 
