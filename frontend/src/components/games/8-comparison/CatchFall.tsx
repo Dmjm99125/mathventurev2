@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 
@@ -89,6 +91,13 @@ export function CatchFall({ onComplete, allowSkip = true }: CatchFallProps) {
   const [feedback, setFeedback] = useState<'none' | 'correct' | 'wrong' | 'missed'>('none');
   const [isCompleted, setIsCompleted] = useState(false);
   const [canClick, setCanClick] = useState(true);
+
+  const hintDetails = getCatchFallHint(currentItem.type as 'short' | 'tall');
+  const hintEnabled = allowSkip !== false && !isCompleted;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: 'catch-fall',
+  });
 
   // We use a ref to track if the current falling item has been interacted with
   const hasInteractedRef = useRef(false);
@@ -192,7 +201,7 @@ export function CatchFall({ onComplete, allowSkip = true }: CatchFallProps) {
   const fallDuration = Math.max(1.5, 4.0 - (score * 0.25));
 
   return (
-    <div className="w-full max-w-4xl h-[calc(100dvh-7rem)] max-h-[760px] min-h-0 flex flex-col items-center p-3 md:p-5 bg-[#282c34] rounded-[2rem] shadow-sm border-4 border-[#ffca28] relative font-display text-center select-none overflow-hidden">
+    <div {...hint.containerProps} className="w-full max-w-4xl h-[calc(100dvh-7rem)] max-h-[760px] min-h-0 flex flex-col items-center p-3 md:p-5 bg-[#282c34] rounded-[2rem] shadow-sm border-4 border-[#ffca28] relative font-display text-center select-none overflow-hidden">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -202,6 +211,16 @@ export function CatchFall({ onComplete, allowSkip = true }: CatchFallProps) {
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-20"
+      />
 
       <div className="w-full flex justify-between text-xl font-bold text-[#ffca28] mb-4">
         <div>Score: <span className="text-white">{score}</span></div>
@@ -253,7 +272,8 @@ export function CatchFall({ onComplete, allowSkip = true }: CatchFallProps) {
           whileHover={canClick ? { scale: 1.05 } : {}}
           whileTap={canClick ? { scale: 0.95 } : {}}
           onClick={() => handleChoice('short')}
-          className="flex-1 bg-[#4caf50] text-white border-[5px] border-white rounded-2xl h-[min(12vh,72px)] text-lg md:text-2xl font-black flex flex-col justify-center items-center shadow-[0_6px_0_#2e7d32] active:shadow-none active:translate-y-[6px]"
+          data-hint-highlighted={hint.hintVisible && hintDetails.targetType === 'short' ? 'true' : undefined}
+          className={`flex-1 bg-[#4caf50] text-white border-[5px] border-white rounded-2xl h-[min(12vh,72px)] text-lg md:text-2xl font-black flex flex-col justify-center items-center shadow-[0_6px_0_#2e7d32] active:shadow-none active:translate-y-[6px] ${hint.hintVisible && hintDetails.targetType === 'short' ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
         >
           🐜 SHORT
         </motion.button>
@@ -261,7 +281,8 @@ export function CatchFall({ onComplete, allowSkip = true }: CatchFallProps) {
           whileHover={canClick ? { scale: 1.05 } : {}}
           whileTap={canClick ? { scale: 0.95 } : {}}
           onClick={() => handleChoice('tall')}
-          className="flex-1 bg-[#f44336] text-white border-[5px] border-white rounded-2xl h-[min(12vh,72px)] text-lg md:text-2xl font-black flex flex-col justify-center items-center shadow-[0_6px_0_#c62828] active:shadow-none active:translate-y-[6px]"
+          data-hint-highlighted={hint.hintVisible && hintDetails.targetType === 'tall' ? 'true' : undefined}
+          className={`flex-1 bg-[#f44336] text-white border-[5px] border-white rounded-2xl h-[min(12vh,72px)] text-lg md:text-2xl font-black flex flex-col justify-center items-center shadow-[0_6px_0_#c62828] active:shadow-none active:translate-y-[6px] ${hint.hintVisible && hintDetails.targetType === 'tall' ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
         >
           🦒 TALL
         </motion.button>
