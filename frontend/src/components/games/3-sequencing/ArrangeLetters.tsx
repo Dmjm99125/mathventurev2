@@ -7,6 +7,20 @@ import { scoreByPosition } from '@/lib/games/sequence-scoring';
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
+export interface ArrangeLettersHint {
+  message: string;
+  targetLetter: string;
+}
+
+export function getArrangeLettersHint(sequence: string[], currentIndex: number): ArrangeLettersHint | null {
+  if (currentIndex < 0 || currentIndex >= sequence.length) return null;
+  const targetLetter = sequence[currentIndex];
+  return {
+    message: `Tap the next letter in alphabetical order: ${targetLetter}!`,
+    targetLetter,
+  };
+}
+
 export function ArrangeLetters({ onComplete, allowSkip = false }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [sequence, setSequence] = useState<string[]>([]);
   const [shuffled, setShuffled] = useState<string[]>([]);
