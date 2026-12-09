@@ -4,6 +4,19 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Star, Target } from 'lucide-react';
 
+export interface SecondAdditionRoundHint {
+    message: string;
+    targetChoice: number;
+}
+
+export function getSecondAdditionRoundHint(num1: number, num2: number): SecondAdditionRoundHint {
+    const targetChoice = num1 + num2;
+    return {
+        message: `Count ${num1} red dots and ${num2} blue dots: ${num1} + ${num2} = ${targetChoice}!`,
+        targetChoice,
+    };
+}
+
 export function SecondAdditionRound({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [num1, setNum1] = useState(0);
     const [num2, setNum2] = useState(0);
