@@ -6,6 +6,56 @@ import { CheckCircle2, XCircle, Star, Rocket, Sparkles } from 'lucide-react';
 
 const GALAXY_PRIZES = ['🪐', '🌍', '☄️', '🛸', '👽', '☀️', '🌕'];
 
+export interface ComicStarCatcherHint {
+    message: string;
+    highlightSide: 'left' | 'right' | null;
+    highlightLaunch: boolean;
+}
+
+export function getComicStarCatcherHint(state: {
+    num1: number;
+    num2: number;
+    leftCount: number;
+    rightCount: number;
+}): ComicStarCatcherHint {
+    const { num1, num2, leftCount, rightCount } = state;
+    if (leftCount < num1) {
+        const needed = num1 - leftCount;
+        return {
+            message: `Tap ADD GOLD to load ${needed} more gold star${needed > 1 ? 's' : ''} (${leftCount}/${num1})!`,
+            highlightSide: 'left',
+            highlightLaunch: false,
+        };
+    }
+    if (leftCount > num1) {
+        return {
+            message: `Too many gold stars! Tap ${leftCount - num1} in the left tank to remove.`,
+            highlightSide: null,
+            highlightLaunch: false,
+        };
+    }
+    if (rightCount < num2) {
+        const needed = num2 - rightCount;
+        return {
+            message: `Tap ADD PURPLE to load ${needed} more purple star${needed > 1 ? 's' : ''} (${rightCount}/${num2})!`,
+            highlightSide: 'right',
+            highlightLaunch: false,
+        };
+    }
+    if (rightCount > num2) {
+        return {
+            message: `Too many purple stars! Tap ${rightCount - num2} in the right tank to remove.`,
+            highlightSide: null,
+            highlightLaunch: false,
+        };
+    }
+    return {
+        message: `Fuel loaded (${num1} + ${num2} = ${num1 + num2})! Tap Launch Hyperdrive!`,
+        highlightSide: null,
+        highlightLaunch: true,
+    };
+}
+
 export function ComicStarCatcher({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [num1, setNum1] = useState(0);
     const [num2, setNum2] = useState(0);
