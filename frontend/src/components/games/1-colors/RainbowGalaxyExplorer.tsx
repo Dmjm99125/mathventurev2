@@ -11,6 +11,22 @@ const GALAXY_COLORS = [
   { name: 'purple', emoji: '🔮', planet: 'Nebula-9', hex: '#a855f7' }
 ];
 
+export interface RainbowGalaxyExplorerHint {
+  message: string;
+  targetColorHex: string;
+}
+
+export function getRainbowGalaxyExplorerHint(target: {
+  name: string;
+  planet: string;
+  hex: string;
+}): RainbowGalaxyExplorerHint {
+  return {
+    message: `Collect the glowing ${target.name.toUpperCase()} asteroid for ${target.planet}!`,
+    targetColorHex: target.hex,
+  };
+}
+
 interface RainbowGalaxyExplorerProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
