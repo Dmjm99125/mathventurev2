@@ -5,6 +5,19 @@ import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Calculator, Star } from 'lucide-react';
 import { getBoundedAdditionOperands } from '@/lib/games/arithmeticBounds';
 
+export interface AdditionFunHint {
+    message: string;
+    answer: number;
+}
+
+export function getAdditionFunHint(num1: number, num2: number): AdditionFunHint {
+    const answer = num1 + num2;
+    return {
+        message: `Start at ${num1} and count up ${num2} more to get ${answer}!`,
+        answer,
+    };
+}
+
 export function AdditionFunGame({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [num1, setNum1] = useState(0);
     const [num2, setNum2] = useState(0);
