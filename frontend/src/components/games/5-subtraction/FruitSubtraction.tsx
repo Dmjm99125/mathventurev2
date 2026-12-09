@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Star } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const FRUITS = ["🍎", "🍌", "🍇", "🍓", "🍍"];
 
@@ -34,6 +36,13 @@ export function FruitSubtraction({ onComplete, allowSkip = true }: { onComplete?
 
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
+    const hintDetails = getFruitSubtractionHint(num1, num2);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${currentQuestion}-${num1}-${num2}`,
+    });
+    const hintedAnswer = hint.hintVisible ? hintDetails.targetAnswer : null;
 
     const generateQuestion = () => {
         const n1 = Math.floor(Math.random() * 5) + 3; // 3 to 7
@@ -122,7 +131,7 @@ export function FruitSubtraction({ onComplete, allowSkip = true }: { onComplete?
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto bg-gradient-to-t from-orange-100 to-cyan-50 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-orange-300 min-h-[500px]">
+        <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-gradient-to-t from-orange-100 to-cyan-50 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-orange-300 min-h-[500px]">
             
             {/* Header */}
             <div className="w-full flex justify-between items-center mb-6 bg-white/70 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-orange-200 flex-wrap gap-4 relative z-10">
@@ -154,6 +163,16 @@ export function FruitSubtraction({ onComplete, allowSkip = true }: { onComplete?
                         <div className="text-5xl md:text-6xl font-black text-orange-600 drop-shadow-[2px_2px_0_#ffedd5] mb-8 tracking-wider">
                             {num1} - {num2} = ?
                         </div>
+
+                        <FreePlayHint
+                            enabled={hintEnabled}
+                            hintReady={hint.hintReady}
+                            hintVisible={hint.hintVisible}
+                            hintText={hintDetails.message}
+                            onReveal={hint.revealHint}
+                            onDismiss={hint.dismissHint}
+                            className="mb-4"
+                        />
 
                         {/* Visual Fruits Area */}
                         <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10 w-full bg-orange-50/50 p-6 rounded-3xl border-2 border-orange-200 mb-8 min-h-[140px]">
@@ -207,11 +226,12 @@ export function FruitSubtraction({ onComplete, allowSkip = true }: { onComplete?
                             {options.map((opt, i) => (
                                 <motion.button
                                     key={`opt-${i}-${currentQuestion}`}
+                                    data-hint-highlighted={hintedAnswer === opt ? 'true' : undefined}
                                     whileHover={{ scale: 1.05, y: -5 }}
                                     whileTap={{ scale: 0.95 }}
                                     onClick={() => checkAnswer(opt)}
                                     disabled={message.type !== ''}
-                                    className="bg-white hover:bg-orange-50 text-orange-700 border-4 border-orange-400 font-bold text-4xl w-24 h-24 md:w-32 md:h-24 rounded-2xl active:translate-y-1 active:shadow-none transition-all shadow-[0_6px_0_0_#f97316]"
+                                    className={`bg-white hover:bg-orange-50 text-orange-700 border-4 border-orange-400 font-bold text-4xl w-24 h-24 md:w-32 md:h-24 rounded-2xl active:translate-y-1 active:shadow-none transition-all shadow-[0_6px_0_0_#f97316] ${hintedAnswer === opt ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                                 >
                                     {opt}
                                 </motion.button>
