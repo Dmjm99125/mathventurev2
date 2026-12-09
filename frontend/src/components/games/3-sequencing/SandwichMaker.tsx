@@ -19,6 +19,24 @@ const FILLINGS: ItemType[] = ['ham', 'cheese', 'lettuce', 'tomato', 'egg'];
 
 const getRandomFilling = () => FILLINGS[Math.floor(Math.random() * FILLINGS.length)];
 
+export interface SandwichMakerHint {
+  message: string;
+  targetIngredient: ItemType;
+}
+
+export function getSandwichMakerHint(
+  activePattern: ItemType[],
+  currentStep: number,
+): SandwichMakerHint | null {
+  if (currentStep < 0 || currentStep >= activePattern.length) return null;
+  const targetIngredient = activePattern[currentStep];
+  const meta = METADATA[targetIngredient];
+  return {
+    message: `Pick ${meta.name} (${meta.emoji}) for layer #${currentStep + 1}!`,
+    targetIngredient,
+  };
+}
+
 export function SandwichMaker({ onComplete, allowSkip = false }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [level, setLevel] = useState(1);
   const [activePattern, setActivePattern] = useState<ItemType[]>([]);
