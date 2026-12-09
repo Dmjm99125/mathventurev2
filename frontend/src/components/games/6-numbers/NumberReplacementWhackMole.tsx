@@ -20,6 +20,7 @@ export function NumberReplacementWhackMole({ onComplete, allowSkip = true }: Num
         icon: '🔨',
         item: '🔵',
         answerLabel: 'Which mole has this number?',
+        hintFormatter: getNumberReplacementWhackMoleHint,
         colors: { panel: 'bg-green-50', border: 'border-green-300', button: 'bg-green-600 hover:bg-green-700' },
       }}
     />
