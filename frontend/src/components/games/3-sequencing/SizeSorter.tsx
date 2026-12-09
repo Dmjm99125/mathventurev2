@@ -8,6 +8,26 @@ import { scoreByPosition } from '@/lib/games/sequence-scoring';
 const SIZES = [50, 80, 110, 140, 170];
 const COLORS = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6'];
 
+export interface SizeSorterHint {
+  message: string;
+  targetSize: number;
+}
+
+export function getSizeSorterHint(
+  order: number[],
+  currentIndex: number,
+  mode: 'smallToBig' | 'bigToSmall',
+): SizeSorterHint | null {
+  if (currentIndex < 0 || currentIndex >= order.length) return null;
+  return {
+    message:
+      mode === 'smallToBig'
+        ? 'Tap the glowing SMALLEST circle left!'
+        : 'Tap the glowing BIGGEST circle left!',
+    targetSize: order[currentIndex],
+  };
+}
+
 export function SizeSorter({ onComplete, allowSkip = false }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [shuffled, setShuffled] = useState<{size: number, color: string}[]>([]);
   const [order, setOrder] = useState<number[]>([]);
