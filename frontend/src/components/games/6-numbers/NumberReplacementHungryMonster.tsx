@@ -5,6 +5,10 @@ interface NumberReplacementHungryMonsterProps {
   allowSkip?: boolean;
 }
 
+export function getNumberReplacementHungryMonsterHint(target: number): string {
+  return `Give the monster ${target} snacks!`;
+}
+
 export function NumberReplacementHungryMonster({ onComplete, allowSkip = true }: NumberReplacementHungryMonsterProps) {
   return (
     <NumberReplacementGame
