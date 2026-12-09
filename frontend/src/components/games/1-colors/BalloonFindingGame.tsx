@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Button } from '@/components/ui';
 import { Star } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const COLORS = [
   { name: 'RED', hex: '#FF0000' },
@@ -170,9 +172,14 @@ export function BalloonFindingGame({ onComplete, allowSkip = true }: BalloonFind
   const correctItems = scoreRef.current;
   const totalAttempts = totalAttemptsRef.current;
   const totalItems = totalAttempts;
+  const hintDetails = getBalloonFindingHint(targetColor, balloons);
+  const hint = useFreePlayHint({
+    enabled: allowSkip !== false && !isWin,
+    resetKey: `${targetColor.name}-${score}`,
+  });
 
   return (
-    <div className="w-full max-w-4xl mx-auto h-[600px] flex flex-col relative rounded-3xl overflow-hidden bg-[#e0f4ff] shadow-xl border-4 border-white">
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto h-[600px] flex flex-col relative rounded-3xl overflow-hidden bg-[#e0f4ff] shadow-xl border-4 border-white">
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes floatUp {
             from { transform: translateY(600px); }
@@ -219,13 +226,16 @@ export function BalloonFindingGame({ onComplete, allowSkip = true }: BalloonFind
 
       {/* Game Area */}
       <div className="flex-1 relative overflow-hidden w-full touch-none select-none">
-        {balloons.map(b => (
+        {balloons.map(b => {
+          const isHinted = hint.hintVisible && b.colorData.name === hintDetails.targetColorName;
+          return (
           <div
             key={b.id}
+            data-hint-highlighted={isHinted ? 'true' : undefined}
             onMouseDown={(e) => handleInteraction(e, b)}
             onTouchStart={(e) => handleInteraction(e, b)}
             onAnimationIteration={() => handleAnimationIteration(b.id)}
-            className="absolute rounded-full cursor-pointer flex justify-center items-center shadow-md active:scale-95 transition-transform"
+            className={`absolute rounded-full cursor-pointer flex justify-center items-center shadow-md active:scale-95 transition-transform ${isHinted ? 'ring-4 ring-amber-300 shadow-[0_0_24px_rgba(251,191,36,0.95)]' : ''}`}
             style={{
               width: '85px',
               height: '105px',
@@ -237,7 +247,20 @@ export function BalloonFindingGame({ onComplete, allowSkip = true }: BalloonFind
           >
             <div className="balloon-tail" />
           </div>
-        ))}
+          );
+        })}
+        <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center px-4">
+          <div className="pointer-events-auto">
+            <FreePlayHint
+              enabled={allowSkip !== false && !isWin}
+              hintReady={hint.hintReady}
+              hintVisible={hint.hintVisible}
+              hintText={hintDetails.message}
+              onReveal={hint.revealHint}
+              onDismiss={hint.dismissHint}
+            />
+          </div>
+        </div>
       </div>
 
       {/* Win Overlay */}
