@@ -7,6 +7,24 @@ import { Play, CheckCircle2, XCircle, Star, Trees } from 'lucide-react';
 const ANIMAL_POOL_1 = ['🦁', '🐯', '🐒', '🦓'];
 const ANIMAL_POOL_2 = ['🐘', '🦒', '🦛', '🦘'];
 
+export interface AnimalSafariHint {
+    message: string;
+    targetChoice: number;
+}
+
+export function getAnimalSafariHint(
+    num1: number,
+    num2: number,
+    animal1: string,
+    animal2: string,
+): AnimalSafariHint {
+    const targetChoice = num1 + num2;
+    return {
+        message: `Count ${num1} ${animal1} and ${num2} ${animal2} together: ${num1} + ${num2} = ${targetChoice}!`,
+        targetChoice,
+    };
+}
+
 export function AnimalSafari({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [num1, setNum1] = useState(0);
     const [num2, setNum2] = useState(0);
