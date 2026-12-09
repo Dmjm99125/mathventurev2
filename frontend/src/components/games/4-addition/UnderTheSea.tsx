@@ -6,6 +6,24 @@ import { Play, CheckCircle2, XCircle, Star, Waves } from 'lucide-react';
 
 const OCEAN_ITEMS = ['🫧', '🐠', '🐙', '🦀', '🐳', '🐢'];
 
+export interface UnderTheSeaHint {
+    message: string;
+    targetChoice: number;
+}
+
+export function getUnderTheSeaHint(
+    num1: number,
+    num2: number,
+    icon1: string,
+    icon2: string,
+): UnderTheSeaHint {
+    const targetChoice = num1 + num2;
+    return {
+        message: `Count ${num1} ${icon1} and ${num2} ${icon2} together: ${num1} + ${num2} = ${targetChoice}!`,
+        targetChoice,
+    };
+}
+
 export function UnderTheSea({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [num1, setNum1] = useState(0);
     const [num2, setNum2] = useState(0);
