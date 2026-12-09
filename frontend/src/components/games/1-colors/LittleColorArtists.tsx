@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Eraser, Palette, Paintbrush, Save, Sparkles, Trash2, Undo2, Volume2 } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const CANVAS_WIDTH = 1200;
 const CANVAS_HEIGHT = 800;
@@ -96,6 +98,12 @@ export function LittleColorArtists({
   const [usedColors, setUsedColors] = useState<string[]>([]);
   const [statusMessage, setStatusMessage] = useState('');
   const [showComplete, setShowComplete] = useState(false);
+  const hintEnabled = allowSkip !== false && !showComplete;
+  const hintDetails = getLittleColorArtistsHint({ hasDrawing, usedColors });
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${usedColors.length}-${hasDrawing ? '1' : '0'}-${tool}-${color}`,
+  });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -304,7 +312,7 @@ export function LittleColorArtists({
   };
 
   return (
-    <div className="fixed inset-0 z-50 w-full overflow-auto bg-gradient-to-b from-amber-50 to-orange-100 p-3 md:p-6">
+    <div {...hint.containerProps} className="fixed inset-0 z-50 w-full overflow-auto bg-gradient-to-b from-amber-50 to-orange-100 p-3 md:p-6">
       <div className="mx-auto flex min-h-[calc(100dvh-1.5rem)] w-full max-w-7xl flex-col">
         <header className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-3xl border-4 border-amber-200 bg-white/90 p-3 shadow-lg md:p-4">
           <div className="flex items-center gap-3">
@@ -312,6 +320,15 @@ export function LittleColorArtists({
             <div>
               <h1 className="text-2xl font-black text-indigo-900 md:text-4xl">Little Color Artists</h1>
               <p className="font-bold text-indigo-700">Gumawa ng sarili mong makulay na larawan!</p>
+              <FreePlayHint
+                enabled={hintEnabled}
+                hintReady={hint.hintReady}
+                hintVisible={hint.hintVisible}
+                hintText={hintDetails.message}
+                onReveal={hint.revealHint}
+                onDismiss={hint.dismissHint}
+                className="mt-2"
+              />
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -344,9 +361,12 @@ export function LittleColorArtists({
               <Sparkles className="h-5 w-5 text-amber-500" aria-hidden="true" /> Pumili ng kulay
             </div>
             <div className="grid grid-cols-5 gap-2 lg:grid-cols-2">
-              {COLORS.map((entry) => (
+              {COLORS.map((entry) => {
+                const isHintedColor = hint.hintVisible && hintDetails.targetColorValue === entry.value;
+                return (
                 <button
                   key={entry.value}
+                  data-hint-highlighted={isHintedColor ? 'true' : undefined}
                   type="button"
                   aria-label={`Kulay ${entry.name}`}
                   title={`${entry.name} / ${entry.englishName}`}
@@ -354,10 +374,11 @@ export function LittleColorArtists({
                     setColor(entry.value);
                     if (tool === 'eraser') setTool('pen');
                   }}
-                  className={`h-11 w-11 rounded-xl border-4 shadow-sm transition-transform hover:scale-110 ${color === entry.value ? 'scale-110 border-indigo-900 ring-2 ring-white' : 'border-white'}`}
+                  className={`h-11 w-11 rounded-xl border-4 shadow-sm transition-transform hover:scale-110 ${color === entry.value ? 'scale-110 border-indigo-900 ring-2 ring-white' : isHintedColor ? 'ring-4 ring-amber-400 animate-pulse scale-110 border-amber-300' : 'border-white'}`}
                   style={{ backgroundColor: entry.value }}
                 />
-              ))}
+                );
+              })}
             </div>
 
             <div className="mb-3 mt-5 flex items-center gap-2 text-lg font-black text-indigo-900">
@@ -415,7 +436,7 @@ export function LittleColorArtists({
               <Button type="button" variant="outline" className="rounded-2xl border-2 border-emerald-200 bg-white font-bold text-emerald-700" onClick={saveArtwork}>
                 <Save className="mr-2 h-5 w-5" aria-hidden="true" /> Save art
               </Button>
-              <Button type="button" className="rounded-2xl bg-fuchsia-500 font-black text-white shadow-md hover:bg-fuchsia-600" onClick={finishArtwork}>
+              <Button type="button" data-hint-highlighted={hint.hintVisible && hintDetails.highlightFinish ? 'true' : undefined} className={`rounded-2xl bg-fuchsia-500 font-black text-white shadow-md hover:bg-fuchsia-600 ${hint.hintVisible && hintDetails.highlightFinish ? 'ring-4 ring-amber-400 animate-pulse' : ''}`} onClick={finishArtwork}>
                 <Sparkles className="mr-2 h-5 w-5" aria-hidden="true" /> Tapos na!
               </Button>
             </div>
