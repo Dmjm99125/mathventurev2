@@ -272,6 +272,7 @@ export function ClockMultiple({ onComplete, allowSkip = true }: ClockMultiplePro
               whileHover={canClick ? { scale: 1.05 } : {}}
               whileTap={canClick ? { scale: 0.95 } : {}}
               data-hint-highlighted={hint.hintVisible && opt === hintDetails.targetHour ? 'true' : undefined}
+              aria-label={`Clock showing ${NUMBER_WORDS[opt]} o'clock${hint.hintVisible && opt === hintDetails.targetHour ? ', hint target' : ''}`}
               className={`p-6 rounded-[2rem] shadow-lg transition-colors ${btnClass} ${hint.hintVisible && opt === hintDetails.targetHour ? 'ring-[5px] ring-amber-400 ring-offset-2' : ''}`}
               onClick={() => handleChoice(index, opt)}
             >
