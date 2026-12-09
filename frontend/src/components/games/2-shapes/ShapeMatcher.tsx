@@ -19,6 +19,30 @@ const TARGETS = [
 ];
 const QUIZ_ITEMS = ITEMS.length;
 
+export interface ShapeMatcherHint {
+  message: string;
+  targetItemId: string | null;
+  targetShape: string | null;
+}
+
+export function getShapeMatcherHint(
+  items: { id: string; match: string }[],
+  matches: Record<string, string>,
+  selectedItemId: string | null,
+): ShapeMatcherHint | null {
+  const remaining = items.filter((item) => !matches[item.id]);
+  if (remaining.length === 0) return null;
+
+  const active = (selectedItemId && remaining.find((item) => item.id === selectedItemId)) || remaining[0];
+  return {
+    message: selectedItemId
+      ? `Click the ${active.match.toUpperCase()} box for the ${active.id}!`
+      : `Click the ${active.id}, then match it to the ${active.match.toUpperCase()} box!`,
+    targetItemId: active.id,
+    targetShape: active.match,
+  };
+}
+
 export function ShapeMatcher({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [matches, setMatches] = useState<Record<string, string>>({});
   const [, setAttempts] = useState(0);
