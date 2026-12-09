@@ -3,6 +3,8 @@ import { Card, Button } from '@/components/ui';
 import { CheckCircle2, XCircle, Play } from 'lucide-react';
 import { colorsData } from '@/data/colors';
 import confetti from 'canvas-confetti';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 export interface ChooseWhichColorHint {
   message: string;
@@ -42,6 +44,11 @@ export function ChooseWhichColor({ onComplete, allowSkip = true }: ChooseWhichCo
   const questions = colorsData;
   const question = questions[internalIndex];
   const totalItems = allowSkip === false ? questions.length : totalAttempts;
+  const hintDetails = getChooseWhichColorHint(question);
+  const hint = useFreePlayHint({
+    enabled: allowSkip !== false && gameState === 'playing' && Boolean(hintDetails),
+    resetKey: internalIndex,
+  });
 
   const handleSelect = (opt: any) => {
     if (gameState !== 'playing') return;
@@ -108,7 +115,7 @@ export function ChooseWhichColor({ onComplete, allowSkip = true }: ChooseWhichCo
     : allowSkip === false ? 'Next Question' : 'Try Again';
 
   return (
-    <div className="w-full max-w-5xl flex flex-col items-center mx-auto bg-sky-50/80 p-6 pb-12 md:p-12 md:pb-16 rounded-3xl shadow-lg min-h-[600px] h-fit shrink-0 border-4 border-sky-100 animate-in fade-in relative">
+    <div {...hint.containerProps} className="w-full max-w-5xl flex flex-col items-center mx-auto bg-sky-50/80 p-6 pb-12 md:p-12 md:pb-16 rounded-3xl shadow-lg min-h-[600px] h-fit shrink-0 border-4 border-sky-100 animate-in fade-in relative">
       
       {/* Top Header */}
       <div className="w-full flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
@@ -128,12 +135,21 @@ export function ChooseWhichColor({ onComplete, allowSkip = true }: ChooseWhichCo
           className="text-3xl md:text-5xl font-display font-extrabold text-slate-800 leading-tight drop-shadow-sm"
           dangerouslySetInnerHTML={{ __html: question.prompt }}
         />
+        <FreePlayHint
+          enabled={allowSkip !== false && gameState === 'playing' && Boolean(hintDetails)}
+          hintReady={hint.hintReady}
+          hintVisible={hint.hintVisible}
+          hintText={hintDetails?.message ?? ''}
+          onReveal={hint.revealHint}
+          onDismiss={hint.dismissHint}
+        />
       </div>
 
       {/* Options Grid */}
       <div className="flex flex-wrap justify-center gap-6 md:gap-10">
         {question.options.map((opt, i) => {
           const isSelected = selectedOption === opt;
+          const isHinted = hint.hintVisible && hintDetails?.targetOptionIndex === i;
           let stateClass = 'border-sky-200 hover:-translate-y-2 hover:border-sky-400 cursor-pointer bg-white hover:shadow-xl';
 
           if (gameState === 'feedback') {
@@ -149,7 +165,8 @@ export function ChooseWhichColor({ onComplete, allowSkip = true }: ChooseWhichCo
           return (
             <Card
               key={i}
-              className={`p-6 md:p-8 border-4 transition-all duration-300 flex items-center justify-center relative shadow-md ${stateClass} rounded-3xl`}
+              data-hint-highlighted={isHinted ? 'true' : undefined}
+              className={`p-6 md:p-8 border-4 transition-all duration-300 flex items-center justify-center relative shadow-md ${stateClass} ${isHinted ? 'ring-4 ring-amber-400 border-amber-400 animate-pulse scale-105' : ''} rounded-3xl`}
               onClick={() => handleSelect(opt)}
             >
               <img
