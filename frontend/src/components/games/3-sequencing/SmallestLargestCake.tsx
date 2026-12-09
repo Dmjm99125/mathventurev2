@@ -31,6 +31,20 @@ const Cake = ({ size }: { size: number }) => {
   );
 }
 
+export interface SmallestLargestCakeHint {
+  message: string;
+  targetSize: number;
+}
+
+export function getSmallestLargestCakeHint(currentIndex: number): SmallestLargestCakeHint | null {
+  if (currentIndex < 0 || currentIndex >= SIZES.length) return null;
+  const targetSize = SIZES[currentIndex];
+  return {
+    message: `Tap the smallest cake left (${targetSize} layer${targetSize > 1 ? 's' : ''})!`,
+    targetSize,
+  };
+}
+
 export function SmallestLargestCake({ onComplete, allowSkip = false }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [shuffled, setShuffled] = useState<number[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
