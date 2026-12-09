@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { ChevronRight, Star } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import {
   clampRainbowBridgeTargetX,
   getRainbowBridgeTargetX,
@@ -122,6 +124,13 @@ export function MagicRainbowBridge({ onComplete, allowSkip = true }: MagicRainbo
   const [castlePos, setCastlePos] = useState({ x: 0, y: 0, r: 0 });
   const [showMushroom, setShowMushroom] = useState(false);
   const [mushroomX, setMushroomX] = useState(0);
+
+  const hintDetails = getMagicRainbowBridgeHint(targetX, BRIDGE_START_X);
+  const hintEnabled = allowSkip !== false && !isCompleted && gameState === 'idle';
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${targetX}`,
+  });
 
   const boardRef = useRef<HTMLDivElement | null>(null);
   const requestRef = useRef<number | null>(null);
@@ -304,7 +313,7 @@ export function MagicRainbowBridge({ onComplete, allowSkip = true }: MagicRainbo
   };
 
   return (
-    <div className="relative flex min-h-[600px] w-full max-w-4xl flex-col items-center rounded-[3rem] border-4 border-white bg-[#e0f2f1] p-4 font-display shadow-sm select-none touch-none md:p-6">
+    <div {...hint.containerProps} className="relative flex min-h-[600px] w-full max-w-4xl flex-col items-center rounded-[3rem] border-4 border-white bg-[#e0f2f1] p-4 font-display shadow-sm select-none touch-none md:p-6">
       <div className="z-10 mb-4 flex w-full justify-center md:justify-end">
         {onComplete && canReplay && (
           <Button
@@ -316,6 +325,16 @@ export function MagicRainbowBridge({ onComplete, allowSkip = true }: MagicRainbo
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-20"
+      />
 
       <div className="my-auto flex w-full max-w-lg flex-col items-center">
         <h1 className="mb-2 text-center text-2xl font-extrabold leading-tight text-[#6a1b9a] drop-shadow-sm md:text-4xl">
@@ -393,7 +412,8 @@ export function MagicRainbowBridge({ onComplete, allowSkip = true }: MagicRainbo
         </div>
 
         <button
-          className="w-full max-w-sm cursor-pointer rounded-full border-none bg-[#ff4081] px-6 py-4 text-xl font-bold text-white shadow-[0_6px_0_#c2185b] outline-none active:translate-y-[6px] active:shadow-none disabled:cursor-default disabled:opacity-50 disabled:active:translate-y-0 disabled:active:shadow-[0_6px_0_#c2185b] touch-none select-none md:px-10 md:py-5 md:text-2xl"
+          data-hint-highlighted={hint.hintVisible ? 'true' : undefined}
+          className={`w-full max-w-sm cursor-pointer rounded-full border-none bg-[#ff4081] px-6 py-4 text-xl font-bold text-white shadow-[0_6px_0_#c2185b] outline-none active:translate-y-[6px] active:shadow-none disabled:cursor-default disabled:opacity-50 disabled:active:translate-y-0 disabled:active:shadow-[0_6px_0_#c2185b] touch-none select-none md:px-10 md:py-5 md:text-2xl ${hint.hintVisible ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
           onPointerDown={startBuilding}
           onPointerUp={stopBuilding}
           onPointerCancel={stopBuilding}
