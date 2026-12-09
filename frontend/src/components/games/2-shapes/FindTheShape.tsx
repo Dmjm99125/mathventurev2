@@ -8,6 +8,18 @@ const SHAPES = ["⬛", "⭕", "🔺", "⭐", "🟩", "🔶"];
 
 const QUIZ_ROUNDS = 10;
 
+export interface FindTheShapeHint {
+    message: string;
+    targetShape: string;
+}
+
+export function getFindTheShapeHint(targetShape: string): FindTheShapeHint {
+    return {
+        message: `Look for the glowing ${targetShape} shape below!`,
+        targetShape,
+    };
+}
+
 export function FindTheShape({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [targetShape, setTargetShape] = useState('');
     const [choices, setChoices] = useState<string[]>([]);
