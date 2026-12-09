@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 
@@ -140,6 +142,12 @@ export function MatchingTypeA({ onComplete, allowSkip = true }: MatchingTypeAPro
   const [isCompleted, setIsCompleted] = useState(false);
   const [giftState, setGiftState] = useState<'hidden' | 'box' | 'opened'>('hidden');
   const [giftEmoji, setGiftEmoji] = useState("");
+  const hintDetails = getMatchingTypeAHint(cards, flippedIds);
+  const hintEnabled = allowSkip !== false && !isCompleted && cards.length > 0 && flippedIds.length < 2;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${flippedIds.join(',')}-${cards.filter((card) => card.isMatched).map((card) => card.id).join(',')}`,
+  });
 
   const startGame = () => {
     setIsCompleted(false);
@@ -257,7 +265,7 @@ export function MatchingTypeA({ onComplete, allowSkip = true }: MatchingTypeAPro
   };
 
   return (
-    <div className={`w-full max-w-4xl flex flex-col items-center p-6 rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden transition-colors duration-1000 ${isCompleted ? 'bg-gradient-to-r from-red-200 via-yellow-200 to-blue-200' : 'bg-gradient-to-b from-[#cce7ff] to-white'}`}>
+    <div {...hint.containerProps} className={`w-full max-w-4xl flex flex-col items-center p-6 rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden transition-colors duration-1000 ${isCompleted ? 'bg-gradient-to-r from-red-200 via-yellow-200 to-blue-200' : 'bg-gradient-to-b from-[#cce7ff] to-white'}`}>
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -267,6 +275,16 @@ export function MatchingTypeA({ onComplete, allowSkip = true }: MatchingTypeAPro
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="relative z-30 mb-3"
+      />
 
       <div className="w-full max-w-lg mt-4 flex flex-col items-center z-10">
         
@@ -279,7 +297,8 @@ export function MatchingTypeA({ onComplete, allowSkip = true }: MatchingTypeAPro
             return (
               <motion.div
                 key={card.id}
-                className="relative w-full h-[60px] md:h-[80px] cursor-pointer"
+                data-hint-highlighted={hint.hintVisible && hintDetails.targetIds.includes(card.id) ? 'true' : undefined}
+                className={`relative w-full h-[60px] md:h-[80px] cursor-pointer ${hint.hintVisible && hintDetails.targetIds.includes(card.id) ? 'rounded-xl ring-[5px] ring-amber-400 ring-offset-2' : ''}`}
                 onClick={() => handleCardClick(card.id)}
                 whileHover={!isFlipped ? { scale: 1.05 } : {}}
                 whileTap={!isFlipped ? { scale: 0.95 } : {}}
