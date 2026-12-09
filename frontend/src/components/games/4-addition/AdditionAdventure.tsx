@@ -4,6 +4,8 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { ArrowLeft, Play, CheckCircle2, XCircle, Star, Map } from 'lucide-react';
 import { getBoundedAdditionOperands } from '@/lib/games/arithmeticBounds';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const CHARACTERS = ['🐻', '🐱', '🐸'];
 const FRUITS = ['🍎', '🍌', '🍇', '🍓', '🍍'];
@@ -38,6 +40,13 @@ export function AdditionAdventure({ onComplete, allowSkip = true }: { onComplete
     
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && gameState === 'playing' && message.type === '';
+    const hintDetails = getAdditionAdventureHint(num1, num2, fruit);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${num1}-${num2}-${score}`,
+    });
+    const hintedChoice = hint.hintVisible ? hintDetails.targetChoice : null;
 
     const generateQuestion = () => {
         const [n1, n2] = getBoundedAdditionOperands();
@@ -123,7 +132,7 @@ export function AdditionAdventure({ onComplete, allowSkip = true }: { onComplete
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto bg-indigo-50 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-indigo-300 min-h-[500px]">
+        <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-indigo-50 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-indigo-300 min-h-[500px]">
             
             {/* Header */}
             <div className="w-full flex justify-between items-center mb-8 bg-white/80 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-indigo-200 flex-wrap gap-4">
@@ -200,12 +209,22 @@ export function AdditionAdventure({ onComplete, allowSkip = true }: { onComplete
                             </div>
                         </div>
 
+                        <FreePlayHint
+                            enabled={hintEnabled}
+                            hintReady={hint.hintReady}
+                            hintVisible={hint.hintVisible}
+                            hintText={hintDetails.message}
+                            onReveal={hint.revealHint}
+                            onDismiss={hint.dismissHint}
+                            className="mb-6"
+                        />
                         {/* Multiple Choice Options */}
                         <div className="grid grid-cols-2 gap-4 w-full max-w-lg">
                             {options.map((opt, index) => (
                                 <Button 
                                     key={index}
-                                    className="bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-3xl md:text-4xl h-20 rounded-2xl shadow-[0_4px_0_0_#4338ca] active:translate-y-1 active:shadow-none transition-all"
+                                    data-hint-highlighted={hintedChoice === opt ? 'true' : undefined}
+                                    className={`bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-3xl md:text-4xl h-20 rounded-2xl shadow-[0_4px_0_0_#4338ca] active:translate-y-1 active:shadow-none transition-all ${hintedChoice === opt ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                                     onClick={() => checkAnswer(opt)}
                                     disabled={message.type !== ''}
                                 >
