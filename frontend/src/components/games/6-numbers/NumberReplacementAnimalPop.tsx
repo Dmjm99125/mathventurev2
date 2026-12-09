@@ -20,6 +20,7 @@ export function NumberReplacementAnimalPop({ onComplete, allowSkip = true }: Num
         icon: '🐾',
         item: '🐶',
         answerLabel: 'How many friends do you see?',
+        hintFormatter: getNumberReplacementAnimalPopHint,
         colors: { panel: 'bg-orange-50', border: 'border-orange-300', button: 'bg-orange-500 hover:bg-orange-600' },
       }}
     />
