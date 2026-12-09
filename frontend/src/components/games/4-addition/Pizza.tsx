@@ -8,6 +8,24 @@ const LEFT_TOPPINGS = ['🍕', '🍅', '🍄', '🫑'];
 const RIGHT_TOPPINGS = ['🍍', '🧀', '🧅', '🌽'];
 const KITCHEN_PRIZES = ['🍳', '🧑‍🍳', '🥣', '🥤', '🧂', '🔪', '🥖', '🍩'];
 
+export interface PizzaHint {
+    message: string;
+    targetChoice: number;
+}
+
+export function getPizzaHint(
+    num1: number,
+    num2: number,
+    icon1: string,
+    icon2: string,
+): PizzaHint {
+    const targetChoice = num1 + num2;
+    return {
+        message: `Count ${num1} ${icon1} on the left and ${num2} ${icon2} on the right: ${num1} + ${num2} = ${targetChoice}!`,
+        targetChoice,
+    };
+}
+
 export function Pizza({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [num1, setNum1] = useState(0);
     const [num2, setNum2] = useState(0);
