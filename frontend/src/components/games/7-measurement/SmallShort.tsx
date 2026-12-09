@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight, Star } from 'lucide-react';
 
@@ -100,6 +102,13 @@ export function SmallShort({ onComplete, allowSkip = true }: SmallShortProps) {
   const [car2Content, setCar2Content] = useState<'BIG' | 'SMALL' | null>(null);
   const [message, setMessage] = useState('Load the Train!');
 
+  const hintDetails = getSmallShortHint(targetSize, activeItem.name);
+  const hintEnabled = allowSkip !== false && !isCompleted;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${attempts}-${targetSize}-${activeItem.name}`,
+  });
+
   const generateLevel = () => {
     const randomObj = gameData[Math.floor(Math.random() * gameData.length)];
     setActiveItem(randomObj);
@@ -181,7 +190,7 @@ export function SmallShort({ onComplete, allowSkip = true }: SmallShortProps) {
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#81d4fa] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative overflow-hidden font-display z-0">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#81d4fa] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative overflow-hidden font-display z-0">
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
         {onComplete && allowSkip !== false && (
           <Button variant="ghost" className="w-full max-w-sm justify-center md:w-auto text-[#0288d1] font-bold bg-white/50 hover:bg-white" onClick={() => onComplete?.()}>
@@ -189,6 +198,16 @@ export function SmallShort({ onComplete, allowSkip = true }: SmallShortProps) {
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-20"
+      />
 
       <div className="absolute bottom-0 left-0 w-full h-[30%] bg-[#81c784] border-t-[10px] border-[#66bb6a] z-[-1]" />
 
@@ -247,10 +266,11 @@ export function SmallShort({ onComplete, allowSkip = true }: SmallShortProps) {
           {choices.map((choice, i) => (
             <motion.div
               key={i}
+              data-hint-highlighted={hint.hintVisible && choice === hintDetails.targetSize ? 'true' : undefined}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => handleChoice(choice)}
-              className="bg-white border-[5px] border-[#ffb300] rounded-3xl w-[100px] h-[100px] flex items-center justify-center text-[3rem] cursor-pointer shadow-[0_8px_0_#e65100]"
+              className={`bg-white border-[5px] border-[#ffb300] rounded-3xl w-[100px] h-[100px] flex items-center justify-center text-[3rem] cursor-pointer shadow-[0_8px_0_#e65100] ${hint.hintVisible && choice === hintDetails.targetSize ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
             >
               <div className={`leading-none origin-bottom ${choice === 'BIG' ? 'scale-[1.4]' : 'scale-[0.6]'}`}>
                 {activeItem.img}
