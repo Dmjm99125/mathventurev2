@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 
@@ -81,6 +83,13 @@ export function TinyBuilderRuler({ onComplete, allowSkip = true }: TinyBuilderRu
   const [guessedIncorrectly, setGuessedIncorrectly] = useState<number[]>([]);
   const [isRevealed, setIsRevealed] = useState(false);
   const [earnedTools, setEarnedTools] = useState<string[]>([]);
+
+  const hintDetails = getTinyBuilderRulerHint(correctLength);
+  const hintEnabled = allowSkip !== false && !isCompleted && !isRevealed;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${attempts}-${correctLength}`,
+  });
   
   const setupRound = () => {
     const length = Math.floor(Math.random() * 5) + 1;
@@ -170,7 +179,7 @@ export function TinyBuilderRuler({ onComplete, allowSkip = true }: TinyBuilderRu
   if (correctLength === 0) return null;
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-gradient-to-b from-[#fef3c7] to-[#fde68a] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-[#334155]">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-gradient-to-b from-[#fef3c7] to-[#fde68a] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-[#334155]">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -180,6 +189,16 @@ export function TinyBuilderRuler({ onComplete, allowSkip = true }: TinyBuilderRu
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-20"
+      />
 
       <div className="w-full max-w-lg mt-auto mb-auto flex flex-col items-center p-6 bg-white rounded-[32px] border-[6px] border-[#f97316] shadow-[0_20px_40px_rgba(249,115,22,0.15)]">
         
@@ -228,13 +247,14 @@ export function TinyBuilderRuler({ onComplete, allowSkip = true }: TinyBuilderRu
                 whileTap={!isRevealed && !isIncorrect ? { scale: 0.95 } : {}}
                 onClick={() => handleChoice(c)}
                 disabled={isRevealed || isIncorrect}
+                data-hint-highlighted={hint.hintVisible && c === hintDetails.targetChoice ? 'true' : undefined}
                 className={`rounded-[20px] font-bold text-2xl py-3 border-[3px] transition-colors ${
                   isCorrect 
                     ? 'bg-[#22c55e] text-white border-[#16a34a] shadow-[0_6px_0_#15803d]' 
                     : isIncorrect
                       ? 'bg-[#94a3b8] text-white border-[#64748b] shadow-[0_6px_0_#475569]'
                       : 'bg-[#1d4ed8] text-white border-[#1e3a8a] shadow-[0_6px_0_#1e3a8a]'
-                }`}
+                } ${hint.hintVisible && c === hintDetails.targetChoice ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
               >
                 {c} in
               </motion.button>
