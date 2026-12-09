@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const playSound = (type: 'correct' | 'wrong' | 'fanfare' | 'pop') => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -71,6 +73,13 @@ const timePairs = [
 
 const spacePrizes = ['🪐', '🚀', '⭐', '🛸', '🛰️', '☄️', '🌍', '👽'];
 
+export function getSkyExplorerHint(isLookingForDay: boolean, isLeftDay: boolean) {
+  return {
+    message: `Choose the picture that belongs to ${isLookingForDay ? 'daytime' : 'nighttime'}.`,
+    targetSide: isLookingForDay === isLeftDay ? 'left' as const : 'right' as const,
+  };
+}
+
 interface SkyExplorerProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
@@ -89,6 +98,12 @@ export function SkyExplorer({ onComplete, allowSkip = true }: SkyExplorerProps) 
   const [shelfItems, setShelfItems] = useState<string[]>([]);
   const [isCompleted, setIsCompleted] = useState(false);
   const [canClick, setCanClick] = useState(true);
+  const hintDetails = getSkyExplorerHint(isLookingForDay, isLeftDay);
+  const hintEnabled = allowSkip !== false && !isCompleted && canClick;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${isLookingForDay}-${currentPair.day.name}-${currentPair.night.name}-${isLeftDay}`,
+  });
 
   const advanceAssignedRound = (newAnsweredItems: number) => {
     if (allowSkip !== false) return false;
@@ -168,7 +183,7 @@ export function SkyExplorer({ onComplete, allowSkip = true }: SkyExplorerProps) 
   };
 
   return (
-    <div className="relative flex min-h-[600px] w-full max-w-4xl flex-col items-center overflow-hidden rounded-[3rem] border-4 border-white bg-gradient-to-b from-[#e0f2fe] to-[#bae6fd] p-6 font-display text-center shadow-sm select-none">
+    <div {...hint.containerProps} className="relative flex min-h-[600px] w-full max-w-4xl flex-col items-center overflow-hidden rounded-[3rem] border-4 border-white bg-gradient-to-b from-[#e0f2fe] to-[#bae6fd] p-6 font-display text-center shadow-sm select-none">
       <div className="z-10 mb-4 flex w-full flex-wrap justify-center md:justify-end">
         {onComplete && allowSkip !== false && (
           <Button
@@ -180,6 +195,16 @@ export function SkyExplorer({ onComplete, allowSkip = true }: SkyExplorerProps) 
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="relative z-30 mb-3"
+      />
 
       <div className="relative z-10 mt-4 flex w-full max-w-[440px] flex-grow flex-col items-center rounded-[32px] border-[6px] border-[#0ea5e9] bg-white p-4 shadow-[0_20px_40px_rgba(14,165,233,0.2)] md:p-6">
         <div className="mb-2 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 text-lg font-bold text-[#0ea5e9] md:justify-between md:text-xl">
@@ -217,7 +242,8 @@ export function SkyExplorer({ onComplete, allowSkip = true }: SkyExplorerProps) 
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-              className="flex h-[140px] w-[44%] cursor-pointer flex-col items-center justify-center rounded-[20px] border-4 border-[#e2e8f0] bg-white shadow-[0_6px_0_#cbd5e1] transition-all hover:translate-y-1 hover:shadow-[0_2px_0_#cbd5e1]"
+              data-hint-highlighted={hint.hintVisible && hintDetails.targetSide === 'left' ? 'true' : undefined}
+              className={`flex h-[140px] w-[44%] cursor-pointer flex-col items-center justify-center rounded-[20px] border-4 border-[#e2e8f0] bg-white shadow-[0_6px_0_#cbd5e1] transition-all hover:translate-y-1 hover:shadow-[0_2px_0_#cbd5e1] ${hint.hintVisible && hintDetails.targetSide === 'left' ? 'ring-[5px] ring-amber-400 ring-offset-2' : ''}`}
               onClick={() => handleCardClick(isLeftDay)}
             >
               <div className="mb-1 text-[3.8rem] leading-none">
@@ -234,7 +260,8 @@ export function SkyExplorer({ onComplete, allowSkip = true }: SkyExplorerProps) 
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.1 }}
-              className="flex h-[140px] w-[44%] cursor-pointer flex-col items-center justify-center rounded-[20px] border-4 border-[#e2e8f0] bg-white shadow-[0_6px_0_#cbd5e1] transition-all hover:translate-y-1 hover:shadow-[0_2px_0_#cbd5e1]"
+              data-hint-highlighted={hint.hintVisible && hintDetails.targetSide === 'right' ? 'true' : undefined}
+              className={`flex h-[140px] w-[44%] cursor-pointer flex-col items-center justify-center rounded-[20px] border-4 border-[#e2e8f0] bg-white shadow-[0_6px_0_#cbd5e1] transition-all hover:translate-y-1 hover:shadow-[0_2px_0_#cbd5e1] ${hint.hintVisible && hintDetails.targetSide === 'right' ? 'ring-[5px] ring-amber-400 ring-offset-2' : ''}`}
               onClick={() => handleCardClick(!isLeftDay)}
             >
               <div className="mb-1 text-[3.8rem] leading-none">
