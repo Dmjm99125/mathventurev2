@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 import { scoreByPosition } from '@/lib/games/sequence-scoring';
@@ -97,6 +99,13 @@ export function AyusinAngLaki({ onComplete, allowSkip = true }: AyusinAngLakiPro
   const [feedback, setFeedback] = useState("");
   const [isCompleted, setIsCompleted] = useState(false);
   const [stars, setStars] = useState<{ id: number, x: number, y: number }[]>([]);
+
+  const hintDetails = getAyusinAngLakiHint(isSmallToBig, placedItems);
+  const hintEnabled = allowSkip !== false && !isCompleted && feedback === '';
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${attempts}-${isSmallToBig}-${placedItems.join(',')}`,
+  });
 
   // Fisher-Yates shuffle for fair randomness
   const shuffleArray = <T,>(array: T[]): T[] => {
@@ -240,7 +249,7 @@ export function AyusinAngLaki({ onComplete, allowSkip = true }: AyusinAngLakiPro
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#fdfefe] rounded-[3rem] shadow-sm min-h-[650px] border-4 border-white relative font-display text-center select-none overflow-hidden">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#fdfefe] rounded-[3rem] shadow-sm min-h-[650px] border-4 border-white relative font-display text-center select-none overflow-hidden">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -250,6 +259,16 @@ export function AyusinAngLaki({ onComplete, allowSkip = true }: AyusinAngLakiPro
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-20"
+      />
 
       <div className="w-full max-w-lg mt-4 flex flex-col items-center z-10 flex-grow">
         
@@ -304,7 +323,8 @@ export function AyusinAngLaki({ onComplete, allowSkip = true }: AyusinAngLakiPro
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className={`${sizeMap[item]} cursor-pointer hover:drop-shadow-lg flex items-center justify-center`}
+                data-hint-highlighted={hint.hintVisible && item === hintDetails.targetSize ? 'true' : undefined}
+                className={`${sizeMap[item]} cursor-pointer hover:drop-shadow-lg flex items-center justify-center ${hint.hintVisible && item === hintDetails.targetSize ? 'rounded-xl ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
                 onClick={() => handleBankClick(item)}
                 whileHover={{ y: -10, scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
