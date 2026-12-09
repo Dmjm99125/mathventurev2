@@ -89,6 +89,31 @@ function MatchingItemVisual({ item }: { item: Item }) {
   );
 }
 
+export interface ColorMatchingHint {
+  message: string;
+  targetItemId: string | null;
+  targetColorId: string | null;
+}
+
+export function getColorMatchingHint(
+  items: Pick<Item, 'id' | 'label' | 'color' | 'matched' | 'quizWrong'>[],
+  selectedItemId: string | null,
+): ColorMatchingHint | null {
+  const remaining = items.filter((item) => !item.matched && !item.quizWrong);
+  if (remaining.length === 0) return null;
+
+  const active = (selectedItemId && remaining.find((item) => item.id === selectedItemId)) || remaining[0];
+  const colorLabel = active.color.toUpperCase();
+
+  return {
+    message: selectedItemId
+      ? `Click the ${colorLabel} box for the ${active.label}!`
+      : `Click the ${active.label}, then match it to ${colorLabel}!`,
+    targetItemId: active.id,
+    targetColorId: active.color,
+  };
+}
+
 interface ColorMatchingGameProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
