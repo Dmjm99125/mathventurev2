@@ -8,6 +8,13 @@ import {
   getRainbowBridgeTargetX,
 } from './magicRainbowBridgeLayout';
 
+export function getMagicRainbowBridgeHint(targetX: number, bridgeStartX = 70) {
+  return {
+    message: 'Hold until the bridge reaches the castle, then let go.',
+    targetWidth: Math.max(0, targetX - bridgeStartX),
+  };
+}
+
 const playSound = (type: 'build' | 'success' | 'fail' | 'bounce' | 'crash' | 'fanfare') => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
   const now = ctx.currentTime;
