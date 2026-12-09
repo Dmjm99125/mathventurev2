@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const ITEMS = [
     { id: "window", emoji: "🪟", match: "cube" },
@@ -70,6 +72,14 @@ export function ShapeMatcher({ onComplete, allowSkip = true }: { onComplete?: (s
   const isQuizComplete = allowSkip === false
     ? Object.keys(answeredItems).length === QUIZ_ITEMS
     : isWon;
+  const hintDetails = getShapeMatcherHint(shuffledItems, matches, selectedItemId);
+  const hintEnabled = allowSkip !== false && !isQuizComplete && Boolean(hintDetails);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${selectedItemId ?? 'none'}-${Object.keys(matches).length}`,
+  });
+  const hintedItemId = hint.hintVisible ? hintDetails?.targetItemId : null;
+  const hintedTargetShape = hint.hintVisible ? hintDetails?.targetShape : null;
 
   const handleItemClick = (itemId: string) => {
     if (isQuizComplete || answeredItems[itemId]) return;
@@ -114,7 +124,7 @@ export function ShapeMatcher({ onComplete, allowSkip = true }: { onComplete?: (s
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto bg-[#fdf5e6] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative overflow-hidden shrink-0 h-fit min-h-[600px] border-4 border-[#ffd8a8]">
+    <div {...hint.containerProps} className="w-full max-w-5xl mx-auto bg-[#fdf5e6] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative overflow-hidden shrink-0 h-fit min-h-[600px] border-4 border-[#ffd8a8]">
       
       {/* Header */}
       <div className="w-full flex justify-between items-center mb-6 flex-wrap gap-4 bg-white/60 p-5 rounded-3xl shadow-sm border border-orange-100">
@@ -140,6 +150,15 @@ export function ShapeMatcher({ onComplete, allowSkip = true }: { onComplete?: (s
         </p>
       </div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails?.message ?? ''}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4"
+      />
       <div className="flex flex-col md:flex-row gap-8 w-full justify-center items-start flex-1 mb-8 px-2 md:px-8 z-10">
         
         {/* Selectable Items Column */}
@@ -149,10 +168,11 @@ export function ShapeMatcher({ onComplete, allowSkip = true }: { onComplete?: (s
               <motion.div
                 key={item.id}
                 layoutId={`item-${item.id}`}
+                data-hint-highlighted={hintedItemId === item.id ? 'true' : undefined}
                 onClick={() => handleItemClick(item.id)}
                 whileTap={{ scale: 0.95 }}
                 className={`w-20 h-20 md:w-24 md:h-24 bg-white border-4 border-[#4da6ff] rounded-[2rem] flex justify-center items-center text-5xl md:text-6xl cursor-pointer shadow-[0_6px_0_0_#3388dd] active:shadow-none active:translate-y-1 transition-all
-                  ${selectedItemId === item.id ? 'ring-4 ring-[#ff9900] scale-105' : ''}`}
+                  ${selectedItemId === item.id ? 'ring-4 ring-[#ff9900] scale-105' : hintedItemId === item.id ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
               >
                 {item.emoji}
               </motion.div>
@@ -171,9 +191,10 @@ export function ShapeMatcher({ onComplete, allowSkip = true }: { onComplete?: (s
             return (
               <div
                 key={target.shape}
+                data-hint-highlighted={hintedTargetShape === target.shape ? 'true' : undefined}
                 onClick={() => handleTargetClick(target.shape)}
                 className={`flex flex-col items-center p-4 min-h-[160px] md:min-h-[180px] border-4 border-dashed rounded-3xl transition-colors duration-300 relative cursor-pointer
-                  ${hasMatches ? 'bg-[#bfffbf] border-[#008000] border-solid shadow-inner' : 'bg-[#fff9ef] border-[#ff9900]'}`}
+                  ${hasMatches ? 'bg-[#bfffbf] border-[#008000] border-solid shadow-inner' : 'bg-[#fff9ef] border-[#ff9900]'} ${hintedTargetShape === target.shape ? 'ring-4 ring-amber-400 animate-pulse' : ''}`}
               >
                 <div className="text-xl md:text-2xl font-bold text-[#d2691e] mb-2 z-0 uppercase tracking-widest">{target.name}</div>
                 {hasMatches ? null : <div className="text-5xl md:text-6xl z-0 mb-4 opacity-40">{target.icon}</div>}
