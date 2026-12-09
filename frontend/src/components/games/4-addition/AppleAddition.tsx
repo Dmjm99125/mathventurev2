@@ -5,6 +5,19 @@ import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Star, Apple } from 'lucide-react';
 import { getBoundedAdditionOperands } from '@/lib/games/arithmeticBounds';
 
+export interface AppleAdditionHint {
+    message: string;
+    answer: number;
+}
+
+export function getAppleAdditionHint(num1: number, num2: number): AppleAdditionHint {
+    const answer = num1 + num2;
+    return {
+        message: `Count ${num1} apples on the left and ${num2} on the right: ${num1} + ${num2} = ${answer}!`,
+        answer,
+    };
+}
+
 export function AppleAddition({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [num1, setNum1] = useState(0);
     const [num2, setNum2] = useState(0);
