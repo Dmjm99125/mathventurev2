@@ -55,6 +55,17 @@ const COLORS = ['#e91e63', '#9c27b0', '#3f51b5', '#00bcd4', '#4caf50', '#ff9800'
 const CLOCK_NUMBERS = Array.from({ length: 12 }, (_, index) => index + 1);
 const MAX_SCORE = CLOCK_NUMBERS.length;
 
+export function getBuildClockHint(placedNumbers: Record<number, number>, availableNumbers: number[]) {
+  const targetNumber = availableNumbers.find((number) => placedNumbers[number] === undefined) ?? null;
+
+  return {
+    message: targetNumber === null
+      ? 'Place a number in its clock position.'
+      : `Place ${targetNumber} in its clock position.`,
+    targetNumber,
+  };
+}
+
 interface BuildClockProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
