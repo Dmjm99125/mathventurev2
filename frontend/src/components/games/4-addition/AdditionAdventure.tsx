@@ -8,6 +8,19 @@ import { getBoundedAdditionOperands } from '@/lib/games/arithmeticBounds';
 const CHARACTERS = ['🐻', '🐱', '🐸'];
 const FRUITS = ['🍎', '🍌', '🍇', '🍓', '🍍'];
 
+export interface AdditionAdventureHint {
+    message: string;
+    targetChoice: number;
+}
+
+export function getAdditionAdventureHint(num1: number, num2: number, fruit: string): AdditionAdventureHint {
+    const targetChoice = num1 + num2;
+    return {
+        message: `Count ${num1} ${fruit} and ${num2} more ${fruit} together: ${targetChoice}!`,
+        targetChoice,
+    };
+}
+
 export function AdditionAdventure({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [gameState, setGameState] = useState<'menu' | 'playing' | 'completed'>('menu');
     const [character, setCharacter] = useState('🐻');
