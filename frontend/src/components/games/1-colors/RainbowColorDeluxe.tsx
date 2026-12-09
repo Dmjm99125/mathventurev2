@@ -21,6 +21,19 @@ const COLOR_NAMES: Record<string, string> = {
 
 const TIME_CONFIG = { easy: 45, medium: 30, hard: 20 };
 
+export interface RainbowColorDeluxeHint {
+  message: string;
+  targetColorHex: string;
+}
+
+export function getRainbowColorDeluxeHint(targetColorHex: string): RainbowColorDeluxeHint {
+  const colorName = COLOR_NAMES[targetColorHex] ?? 'matching';
+  return {
+    message: `Tap the glowing ${colorName} block!`,
+    targetColorHex,
+  };
+}
+
 interface RainbowColorDeluxeProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
