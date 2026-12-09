@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, ChevronRight } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const RANKS = [
     { name: "Moon Explorer", icon: "🧑‍🚀" },
@@ -47,6 +49,13 @@ export function SpaceBlast({ onComplete, allowSkip = true }: { onComplete?: (sco
 
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && !isCompleted;
+    const hintDetails = getSpaceBlastHint(num1, num2);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${currentQuestion}-${num1}-${num2}`,
+    });
+    const hintedAnswer = hint.hintVisible ? hintDetails.targetAnswer : null;
 
     const playLaserSound = (isCorrect: boolean) => {
         const audioCtx = createAudioContext();
@@ -192,7 +201,7 @@ export function SpaceBlast({ onComplete, allowSkip = true }: { onComplete?: (sco
     const currentProgress = (score / MAX_SCORE) * 70;
 
     return (
-        <div className="w-full max-w-lg mx-auto bg-gradient-to-b from-indigo-950 to-slate-900 p-4 md:p-8 rounded-[2rem] shadow-[0_0_20px_rgba(14,165,233,0.4)] flex flex-col items-center relative border-4 border-sky-500 min-h-[600px] overflow-hidden text-slate-100">
+        <div {...hint.containerProps} className="w-full max-w-lg mx-auto bg-gradient-to-b from-indigo-950 to-slate-900 p-4 md:p-8 rounded-[2rem] shadow-[0_0_20px_rgba(14,165,233,0.4)] flex flex-col items-center relative border-4 border-sky-500 min-h-[600px] overflow-hidden text-slate-100">
 
             {/* Header / HUD */}
             <div className="w-full flex justify-between items-center mb-4 bg-slate-900/80 p-3 rounded-2xl shadow-sm border border-slate-700 flex-wrap gap-4">
@@ -235,6 +244,16 @@ export function SpaceBlast({ onComplete, allowSkip = true }: { onComplete?: (sco
                         {num1} - {num2}
                     </div>
 
+                    <FreePlayHint
+                        enabled={hintEnabled}
+                        hintReady={hint.hintReady}
+                        hintVisible={hint.hintVisible}
+                        hintText={hintDetails.message}
+                        onReveal={hint.revealHint}
+                        onDismiss={hint.dismissHint}
+                        className="mb-4"
+                    />
+
                     {/* Answers Grid */}
                     <div className="grid grid-cols-2 gap-4 w-full">
                         {options.map((opt, index) => {
@@ -244,6 +263,7 @@ export function SpaceBlast({ onComplete, allowSkip = true }: { onComplete?: (sco
                             return (
                                 <Button
                                     key={`opt-${index}`}
+                                    data-hint-highlighted={hintedAnswer === opt ? 'true' : undefined}
                                     className={`
                                         h-20 text-4xl font-bold rounded-[1.5rem] transition-all bg-white/10
                                         ${isWrong
@@ -252,6 +272,7 @@ export function SpaceBlast({ onComplete, allowSkip = true }: { onComplete?: (sco
                                                 ? 'border-4 border-emerald-500 bg-emerald-500 text-white shadow-[0_0_15px_rgba(16,185,129,0.8)]'
                                                 : 'border-4 border-rose-500 text-white hover:bg-white/20 shadow-[0_0_10px_rgba(244,63,94,0.3)] active:scale-95'
                                         }
+                                        ${hintedAnswer === opt ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}
                                     `}
                                     onClick={() => !isWrong && checkAnswer(opt)}
                                     disabled={isAnswerLocked || isWrong || isCorrect}
