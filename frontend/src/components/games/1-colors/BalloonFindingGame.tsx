@@ -21,6 +21,25 @@ interface Balloon {
   opacity: number;
 }
 
+export interface BalloonFindingHint {
+  message: string;
+  targetColorName: string;
+}
+
+export function getBalloonFindingHint(
+  targetColor: { name: string; hex: string },
+  balloons: Pick<Balloon, 'colorData'>[],
+): BalloonFindingHint {
+  const matchingCount = balloons.filter((b) => b.colorData.name === targetColor.name).length;
+  return {
+    message:
+      matchingCount > 0
+        ? `Tap the glowing ${targetColor.name} balloon!`
+        : `Watch for a ${targetColor.name} balloon to float up!`,
+    targetColorName: targetColor.name,
+  };
+}
+
 interface BalloonFindingGameProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
