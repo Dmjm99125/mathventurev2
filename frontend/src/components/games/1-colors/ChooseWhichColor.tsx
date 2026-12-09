@@ -4,6 +4,29 @@ import { CheckCircle2, XCircle, Play } from 'lucide-react';
 import { colorsData } from '@/data/colors';
 import confetti from 'canvas-confetti';
 
+export interface ChooseWhichColorHint {
+  message: string;
+  targetOptionIndex: number;
+}
+
+export function getChooseWhichColorHint(question: {
+  prompt: string;
+  options: { isCorrect: boolean }[];
+} | undefined): ChooseWhichColorHint | null {
+  if (!question) return null;
+  const targetOptionIndex = question.options.findIndex((option) => option.isCorrect);
+  if (targetOptionIndex < 0) return null;
+
+  const cleanPrompt = question.prompt.replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, '').trim();
+  const colorMatch = cleanPrompt.match(/kulay\s+([^\s.!?]+)/i);
+  const colorHint = colorMatch ? ` (${colorMatch[1]})` : '';
+
+  return {
+    message: `Look at the glowing picture${colorHint} — option #${targetOptionIndex + 1}!`,
+    targetOptionIndex,
+  };
+}
+
 interface ChooseWhichColorProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
