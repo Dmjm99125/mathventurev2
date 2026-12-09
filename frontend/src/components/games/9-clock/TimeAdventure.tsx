@@ -3,6 +3,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
+import { getTimeAdventureHint } from './timeAdventureHint';
 
 const playSound = (type: 'correct' | 'wrong' | 'fanfare' | 'pop') => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -82,6 +85,12 @@ export function TimeAdventure({ onComplete, allowSkip = true }: TimeAdventurePro
   const [canClick, setCanClick] = useState(true);
   const [feedback, setFeedback] = useState<'none' | 'correct' | 'wrong'>('none');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const hintDetails = getTimeAdventureHint(targetHour);
+  const hintEnabled = allowSkip !== false && gameState === 'playing' && !isCompleted && canClick && options.length > 0;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${gameState}-${answeredItems}-${targetHour}-${options.join(',')}`,
+  });
 
   const startGame = () => {
     setGameState('playing');
@@ -224,7 +233,7 @@ export function TimeAdventure({ onComplete, allowSkip = true }: TimeAdventurePro
 
   if (gameState === 'menu') {
     return (
-      <div className="relative flex min-h-[600px] w-full max-w-4xl flex-col items-center justify-center overflow-hidden rounded-[3rem] border-4 border-white bg-gradient-to-t from-[#a6c1ee] to-[#fbc2eb] p-6 font-display text-center shadow-sm select-none">
+      <div {...hint.containerProps} className="relative flex min-h-[600px] w-full max-w-4xl flex-col items-center justify-center overflow-hidden rounded-[3rem] border-4 border-white bg-gradient-to-t from-[#a6c1ee] to-[#fbc2eb] p-6 font-display text-center shadow-sm select-none">
         <div className="z-10 mb-4 flex w-full justify-center md:justify-end">
           {onComplete && allowSkip !== false && (
             <Button
@@ -272,7 +281,7 @@ export function TimeAdventure({ onComplete, allowSkip = true }: TimeAdventurePro
   }
 
   return (
-    <div className="relative flex min-h-[600px] w-full max-w-4xl flex-col items-center overflow-hidden rounded-[3rem] border-4 border-white bg-gradient-to-t from-[#a6c1ee] to-[#fbc2eb] p-6 font-display text-center shadow-sm select-none">
+    <div {...hint.containerProps} className="relative flex min-h-[600px] w-full max-w-4xl flex-col items-center overflow-hidden rounded-[3rem] border-4 border-white bg-gradient-to-t from-[#a6c1ee] to-[#fbc2eb] p-6 font-display text-center shadow-sm select-none">
       <div className="z-10 mb-2 flex w-full flex-col gap-2 md:flex-row md:items-center md:justify-between">
         {allowSkip !== false && (
           <Button
@@ -293,6 +302,16 @@ export function TimeAdventure({ onComplete, allowSkip = true }: TimeAdventurePro
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="relative z-30 mb-3"
+      />
 
       <div className="mb-2 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 px-2 text-lg font-bold text-white drop-shadow-md md:justify-between md:px-4 md:text-xl">
         <div>
@@ -358,7 +377,8 @@ export function TimeAdventure({ onComplete, allowSkip = true }: TimeAdventurePro
                 whileHover={canClick ? { scale: 1.05 } : {}}
                 whileTap={canClick ? { scale: 0.95 } : {}}
                 animate={{ backgroundColor: bgColor }}
-                className="rounded-2xl border-4 border-[#a6c1ee] py-4 text-2xl font-bold text-[#333] shadow-sm md:text-3xl"
+                data-hint-highlighted={hint.hintVisible && opt === hintDetails.targetOption ? 'true' : undefined}
+                className={`rounded-2xl border-4 border-[#a6c1ee] py-4 text-2xl font-bold text-[#333] shadow-sm md:text-3xl ${hint.hintVisible && opt === hintDetails.targetOption ? 'ring-[5px] ring-amber-400 ring-offset-2' : ''}`}
                 onClick={() => handleChoice(index, opt)}
               >
                 {opt}
