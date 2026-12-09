@@ -54,6 +54,18 @@ interface NumberMonsterProps {
   allowSkip?: boolean;
 }
 
+export interface NumberMonsterHint {
+  message: string;
+  targetChoice: number;
+}
+
+export function getNumberMonsterHint(targetNumber: number): NumberMonsterHint {
+  return {
+    message: `Choose the pile with ${targetNumber} snacks.`,
+    targetChoice: targetNumber,
+  };
+}
+
 export function NumberMonster({ onComplete, allowSkip = true }: NumberMonsterProps) {
   const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
