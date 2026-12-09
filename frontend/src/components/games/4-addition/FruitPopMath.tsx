@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Star, Cherry } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const FRUITS = ['🍎', '🍌', '🍓', '🍊', '🍇', '🍒'];
 
@@ -32,6 +34,12 @@ export function FruitPopMath({ onComplete, allowSkip = true }: { onComplete?: (s
     
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
+    const hintDetails = getFruitPopMathHint(num1, num2, fruit);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${num1}-${num2}-${fruit}-${score}`,
+    });
 
     useEffect(() => {
         newQuestion();
@@ -131,7 +139,7 @@ export function FruitPopMath({ onComplete, allowSkip = true }: { onComplete?: (s
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto bg-fuchsia-50 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-fuchsia-300 min-h-[500px]">
+        <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-fuchsia-50 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-fuchsia-300 min-h-[500px]">
             
             {/* Header */}
             <div className="w-full flex justify-between items-center mb-8 bg-white/80 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-fuchsia-200 flex-wrap gap-4">
@@ -169,6 +177,7 @@ export function FruitPopMath({ onComplete, allowSkip = true }: { onComplete?: (s
                             <span className="text-purple-400">=</span>
                             <input
                                 ref={inputRef}
+                                data-hint-highlighted={hint.hintVisible ? 'true' : undefined}
                                 type="number"
                                 value={userAnswer}
                                 onChange={(e) => setUserAnswer(e.target.value)}
@@ -178,6 +187,7 @@ export function FruitPopMath({ onComplete, allowSkip = true }: { onComplete?: (s
                                     ${message.type === 'error' ? 'border-rose-400 bg-rose-50 text-rose-500' : 
                                       message.type === 'success' ? 'border-emerald-400 bg-emerald-50 text-emerald-500' : 
                                       'border-slate-300 bg-slate-50 focus:border-fuchsia-400 focus:ring-4 focus:ring-fuchsia-200 text-slate-700'}
+                                    ${hint.hintVisible ? 'ring-4 ring-amber-400 border-amber-400 animate-pulse' : ''}
                                 `}
                                 placeholder="?"
                             />
@@ -197,6 +207,15 @@ export function FruitPopMath({ onComplete, allowSkip = true }: { onComplete?: (s
                         </Button>
                     </div>
 
+                    <FreePlayHint
+                        enabled={hintEnabled}
+                        hintReady={hint.hintReady}
+                        hintVisible={hint.hintVisible}
+                        hintText={hintDetails.message}
+                        onReveal={hint.revealHint}
+                        onDismiss={hint.dismissHint}
+                        className="mt-4"
+                    />
                     {/* Feedback Message */}
                     <div className="h-20 mt-6 flex items-center justify-center w-full">
                         <AnimatePresence mode="wait">
