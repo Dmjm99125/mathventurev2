@@ -2,6 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const ITEMS = [
     { id: 1, name: "clock", emoji: "🕒", shape: "circle" },
@@ -48,6 +50,12 @@ export function MonsterCafe({ onComplete, allowSkip = true }: { onComplete?: (sc
   const [roundId, setRoundId] = useState(0); // to force remount of items
   
   const quizAdvanceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hintEnabled = allowSkip !== false && gameState === 'playing';
+  const hintDetails = getMonsterCafeHint(currentShape, choices);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: roundId,
+  });
 
   const startRound = () => {
     const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
@@ -115,7 +123,7 @@ export function MonsterCafe({ onComplete, allowSkip = true }: { onComplete?: (sc
   };
 
   return (
-    <div className="w-full max-w-md mx-auto bg-[#3b2b22] p-4 md:p-6 rounded-[3rem] shadow-2xl flex flex-col items-center relative overflow-hidden shrink-0 h-fit">
+    <div {...hint.containerProps} className="w-full max-w-md mx-auto bg-[#3b2b22] p-4 md:p-6 rounded-[3rem] shadow-2xl flex flex-col items-center relative overflow-hidden shrink-0 h-fit">
       
       {/* Game Card Container */}
       <div className="w-full bg-[#fdeacb] p-4 md:p-6 rounded-[2rem] flex flex-col items-center flex-1 h-full shadow-inner relative mt-4 md:mt-0">
@@ -158,23 +166,36 @@ export function MonsterCafe({ onComplete, allowSkip = true }: { onComplete?: (sc
           
           <div className={`mt-4 text-2xl font-bold transition-all ${gameState === 'playing' ? 'text-orange-900/60' : gameState === 'correct' ? 'text-green-600 scale-110' : 'text-red-600 scale-110'}`}>
             {gameState === 'playing' ? 'Click an item to feed me!' : gameState === 'correct' ? 'YUM! 😋' : 'Oops! 😢'}
+          <FreePlayHint
+            enabled={hintEnabled}
+            hintReady={hint.hintReady}
+            hintVisible={hint.hintVisible}
+            hintText={hintDetails.message}
+            onReveal={hint.revealHint}
+            onDismiss={hint.dismissHint}
+            className="mt-3"
+          />
           </div>
         </div>
 
         {/* Menu Grid */}
         <div className="grid grid-cols-2 gap-4 w-full px-2 md:px-6 z-10" key={roundId}>
-          {choices.map((item, idx) => (
+          {choices.map((item, idx) => {
+            const isHinted = hint.hintVisible && item.shape === hintDetails.targetShape;
+            return (
             <motion.div
               key={`${roundId}-${idx}`}
+              data-hint-highlighted={isHinted ? 'true' : undefined}
               onClick={() => handleItemClick(item)}
               whileTap={{ scale: 0.95 }}
-              className={`bg-[#fee1b5] border-b-4 border-[#e6b87c] p-4 rounded-2xl flex flex-col items-center cursor-pointer
-                ${gameState !== 'playing' ? 'opacity-50 pointer-events-none' : 'hover:-translate-y-1'}`}
+              className={`bg-[#fee1b5] border-b-4 border-[#e6b87c] p-4 rounded-2xl flex flex-col items-center cursor-pointer ${gameState !== 'playing' ? 'opacity-50 pointer-events-none' : 'hover:-translate-y-1'} ${isHinted ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
+
             >
               <span className="text-[4rem] mb-2 pointer-events-none drop-shadow-sm">{item.emoji}</span>
               <span className="font-bold text-orange-900 capitalize pointer-events-none">{item.name}</span>
             </motion.div>
-          ))}
+          );
+          })}
         </div>
 
         {/* Next Round */}
