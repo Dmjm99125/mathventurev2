@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight, Star } from 'lucide-react';
 
@@ -94,6 +96,13 @@ export function LightHeavy({ onComplete, allowSkip = true }: LightHeavyProps) {
   // Interaction state
   const [isRevealed, setIsRevealed] = useState(false);
   const [message, setMessage] = useState("Which one is HEAVY?");
+
+  const hintDetails = getLightHeavyHint(target);
+  const hintEnabled = allowSkip !== false && !isCompleted && !isRevealed;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${target}`,
+  });
   
   const setupRound = () => {
     const heavyItems = items.filter(i => i.w === 10);
@@ -176,7 +185,7 @@ export function LightHeavy({ onComplete, allowSkip = true }: LightHeavyProps) {
   if (currentPair.length === 0) return null;
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#e1f5fe] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#e1f5fe] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -186,6 +195,16 @@ export function LightHeavy({ onComplete, allowSkip = true }: LightHeavyProps) {
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4"
+      />
 
       <div className="w-full max-w-2xl mt-auto mb-auto flex flex-col items-center p-6 bg-white rounded-[40px] border-[8px] border-[#81d4fa] shadow-[0_10px_0_#4fc3f7]">
         
@@ -224,10 +243,11 @@ export function LightHeavy({ onComplete, allowSkip = true }: LightHeavyProps) {
           {currentPair.map((item, idx) => (
             <motion.div
               key={idx}
+              data-hint-highlighted={hint.hintVisible && item.w === hintDetails.targetWeight ? 'true' : undefined}
               whileHover={!isRevealed ? { scale: 1.05 } : {}}
               whileTap={!isRevealed ? { scale: 0.95 } : {}}
               onClick={() => handleChoice(item)}
-              className={`bg-white border-[5px] border-[#81c784] rounded-3xl p-4 flex flex-col items-center cursor-pointer shadow-[0_6px_0_#4caf50] transition-opacity ${isRevealed ? 'opacity-50 cursor-default shadow-none translate-y-1' : ''}`}
+              className={`bg-white border-[5px] border-[#81c784] rounded-3xl p-4 flex flex-col items-center cursor-pointer shadow-[0_6px_0_#4caf50] transition-opacity ${isRevealed ? 'opacity-50 cursor-default shadow-none translate-y-1' : ''} ${hint.hintVisible && item.w === hintDetails.targetWeight ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
             >
               <span className="text-5xl mb-2">{item.emoji}</span>
               <span className="text-xl font-bold text-[#333]">{item.name}</span>
