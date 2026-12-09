@@ -7,6 +7,18 @@ import { Play } from 'lucide-react';
 const BABY_DINOS = ['🦕', '🦖', '👶', '🐉', '🐊'];
 const FOSSILS = ['🦴', '🦕', '🦖', '🌋', '🌴', '💎', '👑'];
 
+export interface DinoEggHint {
+    message: string;
+    targetCount: number;
+}
+
+export function getDinoEggHint(targetAnswer: number): DinoEggHint {
+    return {
+        message: `Look for the nest with ${targetAnswer} eggs.`,
+        targetCount: targetAnswer,
+    };
+}
+
 export function DinoEgg({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [targetAnswer, setTargetAnswer] = useState(0);
     const [promptText, setPromptText] = useState('');
