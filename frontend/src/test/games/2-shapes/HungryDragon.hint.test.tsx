@@ -26,6 +26,9 @@ describe('HungryDragon free-play idle hints', () => {
     const { container } = render(<HungryDragon />);
 
     fireEvent.click(screen.getByText('START FEEDING'));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
 
     expect(screen.queryByTestId('free-play-hint-button')).not.toBeInTheDocument();
 
@@ -43,6 +46,9 @@ describe('HungryDragon free-play idle hints', () => {
     render(<HungryDragon allowSkip={false} />);
 
     fireEvent.click(screen.getByText('START FEEDING'));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
 
     act(() => {
       vi.advanceTimersByTime(15000);

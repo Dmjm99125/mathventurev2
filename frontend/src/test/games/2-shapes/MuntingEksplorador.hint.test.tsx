@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getMuntingEksploradorHint,
   MuntingEksplorador,
@@ -8,6 +8,11 @@ import {
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
 
 describe('MuntingEksplorador free-play idle hints', () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
+  });
+
   afterEach(() => {
     cleanup();
     vi.useRealTimers();

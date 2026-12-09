@@ -26,8 +26,17 @@ describe('ShapeWizard free-play idle hints', () => {
     const { container } = render(<ShapeWizard />);
 
     fireEvent.click(screen.getByText('PLAY!'));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     fireEvent.click(screen.getByText('CONTINUE'));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     fireEvent.click(screen.getByText('GO!'));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
 
     expect(screen.queryByTestId('free-play-hint-button')).not.toBeInTheDocument();
 
@@ -45,8 +54,17 @@ describe('ShapeWizard free-play idle hints', () => {
     render(<ShapeWizard allowSkip={false} />);
 
     fireEvent.click(screen.getByText('PLAY!'));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     fireEvent.click(screen.getByText('CONTINUE'));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
     fireEvent.click(screen.getByText('GO!'));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
 
     act(() => {
       vi.advanceTimersByTime(15000);
