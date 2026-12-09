@@ -4,6 +4,8 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Calculator, Star } from 'lucide-react';
 import { getBoundedAdditionOperands } from '@/lib/games/arithmeticBounds';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 export interface AdditionFunHint {
     message: string;
@@ -30,6 +32,12 @@ export function AdditionFunGame({ onComplete, allowSkip = true }: { onComplete?:
     
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
+    const hintDetails = getAdditionFunHint(num1, num2);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${num1}-${num2}-${score}`,
+    });
 
     useEffect(() => {
         newQuestion();
@@ -107,7 +115,7 @@ export function AdditionFunGame({ onComplete, allowSkip = true }: { onComplete?:
     };
 
     return (
-        <div className="w-full max-w-3xl mx-auto bg-sky-50 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-sky-300 min-h-[500px]">
+        <div {...hint.containerProps} className="w-full max-w-3xl mx-auto bg-sky-50 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-sky-300 min-h-[500px]">
             
             {/* Header */}
             <div className="w-full flex flex-col gap-4 md:flex-row md:justify-between md:items-center mb-8 bg-white/80 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-sky-200">
@@ -153,6 +161,7 @@ export function AdditionFunGame({ onComplete, allowSkip = true }: { onComplete?:
                         <div className="flex gap-4 items-center w-full justify-center">
                             <input
                                 ref={inputRef}
+                                data-hint-highlighted={hint.hintVisible ? 'true' : undefined}
                                 type="number"
                                 value={userAnswer}
                                 onChange={(e) => setUserAnswer(e.target.value)}
@@ -162,6 +171,7 @@ export function AdditionFunGame({ onComplete, allowSkip = true }: { onComplete?:
                                     ${message.type === 'error' ? 'border-rose-400 bg-rose-50 text-rose-500' : 
                                       message.type === 'success' ? 'border-emerald-400 bg-emerald-50 text-emerald-500' : 
                                       'border-slate-300 bg-slate-50 focus:border-sky-400 focus:ring-4 focus:ring-sky-200'}
+                                    ${hint.hintVisible ? 'ring-4 ring-amber-400 border-amber-400 animate-pulse' : ''}
                                 `}
                                 placeholder="?"
                             />
@@ -176,6 +186,15 @@ export function AdditionFunGame({ onComplete, allowSkip = true }: { onComplete?:
                         </Button>
                     </div>
 
+                    <FreePlayHint
+                        enabled={hintEnabled}
+                        hintReady={hint.hintReady}
+                        hintVisible={hint.hintVisible}
+                        hintText={hintDetails.message}
+                        onReveal={hint.revealHint}
+                        onDismiss={hint.dismissHint}
+                        className="mt-4"
+                    />
                     {/* Feedback Message */}
                     <div className="h-20 mt-6 flex items-center justify-center w-full">
                         <AnimatePresence mode="wait">
