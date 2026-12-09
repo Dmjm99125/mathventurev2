@@ -86,11 +86,40 @@ const shuffleArray = <T,>(array: T[]): T[] => {
   return newArr;
 };
 
-interface CardData {
+export interface CardData {
   id: string;
   value: string;
   pair: string;
   isMatched: boolean;
+}
+
+export function getMatchingTypeAHint(cards: CardData[], flippedIds: string[]) {
+  if (flippedIds.length === 1) {
+    const flippedCard = cards.find((card) => card.id === flippedIds[0]);
+    const matchingCard = flippedCard && cards.find((card) =>
+      card.id !== flippedCard.id && !card.isMatched && card.value === flippedCard.pair,
+    );
+
+    if (flippedCard && matchingCard) {
+      return {
+        message: `Find the card that matches ${flippedCard.value}.`,
+        targetIds: [matchingCard.id],
+      };
+    }
+  }
+
+  const availableCards = cards.filter((card) => !card.isMatched && !flippedIds.includes(card.id));
+  const firstCard = availableCards.find((card) =>
+    availableCards.some((candidate) => candidate.id !== card.id && candidate.value === card.pair),
+  );
+  const matchingCard = firstCard && availableCards.find((card) =>
+    card.id !== firstCard.id && card.value === firstCard.pair,
+  );
+
+  return {
+    message: 'Find matching uppercase and lowercase letters.',
+    targetIds: firstCard && matchingCard ? [firstCard.id, matchingCard.id] : [],
+  };
 }
 
 interface MatchingTypeAProps {
