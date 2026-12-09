@@ -52,6 +52,20 @@ interface DeepDiveProps {
   allowSkip?: boolean;
 }
 
+export interface DeepDiveHint {
+  message: string;
+  targetChoice: number;
+}
+
+export function getDeepDiveHint(correctNumber: number, useWordClue: boolean, activeIcon: string): DeepDiveHint {
+  return {
+    message: useWordClue
+      ? `Find the bubble labeled ${numberWords[correctNumber]}.`
+      : `Count the ${activeIcon} shapes and pop bubble ${correctNumber}.`,
+    targetChoice: correctNumber,
+  };
+}
+
 export function DeepDive({ onComplete, allowSkip = true }: DeepDiveProps) {
   const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
