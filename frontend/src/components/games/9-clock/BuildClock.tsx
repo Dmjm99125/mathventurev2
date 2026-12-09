@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 
@@ -78,6 +80,12 @@ export function BuildClock({ onComplete, allowSkip = true }: BuildClockProps) {
   const [availableNumbers, setAvailableNumbers] = useState<number[]>([]);
   const [isCompleted, setIsCompleted] = useState(false);
   const [draggedNumber, setDraggedNumber] = useState<number | null>(null);
+  const hintDetails = getBuildClockHint(placedNumbers, availableNumbers);
+  const hintEnabled = allowSkip !== false && !isCompleted && hintDetails.targetNumber !== null;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${Object.entries(placedNumbers).map(([slot, number]) => `${slot}:${number}`).join(',')}-${availableNumbers.join(',')}`,
+  });
 
   const slotRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const completionRevealTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -194,7 +202,7 @@ export function BuildClock({ onComplete, allowSkip = true }: BuildClockProps) {
     .length;
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center justify-center p-6 bg-[#e0f7fa] rounded-[3rem] shadow-sm min-h-[700px] border-4 border-white relative font-display select-none overflow-hidden text-center">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center justify-center p-6 bg-[#e0f7fa] rounded-[3rem] shadow-sm min-h-[700px] border-4 border-white relative font-display select-none overflow-hidden text-center">
       
       {/* Skip Button */}
       <div className="mb-2 flex w-full justify-center md:justify-end z-10">
@@ -204,6 +212,16 @@ export function BuildClock({ onComplete, allowSkip = true }: BuildClockProps) {
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="relative z-30 mb-3"
+      />
 
       <div className="mb-2 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 px-2 text-lg font-bold text-[#00838f] md:justify-start md:px-4 md:text-xl">
         Progress: {Object.keys(placedNumbers).length} / {MAX_SCORE}
@@ -233,7 +251,9 @@ export function BuildClock({ onComplete, allowSkip = true }: BuildClockProps) {
               ref={(el) => {
                 slotRefs.current[num] = el;
               }}
+              data-hint-highlighted={hint.hintVisible && hintDetails.targetNumber === num && !isPlaced ? 'true' : undefined}
               className={`absolute w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center text-xl md:text-2xl font-bold transition-all duration-300 font-['Comic_Sans_MS'] transform -translate-x-1/2 -translate-y-1/2
+                ${hint.hintVisible && hintDetails.targetNumber === num && !isPlaced ? 'ring-[5px] ring-amber-400 ring-offset-2' : ''}
                 ${isPlaced ? 'border-4 border-[#4caf50] bg-[#c8e6c9] text-[#2e7d32] shadow-sm' : 'border-4 border-dashed border-[#b2ebf2] text-[#b2ebf2]'}`}
               style={{
                 left: `${xPercent}%`,
@@ -287,7 +307,9 @@ export function BuildClock({ onComplete, allowSkip = true }: BuildClockProps) {
               onDragEnd={(e, info) => handleDragEnd(e, info, num)}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
+              data-hint-highlighted={hint.hintVisible && hintDetails.targetNumber === num ? 'true' : undefined}
               className={`w-14 h-14 md:w-16 md:h-16 rounded-full border-4 border-[#0288d1] flex items-center justify-center text-white text-2xl font-bold shadow-md cursor-pointer touch-none hover:z-50 active:z-50 font-['Comic_Sans_MS']
+                ${hint.hintVisible && hintDetails.targetNumber === num ? 'ring-[5px] ring-amber-400 ring-offset-2' : ''}
                 ${draggedNumber === num ? 'opacity-50' : 'opacity-100'}
               `}
               style={{ backgroundColor: COLORS[idx % COLORS.length] }}
