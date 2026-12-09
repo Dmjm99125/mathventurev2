@@ -30,6 +30,20 @@ const Caterpillar = ({ size }: { size: number }) => {
   );
 }
 
+export interface ShortestLongestHint {
+  message: string;
+  targetSize: number;
+}
+
+export function getShortestLongestHint(currentIndex: number): ShortestLongestHint | null {
+  if (currentIndex < 0 || currentIndex >= SIZES.length) return null;
+  const targetSize = SIZES[currentIndex];
+  return {
+    message: `Tap the shortest remaining caterpillar (${targetSize} segments)!`,
+    targetSize,
+  };
+}
+
 export function ShortestLongest({ onComplete, allowSkip = false }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [shuffled, setShuffled] = useState<number[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
