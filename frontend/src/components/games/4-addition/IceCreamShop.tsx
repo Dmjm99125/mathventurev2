@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, Star, IceCream2, BellRing, CheckCircle2, XCircle } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const SHOP_PRIZES = ['🍒', '🍫', '🍓', '🍌', '🍪', '🧇', '🍯', '✨'];
 
@@ -74,6 +76,17 @@ export function IceCreamShop({ onComplete, allowSkip = true }: { onComplete?: (s
 
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
+    const hintDetails = getIceCreamShopHint({
+        num1,
+        num2,
+        leftCount: leftScoops.length,
+        rightCount: rightScoops.length,
+    });
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${currentQuestion}-${leftScoops.length}-${rightScoops.length}`,
+    });
 
     const generateQuestion = () => {
         const n1 = Math.floor(Math.random() * 4) + 1; // 1 to 4
@@ -170,7 +183,7 @@ export function IceCreamShop({ onComplete, allowSkip = true }: { onComplete?: (s
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto bg-purple-50 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-purple-400 min-h-[500px]">
+        <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-purple-50 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-purple-400 min-h-[500px]">
 
             {/* Header */}
             <div className="w-full flex justify-between items-center mb-6 bg-white/90 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-purple-200 flex-wrap gap-4">
@@ -208,8 +221,9 @@ export function IceCreamShop({ onComplete, allowSkip = true }: { onComplete?: (s
 
                             <motion.button
                                 whileTap={{ scale: 0.9 }}
+                                data-hint-highlighted={hint.hintVisible && hintDetails.highlightSide === 'left' ? 'true' : undefined}
                                 onClick={() => addScoop('left')}
-                                className="flex flex-col items-center bg-white border-4 border-pink-400 rounded-2xl p-4 shadow-sm w-32 hover:bg-pink-50 transition-colors"
+                                className={`flex flex-col items-center bg-white border-4 border-pink-400 rounded-2xl p-4 shadow-sm w-32 hover:bg-pink-50 transition-colors ${hint.hintVisible && hintDetails.highlightSide === 'left' ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                             >
                                 <div className="text-5xl drop-shadow-sm mb-2">🍨</div>
                                 <span className="text-xs font-black text-pink-500 tracking-wider">STRAWBERRY</span>
@@ -217,8 +231,9 @@ export function IceCreamShop({ onComplete, allowSkip = true }: { onComplete?: (s
 
                             <motion.button
                                 whileTap={{ scale: 0.9 }}
+                                data-hint-highlighted={hint.hintVisible && hintDetails.highlightSide === 'right' ? 'true' : undefined}
                                 onClick={() => addScoop('right')}
-                                className="flex flex-col items-center bg-white border-4 border-sky-400 rounded-2xl p-4 shadow-sm w-32 hover:bg-sky-50 transition-colors"
+                                className={`flex flex-col items-center bg-white border-4 border-sky-400 rounded-2xl p-4 shadow-sm w-32 hover:bg-sky-50 transition-colors ${hint.hintVisible && hintDetails.highlightSide === 'right' ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                             >
                                 <div className="text-5xl drop-shadow-sm mb-2">🍦</div>
                                 <span className="text-xs font-black text-sky-500 tracking-wider">MINT BLUE</span>
@@ -274,7 +289,8 @@ export function IceCreamShop({ onComplete, allowSkip = true }: { onComplete?: (s
                         </div>
 
                     <Button
-                            className="mt-6 bg-green-500 hover:bg-green-600 text-white font-bold text-2xl h-16 px-8 rounded-full active:translate-y-1 active:shadow-none transition-all border-none shadow-[0_6px_0_0_#15803d]"
+                            data-hint-highlighted={hint.hintVisible && hintDetails.highlightServe ? 'true' : undefined}
+                            className={`mt-6 bg-green-500 hover:bg-green-600 text-white font-bold text-2xl h-16 px-8 rounded-full active:translate-y-1 active:shadow-none transition-all border-none shadow-[0_6px_0_0_#15803d] ${hint.hintVisible && hintDetails.highlightServe ? 'ring-4 ring-amber-400 animate-pulse' : ''}`}
                             onClick={checkAnswer}
                             disabled={message.type !== ''}
                         >
@@ -282,6 +298,15 @@ export function IceCreamShop({ onComplete, allowSkip = true }: { onComplete?: (s
                     </Button>
                     </div>
 
+                    <FreePlayHint
+                        enabled={hintEnabled}
+                        hintReady={hint.hintReady}
+                        hintVisible={hint.hintVisible}
+                        hintText={hintDetails.message}
+                        onReveal={hint.revealHint}
+                        onDismiss={hint.dismissHint}
+                        className="mt-4"
+                    />
                     {/* Feedback Message */}
                     <div className="h-16 flex items-center justify-center w-full">
                         <AnimatePresence mode="wait">
