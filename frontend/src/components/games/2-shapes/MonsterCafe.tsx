@@ -20,6 +20,24 @@ const SHAPE_EMOJI: Record<string, string> = {
     triangle: "🔺",
 };
 
+export interface MonsterCafeHint {
+  message: string;
+  targetShape: string;
+}
+
+export function getMonsterCafeHint(
+  currentShape: string,
+  choices: { name: string; shape: string }[],
+): MonsterCafeHint {
+  const match = choices.find((item) => item.shape === currentShape);
+  return {
+    message: match
+      ? `Feed the monster the ${match.name} — it has a ${currentShape} shape!`
+      : `Find the food shaped like a ${currentShape}!`,
+    targetShape: currentShape,
+  };
+}
+
 export function MonsterCafe({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [currentShape, setCurrentShape] = useState('circle');
   const [choices, setChoices] = useState<typeof ITEMS>([]);
