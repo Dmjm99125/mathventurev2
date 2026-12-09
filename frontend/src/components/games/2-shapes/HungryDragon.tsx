@@ -8,6 +8,23 @@ const SHAPES = ['circle', 'square', 'triangle'];
 const QUIZ_ITEMS = 10;
 const REWARDS = ['👑', '💍', '🍦', '🍗', '🍕', '🎮', '🎸', '🚲', '🎨', '🚀', '🛸'];
 
+export interface HungryDragonHint {
+  message: string;
+  targetShape: string;
+}
+
+export function getHungryDragonHint(state: {
+  targetShape: string;
+  targetAmount: number;
+  foundCount: number;
+}): HungryDragonHint {
+  const remaining = Math.max(1, state.targetAmount - state.foundCount);
+  return {
+    message: `Tap ${remaining} more glowing ${state.targetShape.toUpperCase()}${remaining > 1 ? 's' : ''} to feed the dinosaur!`,
+    targetShape: state.targetShape,
+  };
+}
+
 export function HungryDragon({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [screen, setScreen] = useState('start');
   const [score, setScore] = useState(0);
