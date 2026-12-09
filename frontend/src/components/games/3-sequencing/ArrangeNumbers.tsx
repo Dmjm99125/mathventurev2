@@ -7,6 +7,20 @@ import { scoreByPosition } from '@/lib/games/sequence-scoring';
 
 const SEQUENCE = [1, 2, 3, 4, 5];
 
+export interface ArrangeNumbersHint {
+  message: string;
+  targetNum: number;
+}
+
+export function getArrangeNumbersHint(currentIndex: number): ArrangeNumbersHint | null {
+  if (currentIndex < 0 || currentIndex >= SEQUENCE.length) return null;
+  const targetNum = SEQUENCE[currentIndex];
+  return {
+    message: `Tap the next lowest number: ${targetNum}!`,
+    targetNum,
+  };
+}
+
 export function ArrangeNumbers({ onComplete, allowSkip = false }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [shuffled, setShuffled] = useState<number[]>([]);
   const [placed, setPlaced] = useState<number[]>([]);
