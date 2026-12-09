@@ -6,6 +6,19 @@ import { Play, CheckCircle2, XCircle, Star, Cherry } from 'lucide-react';
 
 const FRUITS = ['🍎', '🍌', '🍓', '🍊', '🍇', '🍒'];
 
+export interface FruitPopMathHint {
+    message: string;
+    answer: number;
+}
+
+export function getFruitPopMathHint(num1: number, num2: number, fruit: string): FruitPopMathHint {
+    const answer = num1 + num2;
+    return {
+        message: `Count ${num1} ${fruit} on top and ${num2} ${fruit} on bottom: ${num1} + ${num2} = ${answer}!`,
+        answer,
+    };
+}
+
 export function FruitPopMath({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [num1, setNum1] = useState(0);
     const [num2, setNum2] = useState(0);
