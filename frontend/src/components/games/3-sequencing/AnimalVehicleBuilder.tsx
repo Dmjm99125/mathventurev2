@@ -50,6 +50,22 @@ const EmojiPiece = ({ char, parts, orderIndex, isMerged }: { char: string, parts
     );
 };
 
+export interface AnimalVehicleBuilderHint {
+  message: string;
+  targetOrderIndex: number;
+}
+
+export function getAnimalVehicleBuilderHint(
+  currentIndex: number,
+  totalParts: number,
+): AnimalVehicleBuilderHint | null {
+  if (currentIndex < 0 || currentIndex >= totalParts) return null;
+  return {
+    message: `Tap piece #${currentIndex + 1} (left-to-right) to build the picture!`,
+    targetOrderIndex: currentIndex,
+  };
+}
+
 export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [level, setLevel] = useState(1);
   const [selectedLevels, setSelectedLevels] = useState<typeof LIBRARY>([]);
