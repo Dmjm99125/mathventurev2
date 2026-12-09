@@ -20,6 +20,18 @@ interface Walker {
   bottom: number;
 }
 
+export interface RainbowColorCatcherHint {
+  message: string;
+  targetColorName: string;
+}
+
+export function getRainbowColorCatcherHint(answer: { name: string; value: string }): RainbowColorCatcherHint {
+  return {
+    message: `Tap the glowing ${answer.name} color square!`,
+    targetColorName: answer.name,
+  };
+}
+
 interface RainbowColorCatcherProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
