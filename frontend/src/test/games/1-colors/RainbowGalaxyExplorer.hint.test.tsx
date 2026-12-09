@@ -1,0 +1,53 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  getRainbowGalaxyExplorerHint,
+  RainbowGalaxyExplorer,
+} from '@/components/games/1-colors/RainbowGalaxyExplorer';
+
+describe('RainbowGalaxyExplorer free-play idle hints', () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('builds a hint for the current galaxy target', () => {
+    expect(
+      getRainbowGalaxyExplorerHint({ name: 'red', planet: 'Mars Red', hex: '#ef4444' }),
+    ).toEqual({
+      message: 'Collect the glowing RED asteroid for Mars Red!',
+      targetColorHex: '#ef4444',
+    });
+  });
+
+  it('shows the hint only after 6s of inactivity in Free Play and highlights the target asteroid', () => {
+    vi.useFakeTimers();
+    const { container } = render(<RainbowGalaxyExplorer />);
+
+    fireEvent.click(screen.getByText(/Bunny/));
+
+    expect(screen.queryByTestId('free-play-hint-button')).not.toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(6000);
+    });
+
+    fireEvent.click(screen.getByTestId('free-play-hint-button'));
+    expect(screen.getByTestId('free-play-hint-banner')).toHaveTextContent('Hint:');
+    expect(container.querySelectorAll('[data-hint-highlighted="true"]')).toHaveLength(1);
+  });
+
+  it('never shows hints in assigned quiz mode', () => {
+    vi.useFakeTimers();
+    render(<RainbowGalaxyExplorer allowSkip={false} />);
+
+    fireEvent.click(screen.getByText(/Bunny/));
+
+    act(() => {
+      vi.advanceTimersByTime(15000);
+    });
+
+    expect(screen.queryByTestId('free-play-hint-button')).not.toBeInTheDocument();
+  });
+});
