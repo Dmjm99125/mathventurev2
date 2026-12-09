@@ -54,6 +54,18 @@ const playSound = (type: 'correct' | 'wrong' | 'fanfare' | 'pop') => {
 
 const monsterPrizes = ['👾', '👽', '👻', '🤖', '🦇', '🦉', '🐸', '🦁'];
 
+export function getMadScientistHint(isLookingForMost: boolean, heights: number[]) {
+  const targetIndex = heights.reduce((bestIndex, height, index) => {
+    const bestHeight = heights[bestIndex];
+    return (isLookingForMost ? height > bestHeight : height < bestHeight) ? index : bestIndex;
+  }, 0);
+
+  return {
+    message: `Choose the tube with the ${isLookingForMost ? 'most' : 'least'} liquid.`,
+    targetIndex,
+  };
+}
+
 // Fisher-Yates shuffle
 const shuffleArray = <T,>(array: T[]): T[] => {
   const newArr = [...array];
