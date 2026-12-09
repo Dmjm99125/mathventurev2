@@ -1,14 +1,18 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import { ChevronRight, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from 'lucide-react';
 
 const QUIZ_TARGET = 5;
 
-export function getSnakeGameHint() {
+export function getSnakeGameHint(isGameOver = false) {
   return {
-    message: 'Guide the inchworm toward the red food to grow longer.',
-    target: 'canvas' as const,
+    message: isGameOver
+      ? 'Press Play Again, then guide the inchworm toward the red food.'
+      : 'Guide the inchworm toward the red food to grow longer.',
+    target: isGameOver ? 'restart' as const : 'canvas' as const,
   };
 }
 
@@ -65,6 +69,12 @@ export function SnakeGame({ onComplete, allowSkip = true }: SnakeGameProps) {
   const completedRef = useRef(false);
   const isAssignedMode = allowSkip === false;
   const canReplay = allowSkip !== false;
+  const hintEnabled = allowSkip !== false && !isCompleted;
+  const hintDetails = getSnakeGameHint(isGameOver);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${score}-${isGameOver}`,
+  });
   
   // Game state refs (we use refs instead of state to avoid react re-render loops in canvas tick)
   const snakeRef = useRef([{ x: 7, y: 7 }]);
@@ -191,6 +201,7 @@ export function SnakeGame({ onComplete, allowSkip = true }: SnakeGameProps) {
   }, [resetGame]);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (e.key.startsWith('Arrow')) hint.registerActivity();
     const { x: dx, y: dy } = dirRef.current;
     switch(e.key) {
       case 'ArrowUp': if (dy !== 1) dirRef.current = { x: 0, y: -1 }; break;
@@ -198,7 +209,7 @@ export function SnakeGame({ onComplete, allowSkip = true }: SnakeGameProps) {
       case 'ArrowLeft': if (dx !== 1) dirRef.current = { x: -1, y: 0 }; break;
       case 'ArrowRight': if (dx !== -1) dirRef.current = { x: 1, y: 0 }; break;
     }
-  }, []);
+  }, [hint.registerActivity]);
 
   useEffect(() => {
     window.addEventListener('keydown', handleKeyDown);
@@ -219,7 +230,7 @@ export function SnakeGame({ onComplete, allowSkip = true }: SnakeGameProps) {
   ) : null;
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#e8f5e9] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display select-none touch-pan-y">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#e8f5e9] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display select-none touch-pan-y">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -229,6 +240,16 @@ export function SnakeGame({ onComplete, allowSkip = true }: SnakeGameProps) {
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-20"
+      />
 
       <div className="w-full max-w-lg mt-auto mb-auto flex flex-col items-center">
         
@@ -245,7 +266,8 @@ export function SnakeGame({ onComplete, allowSkip = true }: SnakeGameProps) {
             ref={canvasRef} 
             width={300} 
             height={300} 
-            className="bg-[#a5d6a7] border-4 border-[#4caf50] rounded-xl touch-none"
+            data-hint-highlighted={hint.hintVisible && hintDetails.target === 'canvas' ? 'true' : undefined}
+            className={`bg-[#a5d6a7] border-4 border-[#4caf50] rounded-xl touch-none ${hint.hintVisible && hintDetails.target === 'canvas' ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
           />
 
           <AnimatePresence>
@@ -258,7 +280,7 @@ export function SnakeGame({ onComplete, allowSkip = true }: SnakeGameProps) {
                 <div className="text-3xl font-bold mb-2 text-[#ff5252]">Oh no! Bumped!</div>
                 <div className="text-lg mb-6">Your worm grew to <span className="text-[#ffeb3b] font-black text-2xl">{score + 1}</span> units!</div>
                 
-                <Button size="lg" onClick={resetGame} className="bg-[#ffeb3b] hover:bg-[#fbc02d] text-[#333] text-xl font-bold h-14 px-8 rounded-full shadow-[0_4px_0_#f57f17] hover:shadow-[0_2px_0_#f57f17] hover:translate-y-1 transition-all">
+                <Button size="lg" onClick={resetGame} data-hint-highlighted={hint.hintVisible && hintDetails.target === 'restart' ? 'true' : undefined} className={`bg-[#ffeb3b] hover:bg-[#fbc02d] text-[#333] text-xl font-bold h-14 px-8 rounded-full shadow-[0_4px_0_#f57f17] hover:shadow-[0_2px_0_#f57f17] hover:translate-y-1 transition-all ${hint.hintVisible && hintDetails.target === 'restart' ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}>
                   Play Again! 🔄
                 </Button>
               </motion.div>
