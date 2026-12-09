@@ -69,6 +69,20 @@ const items = [
 
 const rewardsList = ['🐬', '🐙', '🦀', '🐳', '🦑', '🐡', '🐢', '🦈', '🐠', '🦭'];
 
+export function getWhichIsCompHint(askingHeavier: boolean, options: Array<{ weight: number }>) {
+  const targetIndex = options.reduce((bestIndex, option, index) => {
+    const isBetterTarget = askingHeavier
+      ? option.weight > options[bestIndex].weight
+      : option.weight < options[bestIndex].weight;
+    return isBetterTarget ? index : bestIndex;
+  }, 0);
+
+  return {
+    message: `Choose the ${askingHeavier ? 'heavier' : 'lighter'} sea item.`,
+    targetIndex,
+  };
+}
+
 interface WhichIsCompProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
