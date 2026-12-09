@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, ChevronRight } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const REWARDS = ['🍩', '🍦', '🍕', '🍟', '🎨', '🚀', '🦖', '🦄', '🏆', '🐼', '🦁', '👑'];
 
@@ -35,6 +37,13 @@ export function FeedTheHippo({ onComplete, allowSkip = true }: { onComplete?: (s
     
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && !isCompleted;
+    const hintDetails = getFeedTheHippoHint(num1, num2);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${currentQuestion}-${num1}-${num2}`,
+    });
+    const hintedAnswer = hint.hintVisible ? hintDetails.targetAnswer : null;
 
     const playSound = (type: 'correct' | 'wrong' | 'reward') => {
         if ('speechSynthesis' in window) {
@@ -151,7 +160,7 @@ export function FeedTheHippo({ onComplete, allowSkip = true }: { onComplete?: (s
     };
 
     return (
-        <div className="w-full max-w-lg mx-auto bg-gradient-to-br from-sky-100 to-sky-200 p-4 md:p-8 rounded-[2rem] shadow-2xl flex flex-col items-center relative border-8 border-sky-300 min-h-[600px] overflow-hidden text-slate-800">
+        <div {...hint.containerProps} className="w-full max-w-lg mx-auto bg-gradient-to-br from-sky-100 to-sky-200 p-4 md:p-8 rounded-[2rem] shadow-2xl flex flex-col items-center relative border-8 border-sky-300 min-h-[600px] overflow-hidden text-slate-800">
             
             {/* Header / HUD */}
             <div className="w-full flex justify-between items-center mb-4 bg-white/80 p-3 rounded-2xl shadow-sm border-2 border-sky-100 flex-wrap gap-4">
@@ -189,6 +198,16 @@ export function FeedTheHippo({ onComplete, allowSkip = true }: { onComplete?: (s
                         {num1} - {num2}
                     </div>
 
+                    <FreePlayHint
+                        enabled={hintEnabled}
+                        hintReady={hint.hintReady}
+                        hintVisible={hint.hintVisible}
+                        hintText={hintDetails.message}
+                        onReveal={hint.revealHint}
+                        onDismiss={hint.dismissHint}
+                        className="mb-4"
+                    />
+
                     {/* Answers Grid */}
                     <div className="grid grid-cols-2 gap-4 w-full">
                         {options.map((opt, index) => {
@@ -198,6 +217,7 @@ export function FeedTheHippo({ onComplete, allowSkip = true }: { onComplete?: (s
                             return (
                                 <Button 
                                     key={`opt-${index}`}
+                                    data-hint-highlighted={hintedAnswer === opt ? 'true' : undefined}
                                     className={`
                                         h-20 text-4xl font-bold rounded-[1.5rem] border-none transition-all
                                         ${isWrong 
@@ -206,6 +226,7 @@ export function FeedTheHippo({ onComplete, allowSkip = true }: { onComplete?: (s
                                                 ? 'bg-green-500 hover:bg-green-400 text-white shadow-[0_2px_0_0_#15803d] transform translate-y-1'
                                                 : 'bg-sky-400 hover:bg-sky-300 text-white shadow-[0_8px_0_0_#0284c7] active:translate-y-2 active:shadow-[0_2px_0_0_#0284c7]'
                                         }
+                                        ${hintedAnswer === opt ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}
                                     `}
                                     onClick={() => !isWrong && checkAnswer(opt)}
                                     disabled={isWrong || hippoFace === '😋'}
