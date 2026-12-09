@@ -11,5 +11,8 @@ Deno.test("growing inchworm keeps vertical touch scrolling enabled on the game c
     source.includes("rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display select-none touch-pan-y"),
     true,
   );
-  assertEquals(source.includes('className="bg-[#a5d6a7] border-4 border-[#4caf50] rounded-xl touch-none"'), true);
+  assertEquals(
+    source.includes("bg-[#a5d6a7] border-4 border-[#4caf50] rounded-xl touch-none"),
+    true,
+  );
 });
