@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Star, Cloud } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const BALLOON_COLORS = [
     'bg-red-400 border-red-500', 
@@ -42,6 +44,13 @@ export function SubtractionBalloon({ onComplete, allowSkip = true }: { onComplet
 
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
+    const hintDetails = getSubtractionBalloonHint(num1, num2);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${currentQuestion}-${num1}-${num2}`,
+    });
+    const hintedAnswer = hint.hintVisible ? hintDetails.targetAnswer : null;
 
     const generateQuestion = () => {
         const n1 = Math.floor(Math.random() * 7) + 1; // 1 to 7
@@ -140,7 +149,7 @@ export function SubtractionBalloon({ onComplete, allowSkip = true }: { onComplet
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto bg-sky-100 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-sky-300 min-h-[500px] overflow-hidden">
+        <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-sky-100 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-sky-300 min-h-[500px] overflow-hidden">
             
             {/* Background Clouds */}
             <div className="absolute top-10 left-10 opacity-40"><Cloud className="w-24 h-24 text-white fill-white" /></div>
@@ -180,6 +189,16 @@ export function SubtractionBalloon({ onComplete, allowSkip = true }: { onComplet
                             {num1} - {num2} = ?
                         </div>
 
+                        <FreePlayHint
+                            enabled={hintEnabled}
+                            hintReady={hint.hintReady}
+                            hintVisible={hint.hintVisible}
+                            hintText={hintDetails.message}
+                            onReveal={hint.revealHint}
+                            onDismiss={hint.dismissHint}
+                            className="mb-4"
+                        />
+
                         {/* Balloon Options */}
                         <div className="flex flex-wrap justify-center gap-6 w-full">
                             <AnimatePresence mode="popLayout">
@@ -187,6 +206,7 @@ export function SubtractionBalloon({ onComplete, allowSkip = true }: { onComplet
                                     poppedId !== opt.id && (
                                         <motion.button
                                             key={opt.id}
+                                            data-hint-highlighted={hintedAnswer === opt.value ? 'true' : undefined}
                                             initial={{ scale: 0, y: 50 }}
                                             animate={{ scale: 1, y: 0 }}
                                             exit={{ scale: 0, opacity: 0 }}
@@ -206,6 +226,7 @@ export function SubtractionBalloon({ onComplete, allowSkip = true }: { onComplet
                                                 before:content-[''] before:absolute before:-bottom-3 before:left-1/2 before:-translate-x-1/2 
                                                 before:w-0 before:h-0 before:border-l-[6px] before:border-r-[6px] before:border-b-[10px] 
                                                 before:border-l-transparent before:border-r-transparent before:border-b-current
+                                                ${hintedAnswer === opt.value ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}
                                             `}
                                         >
                                             {/* Balloon string */}
