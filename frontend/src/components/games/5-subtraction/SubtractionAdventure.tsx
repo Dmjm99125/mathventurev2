@@ -4,6 +4,8 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { ArrowLeft, Play, CheckCircle2, XCircle, Star } from 'lucide-react';
 import { getBoundedSubtractionOperands } from '@/lib/games/arithmeticBounds';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const CHARACTERS = ['🐻', '🐱', '🐸'];
 const FRUITS = ["🍎", "🍌", "🍇", "🍓", "🍍"];
@@ -38,6 +40,13 @@ export function SubtractionAdventure({ onComplete, allowSkip = true }: { onCompl
 
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && gameState === 'playing' && message.type === '';
+    const hintDetails = getSubtractionAdventureHint(num1, num2);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${currentQuestion}-${num1}-${num2}`,
+    });
+    const hintedAnswer = hint.hintVisible ? hintDetails.targetAnswer : null;
 
     const generateQuestion = () => {
         const [n1, n2] = getBoundedSubtractionOperands();
@@ -129,7 +138,7 @@ export function SubtractionAdventure({ onComplete, allowSkip = true }: { onCompl
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto bg-gradient-to-t from-[#c2e9fb] to-[#a1c4fd] p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-blue-300 min-h-[500px]">
+        <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-gradient-to-t from-[#c2e9fb] to-[#a1c4fd] p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-blue-300 min-h-[500px]">
             
             {/* Header */}
             <div className="w-full flex justify-between items-center mb-6 bg-white/70 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-blue-200 flex-wrap gap-4 relative z-10">
@@ -223,16 +232,27 @@ export function SubtractionAdventure({ onComplete, allowSkip = true }: { onCompl
                                 </div>
                             </div>
 
+                            <FreePlayHint
+                                enabled={hintEnabled}
+                                hintReady={hint.hintReady}
+                                hintVisible={hint.hintVisible}
+                                hintText={hintDetails.message}
+                                onReveal={hint.revealHint}
+                                onDismiss={hint.dismissHint}
+                                className="mb-4"
+                            />
+
                             {/* Options */}
                             <div className="flex flex-wrap justify-center gap-4 w-full max-w-md">
                                 {options.map((opt, i) => (
                                     <motion.button
                                         key={`opt-${i}-${currentQuestion}`}
+                                        data-hint-highlighted={hintedAnswer === opt ? 'true' : undefined}
                                         whileHover={{ scale: 1.05, y: -5 }}
                                         whileTap={{ scale: 0.95 }}
                                         onClick={() => checkAnswer(opt)}
                                         disabled={message.type !== ''}
-                                        className="bg-white hover:bg-blue-50 text-blue-700 border-4 border-blue-400 font-bold text-4xl w-20 h-20 md:w-24 md:h-24 rounded-2xl active:translate-y-1 active:shadow-none transition-all shadow-[0_6px_0_0_#60a5fa]"
+                                        className={`bg-white hover:bg-blue-50 text-blue-700 border-4 border-blue-400 font-bold text-4xl w-20 h-20 md:w-24 md:h-24 rounded-2xl active:translate-y-1 active:shadow-none transition-all shadow-[0_6px_0_0_#60a5fa] ${hintedAnswer === opt ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                                     >
                                         {opt}
                                     </motion.button>
