@@ -3,6 +3,8 @@ import { Button } from '@/components/ui';
 import { AnimatePresence, motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { ArrowLeft, Heart, Star, Trophy } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const CHARACTERS = ['🐰', '🐼', '🦕', '🦄'];
 const SHAPES = ['circle', 'square', 'triangle'];
@@ -50,6 +52,13 @@ export function ShapeWizard({ onComplete, allowSkip = true }: { onComplete?: (sc
   const [isRoundLocked, setIsRoundLocked] = useState(false);
   const [quizFeedback, setQuizFeedback] = useState('');
   const quizAdvanceTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hintEnabled = allowSkip !== false && screen === 'game' && timeLeft > 0 && Boolean(targetShape);
+  const hintDetails = getShapeWizardHint(targetShape);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${targetShape}-${stars}`,
+  });
+  const hintedShape = hint.hintVisible ? hintDetails.targetShape : null;
 
   useEffect(() => {
     let interval: ReturnType<typeof setInterval>;
@@ -190,7 +199,7 @@ export function ShapeWizard({ onComplete, allowSkip = true }: { onComplete?: (sc
   };
 
   return (
-    <div className={`w-full max-w-4xl mx-auto bg-gradient-to-b ${world.color} rounded-[3rem] shadow-2xl flex flex-col items-center relative overflow-hidden shrink-0 h-[600px] border-4 border-white/20 transition-colors duration-700`}>
+    <div {...hint.containerProps} className={`w-full max-w-4xl mx-auto bg-gradient-to-b ${world.color} rounded-[3rem] shadow-2xl flex flex-col items-center relative overflow-hidden shrink-0 h-[600px] border-4 border-white/20 transition-colors duration-700`}>
       <div className="absolute top-4 left-4 right-4 z-20 flex flex-col gap-3 md:flex-row md:justify-between md:items-start pointer-events-none">
         <div className="flex gap-2 md:gap-4 flex-wrap">
           <div className="flex items-center gap-2 bg-black/30 backdrop-blur-sm px-4 py-2 rounded-full text-white font-bold shadow-sm pointer-events-auto">
@@ -346,13 +355,23 @@ export function ShapeWizard({ onComplete, allowSkip = true }: { onComplete?: (sc
               </div>
             )}
 
+            <FreePlayHint
+              enabled={hintEnabled}
+              hintReady={hint.hintReady}
+              hintVisible={hint.hintVisible}
+              hintText={hintDetails.message}
+              onReveal={hint.revealHint}
+              onDismiss={hint.dismissHint}
+              className="mb-4"
+            />
             <div className="flex justify-center items-center gap-6 md:gap-12 w-full px-4">
               {options.map((shape, idx) => (
                 <motion.div
                   key={idx}
+                  data-hint-highlighted={hintedShape === shape ? 'true' : undefined}
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.9 }}
-                  className={`w-24 h-24 md:w-36 md:h-36 cursor-pointer drop-shadow-[0_10px_10px_rgba(0,0,0,0.3)] bg-white/10 rounded-3xl p-4 border-2 border-white/20 hover:bg-white/30 hover:border-white/60 transition-colors ${allowSkip === false && isRoundLocked ? 'pointer-events-none opacity-70' : ''}`}
+                  className={`w-24 h-24 md:w-36 md:h-36 cursor-pointer drop-shadow-[0_10px_10px_rgba(0,0,0,0.3)] bg-white/10 rounded-3xl p-4 border-2 border-white/20 hover:bg-white/30 hover:border-white/60 transition-colors ${allowSkip === false && isRoundLocked ? 'pointer-events-none opacity-70' : ''} ${hintedShape === shape ? 'ring-4 ring-amber-400 animate-pulse bg-amber-200/30' : ''}`}
                   onClick={() => handleShapeClick(shape)}
                 >
                   {getSVG(shape)}
