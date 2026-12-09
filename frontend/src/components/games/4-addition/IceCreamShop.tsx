@@ -6,6 +6,56 @@ import { Play, Star, IceCream2, BellRing, CheckCircle2, XCircle } from 'lucide-r
 
 const SHOP_PRIZES = ['🍒', '🍫', '🍓', '🍌', '🍪', '🧇', '🍯', '✨'];
 
+export interface IceCreamShopHint {
+    message: string;
+    highlightSide: 'left' | 'right' | null;
+    highlightServe: boolean;
+}
+
+export function getIceCreamShopHint(state: {
+    num1: number;
+    num2: number;
+    leftCount: number;
+    rightCount: number;
+}): IceCreamShopHint {
+    const { num1, num2, leftCount, rightCount } = state;
+    if (leftCount < num1) {
+        const needed = num1 - leftCount;
+        return {
+            message: `Tap STRAWBERRY to add ${needed} more scoop${needed > 1 ? 's' : ''} (${leftCount}/${num1})!`,
+            highlightSide: 'left',
+            highlightServe: false,
+        };
+    }
+    if (leftCount > num1) {
+        return {
+            message: `Too many strawberry scoops! Tap ${leftCount - num1} in the bowl to remove.`,
+            highlightSide: null,
+            highlightServe: false,
+        };
+    }
+    if (rightCount < num2) {
+        const needed = num2 - rightCount;
+        return {
+            message: `Tap MINT BLUE to add ${needed} more scoop${needed > 1 ? 's' : ''} (${rightCount}/${num2})!`,
+            highlightSide: 'right',
+            highlightServe: false,
+        };
+    }
+    if (rightCount > num2) {
+        return {
+            message: `Too many mint scoops! Tap ${rightCount - num2} in the bowl to remove.`,
+            highlightSide: null,
+            highlightServe: false,
+        };
+    }
+    return {
+        message: `You have ${num1} + ${num2} = ${num1 + num2} scoops! Tap Serve!`,
+        highlightSide: null,
+        highlightServe: true,
+    };
+}
+
 export function IceCreamShop({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [num1, setNum1] = useState(0);
     const [num2, setNum2] = useState(0);
