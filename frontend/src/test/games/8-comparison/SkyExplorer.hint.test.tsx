@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getSkyExplorerHint, SkyExplorer } from '@/components/games/8-comparison/SkyExplorer';
+import { SkyExplorer } from '@/components/games/8-comparison/SkyExplorer';
+import { getSkyExplorerHint } from '@/components/games/8-comparison/skyExplorerHint';
 
 describe('SkyExplorer free-play idle hints', () => {
   afterEach(() => {

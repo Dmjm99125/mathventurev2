@@ -5,6 +5,7 @@ import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui';
 import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
 import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
+import { getSkyExplorerHint } from './skyExplorerHint';
 
 const playSound = (type: 'correct' | 'wrong' | 'fanfare' | 'pop') => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -72,13 +73,6 @@ const timePairs = [
 ];
 
 const spacePrizes = ['🪐', '🚀', '⭐', '🛸', '🛰️', '☄️', '🌍', '👽'];
-
-export function getSkyExplorerHint(isLookingForDay: boolean, isLeftDay: boolean) {
-  return {
-    message: `Choose the picture that belongs to ${isLookingForDay ? 'daytime' : 'nighttime'}.`,
-    targetSide: isLookingForDay === isLeftDay ? 'left' as const : 'right' as const,
-  };
-}
 
 interface SkyExplorerProps {
   onComplete?: (score?: number, maxScore?: number) => void;
