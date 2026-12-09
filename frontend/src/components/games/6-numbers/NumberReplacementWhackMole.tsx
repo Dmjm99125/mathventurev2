@@ -5,6 +5,10 @@ interface NumberReplacementWhackMoleProps {
   allowSkip?: boolean;
 }
 
+export function getNumberReplacementWhackMoleHint(target: number): string {
+  return `Choose ${target} to match the circles!`;
+}
+
 export function NumberReplacementWhackMole({ onComplete, allowSkip = true }: NumberReplacementWhackMoleProps) {
   return (
     <NumberReplacementGame
