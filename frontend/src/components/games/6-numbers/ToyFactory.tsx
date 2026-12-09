@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const playFactorySound = (type: 'stamp' | 'error' | 'fanfare') => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -82,6 +84,13 @@ export function ToyFactory({ onComplete, allowSkip = true }: ToyFactoryProps) {
   const [toyUnlocked, setToyUnlocked] = useState(false);
   const [wonToy, setWonToy] = useState('');
   const [shelfToys, setShelfToys] = useState<string[]>([]);
+  const hintDetails = getToyFactoryHint(activeCount);
+  const hintEnabled = allowSkip !== false && !toyUnlocked && !isCorrectlyGuessed && !isAnswerLocked;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${attempts}-${activeCount}-${toyUnlocked}`,
+  });
+  const hintedChoice = hint.hintVisible ? hintDetails.targetChoice : null;
 
   const generateLevel = () => {
     const count = Math.floor(Math.random() * 9) + 1; // 1 to 9
@@ -202,7 +211,7 @@ export function ToyFactory({ onComplete, allowSkip = true }: ToyFactoryProps) {
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#fffbeb] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative overflow-hidden text-[#334155] font-display">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#fffbeb] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative overflow-hidden text-[#334155] font-display">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -251,6 +260,16 @@ export function ToyFactory({ onComplete, allowSkip = true }: ToyFactoryProps) {
           </AnimatePresence>
         </div>
 
+        <FreePlayHint
+          enabled={hintEnabled}
+          hintReady={hint.hintReady}
+          hintVisible={hint.hintVisible}
+          hintText={hintDetails.message}
+          onReveal={hint.revealHint}
+          onDismiss={hint.dismissHint}
+          className="mt-4"
+        />
+
         {/* Keypad */}
         <div className="grid grid-cols-3 gap-3 mt-5">
           {choices.map((val, idx) => {
@@ -260,6 +279,7 @@ export function ToyFactory({ onComplete, allowSkip = true }: ToyFactoryProps) {
             return (
               <motion.button
                 key={idx}
+                data-hint-highlighted={hintedChoice === val ? 'true' : undefined}
                 whileHover={!isWrong && !isCorrectlyGuessed && !isAnswerLocked ? { scale: 1.05 } : {}}
                 whileTap={!isWrong && !isCorrectlyGuessed && !isAnswerLocked ? { scale: 0.95 } : {}}
                 onClick={() => handleGuess(val)}
@@ -270,7 +290,7 @@ export function ToyFactory({ onComplete, allowSkip = true }: ToyFactoryProps) {
                     : isWrong 
                       ? 'bg-[#94a3b8] shadow-[0_6px_0_#475569] opacity-70 translate-y-1 shadow-[0_2px_0_#475569]'
                       : 'bg-[#f59e0b]'
-                }`}
+                } ${hintedChoice === val ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
               >
                 {val}
               </motion.button>
