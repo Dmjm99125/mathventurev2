@@ -42,6 +42,13 @@ const playSound = (type: 'correct' | 'wrong' | 'fanfare') => {
   }
 };
 
+export function getMataasMababaHint(isLookingForHigh: boolean, targetSide: 'left' | 'right') {
+  return {
+    message: `Choose the friend ${isLookingForHigh ? 'higher' : 'lower'} in the sky.`,
+    targetSide,
+  };
+}
+
 interface MataasMababaProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
