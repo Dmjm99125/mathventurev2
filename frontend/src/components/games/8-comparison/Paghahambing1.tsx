@@ -53,6 +53,13 @@ const translations: Record<string, string> = {
   'longest': 'PINAKAMAHABA'
 };
 
+export function getPaghahambing1Hint(targetType: string) {
+  return {
+    message: `Piliin ang ${translations[targetType] ?? targetType} na guhit.`,
+    targetId: targetType,
+  };
+}
+
 const barColors = ['bg-[#f39c12]', 'bg-[#e67e22]', 'bg-[#d35400]'];
 
 export function Paghahambing1({ onComplete, allowSkip = true }: Paghahambing1Props) {
