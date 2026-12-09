@@ -4,6 +4,8 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle } from 'lucide-react';
 import { scoreByPosition } from '@/lib/games/sequence-scoring';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const SEQUENCE = [1, 2, 3, 4, 5];
 
@@ -99,9 +101,16 @@ export function ArrangeNumbers({ onComplete, allowSkip = false }: { onComplete?:
 
   const isCompleted = currentIndex === SEQUENCE.length;
   const isPerfect = allowSkip || wrongAttempts === 0;
+  const hintDetails = getArrangeNumbersHint(currentIndex);
+  const hintEnabled = Boolean(allowSkip) && !isCompleted && Boolean(hintDetails);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: currentIndex,
+  });
+  const hintedNum = hint.hintVisible ? hintDetails?.targetNum : null;
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-gradient-to-b from-cyan-100 to-blue-200 p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-4 border-cyan-300 shrink-0">
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-gradient-to-b from-cyan-100 to-blue-200 p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-4 border-cyan-300 shrink-0">
       
       {/* Header */}
       <div className="w-full flex justify-between items-center mb-6 bg-white/80 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-cyan-100 flex-wrap gap-4">
@@ -151,6 +160,15 @@ export function ArrangeNumbers({ onComplete, allowSkip = false }: { onComplete?:
         </AnimatePresence>
       </div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails?.message ?? ''}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4"
+      />
       {/* Available Numbers */}
       <div className="flex flex-wrap justify-center gap-4 md:gap-6 mb-8 w-full max-w-2xl min-h-[120px]">
         <AnimatePresence>
@@ -161,6 +179,7 @@ export function ArrangeNumbers({ onComplete, allowSkip = false }: { onComplete?:
             return (
               <motion.button
                 key={`avail-${num}`}
+                data-hint-highlighted={hintedNum === num ? 'true' : undefined}
                 layout
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -168,7 +187,7 @@ export function ArrangeNumbers({ onComplete, allowSkip = false }: { onComplete?:
                 whileHover={{ scale: 1.1, rotate: [-5, 5, 0] }}
                 whileTap={{ scale: 0.9 }}
                 onClick={() => handleNumberClick(num)}
-                className="w-20 h-20 md:w-28 md:h-28 bg-white hover:bg-blue-50 border-4 border-blue-300 rounded-3xl flex items-center justify-center text-5xl md:text-6xl font-bold text-blue-600 shadow-[0_6px_0_0_#93c5fd] active:translate-y-2 active:shadow-none transition-colors"
+                className={`w-20 h-20 md:w-28 md:h-28 bg-white hover:bg-blue-50 border-4 rounded-3xl flex items-center justify-center text-5xl md:text-6xl font-bold text-blue-600 shadow-[0_6px_0_0_#93c5fd] active:translate-y-2 active:shadow-none transition-colors ${hintedNum === num ? 'border-amber-400 ring-4 ring-amber-400 animate-pulse' : 'border-blue-300'}`}
               >
                 {num}
               </motion.button>
