@@ -4,6 +4,8 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Star } from 'lucide-react';
 import { getBoundedSubtractionOperands } from '@/lib/games/arithmeticBounds';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const COLORS = [
     'bg-[#FF6B6B] border-[#e65c5c]', 
@@ -45,6 +47,13 @@ export function GentleMathDrift({ onComplete, allowSkip = true }: { onComplete?:
 
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
+    const hintDetails = getGentleMathDriftHint(num1, num2);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${currentQuestion}-${num1}-${num2}`,
+    });
+    const hintedAnswer = hint.hintVisible ? hintDetails.targetAnswer : null;
 
     const generateQuestion = () => {
         const [n1, n2] = getBoundedSubtractionOperands();
@@ -146,7 +155,7 @@ export function GentleMathDrift({ onComplete, allowSkip = true }: { onComplete?:
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto bg-gradient-to-b from-[#d1f2ff] via-[#d1f2ff] to-[#c1f0c1] p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-sky-200 min-h-[600px] overflow-hidden">
+        <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-gradient-to-b from-[#d1f2ff] via-[#d1f2ff] to-[#c1f0c1] p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-sky-200 min-h-[600px] overflow-hidden">
             
             {/* Header */}
             <div className="w-full flex justify-between items-center mb-6 bg-white/70 backdrop-blur-md p-4 rounded-3xl shadow-sm border border-white/50 flex-wrap gap-4 relative z-20">
@@ -180,6 +189,16 @@ export function GentleMathDrift({ onComplete, allowSkip = true }: { onComplete?:
                         </div>
                     </div>
 
+                    <FreePlayHint
+                        enabled={hintEnabled}
+                        hintReady={hint.hintReady}
+                        hintVisible={hint.hintVisible}
+                        hintText={hintDetails.message}
+                        onReveal={hint.revealHint}
+                        onDismiss={hint.dismissHint}
+                        className="mb-4"
+                    />
+
                     {/* Game Area (Balloons) */}
                     <div className="w-full h-full min-h-[350px] relative">
                         <AnimatePresence>
@@ -187,6 +206,7 @@ export function GentleMathDrift({ onComplete, allowSkip = true }: { onComplete?:
                                 poppedId !== opt.id && (
                                     <motion.button
                                         key={opt.id}
+                                        data-hint-highlighted={hintedAnswer === opt.value ? 'true' : undefined}
                                         initial={{ y: 400, opacity: 0 }}
                                         animate={{ 
                                             y: -600,
@@ -212,6 +232,7 @@ export function GentleMathDrift({ onComplete, allowSkip = true }: { onComplete?:
                                             shadow-[inset_-8px_-8px_15px_rgba(0,0,0,0.15),0_10px_20px_rgba(0,0,0,0.1)]
                                             text-3xl font-black text-white drop-shadow-md
                                             cursor-pointer
+                                            ${hintedAnswer === opt.value ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}
                                             before:content-[''] before:absolute before:-bottom-3 before:left-1/2 before:-translate-x-1/2 
                                             before:w-0 before:h-0 before:border-l-[6px] before:border-r-[6px] before:border-b-[10px] 
                                             before:border-l-transparent before:border-r-transparent before:border-b-current
