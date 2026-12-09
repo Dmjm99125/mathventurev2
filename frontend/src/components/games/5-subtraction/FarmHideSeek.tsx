@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, ChevronRight } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const FARM_ANIMALS = ['🐄', '🐖', '🐑', '🐓', '🦆', '🐎'];
 
@@ -37,6 +39,13 @@ export function FarmHideSeek({ onComplete, allowSkip = true }: { onComplete?: (s
     
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && !isCompleted;
+    const hintDetails = getFarmHideSeekHint(num1, num2);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${currentQuestion}-${num1}-${num2}`,
+    });
+    const hintedAnswer = hint.hintVisible ? hintDetails.targetCount : null;
 
     const generateQuestion = () => {
         const n1 = Math.floor(Math.random() * 4) + 4; // 4 to 7
@@ -130,7 +139,7 @@ export function FarmHideSeek({ onComplete, allowSkip = true }: { onComplete?: (s
     };
 
     return (
-        <div className="w-full max-w-lg mx-auto bg-gradient-to-b from-sky-200 via-green-100 to-green-50 p-4 md:p-8 rounded-[2rem] shadow-2xl flex flex-col items-center relative border-8 border-amber-700 min-h-[650px] overflow-hidden">
+        <div {...hint.containerProps} className="w-full max-w-lg mx-auto bg-gradient-to-b from-sky-200 via-green-100 to-green-50 p-4 md:p-8 rounded-[2rem] shadow-2xl flex flex-col items-center relative border-8 border-amber-700 min-h-[650px] overflow-hidden">
             
             {/* Header / HUD */}
             <div className="w-full flex justify-between items-center mb-4 bg-white/90 p-3 rounded-2xl shadow-sm border-2 border-amber-600 flex-wrap gap-4">
@@ -194,6 +203,16 @@ export function FarmHideSeek({ onComplete, allowSkip = true }: { onComplete?: (s
                         {num1} - {num2}
                     </div>
 
+                    <FreePlayHint
+                        enabled={hintEnabled}
+                        hintReady={hint.hintReady}
+                        hintVisible={hint.hintVisible}
+                        hintText={hintDetails.message}
+                        onReveal={hint.revealHint}
+                        onDismiss={hint.dismissHint}
+                        className="mb-4"
+                    />
+
                     {/* Answer Choices */}
                     <div className="grid grid-cols-3 gap-4 w-full">
                         {options.map((opt, index) => {
@@ -201,12 +220,14 @@ export function FarmHideSeek({ onComplete, allowSkip = true }: { onComplete?: (s
                             return (
                                 <Button 
                                     key={`opt-${index}`}
+                                    data-hint-highlighted={hintedAnswer === opt ? 'true' : undefined}
                                     className={`
                                         h-20 text-3xl font-bold rounded-[1.5rem] border-none transition-all
                                         ${isWrong 
                                             ? 'bg-slate-400 text-slate-200 shadow-[0_2px_0_0_#475569] opacity-50 cursor-not-allowed transform translate-y-1' 
                                             : 'bg-amber-500 hover:bg-amber-400 text-white shadow-[0_6px_0_0_#b45309] active:translate-y-1 active:shadow-none'
                                         }
+                                        ${hintedAnswer === opt ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}
                                     `}
                                     onClick={() => !isWrong && checkAnswer(opt)}
                                     disabled={isAnswerLocked || isWrong}
