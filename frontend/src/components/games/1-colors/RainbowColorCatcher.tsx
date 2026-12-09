@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const COLORS = [
   { name: "RED", value: "#ef4444" },
@@ -167,9 +169,14 @@ export function RainbowColorCatcher({ onComplete, allowSkip = true }: RainbowCol
 
   const correctItems = score;
   const totalItems = attemptsRef.current;
+  const hintDetails = getRainbowColorCatcherHint(answer);
+  const hint = useFreePlayHint({
+    enabled: allowSkip !== false && gameRunning && !isCompleted,
+    resetKey: `${answer.name}-${score}`,
+  });
 
   return (
-    <div className="w-full max-w-4xl mx-auto h-[600px] flex flex-col relative rounded-3xl overflow-hidden shadow-xl border-4 border-white" style={{ background: 'linear-gradient(#dff6ff, #fffde8)' }}>
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto h-[600px] flex flex-col relative rounded-3xl overflow-hidden shadow-xl border-4 border-white" style={{ background: 'linear-gradient(#dff6ff, #fffde8)' }}>
       <style dangerouslySetInnerHTML={{ __html: `
         @keyframes walk {
             from { left: -100px; }
@@ -264,20 +271,33 @@ export function RainbowColorCatcher({ onComplete, allowSkip = true }: RainbowCol
         )}
         
         <div className="h-10 text-2xl font-bold drop-shadow-sm">{message}</div>
+        <FreePlayHint
+          enabled={allowSkip !== false && gameRunning && !isCompleted}
+          hintReady={hint.hintReady}
+          hintVisible={hint.hintVisible}
+          hintText={hintDetails.message}
+          onReveal={hint.revealHint}
+          onDismiss={hint.dismissHint}
+          className="mt-1"
+        />
       </div>
 
       {/* Grid */}
       <div className="flex-1 flex justify-center items-center z-10 px-4 pb-20">
         {gameRunning && (
           <div className="grid grid-cols-2 gap-4 w-full max-w-xs md:max-w-sm">
-            {options.map((opt, i) => (
+            {options.map((opt, i) => {
+              const isHinted = hint.hintVisible && opt.name === hintDetails.targetColorName;
+              return (
               <button
                 key={i}
-                className="h-28 md:h-32 rounded-3xl cursor-pointer transition-transform hover:scale-105 active:scale-95 shadow-[0_6px_0_0_rgba(0,0,0,0.15)] border-4 border-white/50"
+                data-hint-highlighted={isHinted ? 'true' : undefined}
+                className={`h-28 md:h-32 rounded-3xl cursor-pointer transition-transform hover:scale-105 active:scale-95 shadow-[0_6px_0_0_rgba(0,0,0,0.15)] border-4 border-white/50 ${isHinted ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                 style={{ backgroundColor: opt.value }}
                 onClick={() => checkAnswer(opt)}
               />
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
