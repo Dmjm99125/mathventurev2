@@ -37,6 +37,18 @@ interface DragCorrectNumberProps {
   allowSkip?: boolean;
 }
 
+export interface DragCorrectNumberHint {
+  message: string;
+  targetChoice: number;
+}
+
+export function getDragCorrectNumberHint(targetNumber: number): DragCorrectNumberHint {
+  return {
+    message: `Count the apples and choose ${targetNumber}.`,
+    targetChoice: targetNumber,
+  };
+}
+
 export function DragCorrectNumber({ onComplete, allowSkip = true }: DragCorrectNumberProps) {
   const [targetNumber, setTargetNumber] = useState(1);
   const [options, setOptions] = useState<number[]>([]);
