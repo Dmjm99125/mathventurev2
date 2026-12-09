@@ -4,6 +4,8 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle } from 'lucide-react';
 import { scoreByPosition } from '@/lib/games/sequence-scoring';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const SIZES = [1, 2, 3, 4];
 
@@ -123,9 +125,16 @@ export function SmallestLargestCake({ onComplete, allowSkip = false }: { onCompl
   const isCompleted = currentIndex === SIZES.length;
   const isPerfect = allowSkip || wrongAttempts === 0;
   const slotSizes = allowSkip === false ? [...placed, ...SIZES.slice(placed.length)] : SIZES;
+  const hintDetails = getSmallestLargestCakeHint(currentIndex);
+  const hintEnabled = Boolean(allowSkip) && !isCompleted && Boolean(hintDetails);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: currentIndex,
+  });
+  const hintedSize = hint.hintVisible ? hintDetails?.targetSize : null;
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-[#ffe6f0] p-4 md:p-8 rounded-3xl md:rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-pink-200 shrink-0 min-h-[520px] md:min-h-[600px]">
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-[#ffe6f0] p-4 md:p-8 rounded-3xl md:rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-pink-200 shrink-0 min-h-[520px] md:min-h-[600px]">
       
       {/* Header */}
       <div className="w-full flex justify-between items-center mb-4 md:mb-6 bg-white/80 backdrop-blur-sm p-3 md:p-4 rounded-2xl md:rounded-3xl shadow-sm border border-pink-100 flex-wrap gap-3 md:gap-4">
@@ -183,6 +192,15 @@ export function SmallestLargestCake({ onComplete, allowSkip = false }: { onCompl
         </AnimatePresence>
       </div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails?.message ?? ''}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4"
+      />
       {/* Available Items */}
       <div className={`flex flex-wrap items-end justify-center gap-3 sm:gap-6 md:gap-10 w-full max-w-3xl ${isCompleted ? 'mb-2 min-h-0' : 'mb-6 md:mb-8 min-h-[120px] sm:min-h-[160px]'}`}>
         <AnimatePresence>
@@ -193,6 +211,7 @@ export function SmallestLargestCake({ onComplete, allowSkip = false }: { onCompl
             return (
               <motion.button
                 key={`avail-${size}`}
+                data-hint-highlighted={hintedSize === size ? 'true' : undefined}
                 layout
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -200,7 +219,7 @@ export function SmallestLargestCake({ onComplete, allowSkip = false }: { onCompl
                 whileHover={{ scale: 1.1, y: -10 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => handleCakeClick(size)}
-                className="bg-white/80 hover:bg-white p-2.5 sm:p-4 rounded-2xl sm:rounded-3xl border-4 border-pink-300 shadow-[0_6px_0_0_#f9a8d4] active:translate-y-1 active:shadow-none transition-all cursor-pointer flex items-end min-h-[110px] sm:min-h-[140px]"
+                className={`bg-white/80 hover:bg-white p-2.5 sm:p-4 rounded-2xl sm:rounded-3xl border-4 shadow-[0_6px_0_0_#f9a8d4] active:translate-y-1 active:shadow-none transition-all cursor-pointer flex items-end min-h-[110px] sm:min-h-[140px] ${hintedSize === size ? 'border-amber-400 ring-4 ring-amber-400 animate-pulse' : 'border-pink-300'}`}
               >
                  <Cake size={size} />
               </motion.button>
