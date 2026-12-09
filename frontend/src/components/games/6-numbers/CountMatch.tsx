@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 export interface CountMatchHint {
   message: string;
@@ -70,6 +72,14 @@ export function CountMatch({ onComplete, allowSkip = true }: CountMatchProps) {
   const [wrongShake, setWrongShake] = useState<number | null>(null);
   const [message, setMessage] = useState("Tap a number, then tap the matching dots!");
   const score = matches.length;
+  const hintTargetNumber = NUMBERS.find(num => !matches.includes(num)) ?? NUMBERS[0];
+  const hintDetails = getCountMatchHint(hintTargetNumber);
+  const hintEnabled = allowSkip !== false && !isCompleted && matches.length < NUMBERS.length;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${matches.length}-${hintTargetNumber}-${selectedNumber ?? 'none'}`,
+  });
+  const hintedTarget = hint.hintVisible ? hintDetails.targetNumber : null;
 
   useEffect(() => {
     setShuffledDots([...NUMBERS].sort(() => Math.random() - 0.5));
@@ -168,7 +178,7 @@ export function CountMatch({ onComplete, allowSkip = true }: CountMatchProps) {
   }
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 md:p-8 bg-gradient-to-br from-orange-100 to-amber-100 rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative overflow-hidden">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 md:p-8 bg-gradient-to-br from-orange-100 to-amber-100 rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative overflow-hidden">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -186,6 +196,16 @@ export function CountMatch({ onComplete, allowSkip = true }: CountMatchProps) {
         Tap number → Tap dots
       </div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-6 z-10"
+      />
+
       <div className="flex flex-col md:flex-row gap-6 w-full max-w-3xl z-10">
         
         {/* Numbers Panel */}
@@ -200,6 +220,7 @@ export function CountMatch({ onComplete, allowSkip = true }: CountMatchProps) {
               return (
                 <motion.div
                   key={`num-${num}`}
+                  data-hint-highlighted={hintedTarget === num ? 'true' : undefined}
                   whileHover={!isAnswered ? { scale: 1.05 } : {}}
                   whileTap={!isAnswered ? { scale: 0.95 } : {}}
                   onClick={() => handleNumberClick(num)}
@@ -211,7 +232,7 @@ export function CountMatch({ onComplete, allowSkip = true }: CountMatchProps) {
                         : isSelected
                         ? 'bg-amber-400 text-white border-amber-500 shadow-inner'
                         : 'bg-orange-200 text-orange-900 border-orange-300 shadow-md hover:bg-orange-300'
-                  }`}
+                  } ${hintedTarget === num && !isMatched && !isAnswered ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                 >
                   {num}
                 </motion.div>
@@ -230,6 +251,7 @@ export function CountMatch({ onComplete, allowSkip = true }: CountMatchProps) {
               return (
                 <motion.div
                   key={`dots-${num}`}
+                  data-hint-highlighted={hintedTarget === num ? 'true' : undefined}
                   animate={wrongShake === num ? { x: [-10, 10, -10, 10, 0] } : {}}
                   transition={{ duration: 0.4 }}
                   whileHover={!isMatched ? { scale: 1.05 } : {}}
@@ -239,7 +261,7 @@ export function CountMatch({ onComplete, allowSkip = true }: CountMatchProps) {
                     isMatched 
                       ? 'bg-green-200 border-green-300 opacity-60 scale-95 cursor-default'
                       : 'bg-emerald-100 border-emerald-300 shadow-md hover:bg-emerald-200'
-                  }`}
+                  } ${hintedTarget === num && !isMatched ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                 >
                   {Array.from({ length: num }).map((_, i) => (
                     <motion.div
