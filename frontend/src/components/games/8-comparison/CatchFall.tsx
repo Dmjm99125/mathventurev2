@@ -65,6 +65,13 @@ const itemsDatabase = [
   { emoji: '🗼', type: 'tall' }
 ];
 
+export function getCatchFallHint(targetType: 'short' | 'tall') {
+  return {
+    message: `Catch the ${targetType.toUpperCase()} item in the ${targetType} bin.`,
+    targetType,
+  };
+}
+
 interface CatchFallProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
