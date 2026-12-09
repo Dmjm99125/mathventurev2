@@ -4,6 +4,8 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Sandwich } from 'lucide-react';
 import { scoreByPosition } from '@/lib/games/sequence-scoring';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const METADATA = {
     bread: { emoji: '🍞', style: 'bg-[#FFE082] border-[#FFB300]', name: 'Bread' },
@@ -128,9 +130,16 @@ export function SandwichMaker({ onComplete, allowSkip = false }: { onComplete?: 
   const isCompleted = currentStep === activePattern.length && level === 3;
   const isPerfect = allowSkip || wrongAttempts === 0;
   const platePattern = allowSkip === false ? [...placed, ...activePattern.slice(placed.length)] : activePattern;
+  const hintDetails = getSandwichMakerHint(activePattern, currentStep);
+  const hintEnabled = Boolean(allowSkip) && !isLevelDone && !isCompleted && Boolean(hintDetails);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${level}-${currentStep}`,
+  });
+  const hintedIngredient = hint.hintVisible ? hintDetails?.targetIngredient : null;
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-[#FFFDE7] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-amber-200 shrink-0 min-h-[600px] overflow-hidden">
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-[#FFFDE7] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-amber-200 shrink-0 min-h-[600px] overflow-hidden">
       
       {/* Header */}
       <div className="w-full flex justify-between items-center mb-4 bg-white/80 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-amber-100 flex-wrap gap-4 z-10">
@@ -169,6 +178,15 @@ export function SandwichMaker({ onComplete, allowSkip = false }: { onComplete?: 
          ))}
       </div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails?.message ?? ''}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-10"
+      />
       {/* Game Board */}
       <div className="flex flex-col md:flex-row w-full max-w-3xl gap-6 z-10">
           
@@ -179,10 +197,11 @@ export function SandwichMaker({ onComplete, allowSkip = false }: { onComplete?: 
                   {(Object.keys(METADATA) as ItemType[]).map((type) => (
                       <motion.button
                          key={type}
+                         data-hint-highlighted={hintedIngredient === type ? 'true' : undefined}
                          whileHover={{ scale: 1.05 }}
                          whileTap={{ scale: 0.95 }}
                          onClick={() => handleIngredientClick(type)}
-                         className={`flex flex-col items-center justify-center p-3 rounded-2xl border-2 shadow-[0_4px_0_0_rgba(0,0,0,0.15)] active:translate-y-1 active:shadow-none transition-all ${METADATA[type].style}`}
+                         className={`flex flex-col items-center justify-center p-3 rounded-2xl border-2 shadow-[0_4px_0_0_rgba(0,0,0,0.15)] active:translate-y-1 active:shadow-none transition-all ${METADATA[type].style} ${hintedIngredient === type ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                       >
                          <span className="text-4xl drop-shadow-sm">{METADATA[type].emoji}</span>
                          <span className="text-xs font-bold text-slate-700 mt-1 uppercase tracking-wide">{METADATA[type].name}</span>
