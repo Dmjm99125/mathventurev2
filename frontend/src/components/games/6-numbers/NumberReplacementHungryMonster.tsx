@@ -20,6 +20,7 @@ export function NumberReplacementHungryMonster({ onComplete, allowSkip = true }:
         icon: '👾',
         item: '🍪',
         answerLabel: 'How many snacks does the monster need?',
+        hintFormatter: getNumberReplacementHungryMonsterHint,
         colors: { panel: 'bg-purple-50', border: 'border-purple-300', button: 'bg-purple-500 hover:bg-purple-600' },
       }}
     />
