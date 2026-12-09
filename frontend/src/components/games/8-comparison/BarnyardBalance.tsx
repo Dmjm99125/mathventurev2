@@ -65,6 +65,13 @@ const farmPairs = [
 
 const farmPrizes = ['🌻', '🍎', '🌽', '🥚', '🥕', '🍯', '🥛', '🍉'];
 
+export function getBarnyardBalanceHint(isLookingForHeavy: boolean, isLeftHeavy: boolean) {
+  return {
+    message: `Choose the ${isLookingForHeavy ? 'heavier' : 'lighter'} item.`,
+    targetSide: isLeftHeavy === isLookingForHeavy ? 'left' as const : 'right' as const,
+  };
+}
+
 interface BarnyardBalanceProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
