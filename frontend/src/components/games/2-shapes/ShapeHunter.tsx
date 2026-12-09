@@ -7,6 +7,25 @@ const SHAPES = ["Circle", "Square", "Rectangle", "Triangle"];
 const QUIZ_ROUNDS = 10;
 const REWARDS = ["🎈", "🐰", "🦄", "🐶", "⭐", "🎁", "🐱", "🌈"];
 
+export interface ShapeHunterHint {
+  message: string;
+  targetShape: string;
+}
+
+const SHAPE_CLUES: Record<string, string> = {
+  Circle: 'Look for the round shape with no corners!',
+  Square: 'Look for the shape with 4 equal sides!',
+  Rectangle: 'Look for the long box shape with 2 long and 2 short sides!',
+  Triangle: 'Look for the shape with 3 sides and 3 corners!',
+};
+
+export function getShapeHunterHint(targetShape: string): ShapeHunterHint {
+  return {
+    message: SHAPE_CLUES[targetShape] ?? `Tap the glowing ${targetShape}!`,
+    targetShape,
+  };
+}
+
 export function ShapeHunter({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [targetShape, setTargetShape] = useState('');
   const [score, setScore] = useState(0);
