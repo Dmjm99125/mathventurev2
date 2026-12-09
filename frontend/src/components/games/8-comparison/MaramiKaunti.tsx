@@ -52,6 +52,13 @@ const playSound = (type: 'correct' | 'wrong' | 'fanfare' | 'pop') => {
   }
 };
 
+export function getMaramiKauntiHint(isLookingForMore: boolean, targetPatch: 'left' | 'right') {
+  return {
+    message: `Choose the patch with ${isLookingForMore ? 'more' : 'fewer'} flowers.`,
+    targetPatch,
+  };
+}
+
 interface MaramiKauntiProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
