@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
+import { getDailyRoutineTimeHint } from './dailyRoutineTimeHint';
 
 const playSound = (type: 'correct' | 'wrong' | 'fanfare' | 'tick' | 'alarm') => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -147,6 +150,12 @@ export function DailyRoutineTime({ onComplete, allowSkip = true }: DailyRoutineT
   const [clockHour, setClockHour] = useState(12);
   const [isShaking, setIsShaking] = useState(false);
   const [canClick, setCanClick] = useState(true);
+  const hintDetails = getDailyRoutineTimeHint(clockHour, currentRoutine.hour);
+  const hintEnabled = allowSkip !== false && !isCompleted && canClick;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${currentRoutine.text}-${currentRoutine.hour}-${clockHour}`,
+  });
 
   const setupRound = () => {
     const randomRoutine = ROUTINES[Math.floor(Math.random() * ROUTINES.length)];
@@ -231,7 +240,7 @@ export function DailyRoutineTime({ onComplete, allowSkip = true }: DailyRoutineT
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center justify-center p-6 bg-[#ede7f6] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display select-none overflow-hidden text-center">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center justify-center p-6 bg-[#ede7f6] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display select-none overflow-hidden text-center">
       
       {/* Skip Button */}
       <div className="mb-2 flex w-full justify-center md:justify-end z-10">
@@ -241,6 +250,16 @@ export function DailyRoutineTime({ onComplete, allowSkip = true }: DailyRoutineT
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="relative z-30 mb-3"
+      />
 
       <div className="mb-2 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 px-2 text-lg font-bold text-[#4527a0] md:justify-start md:px-4 md:text-xl">
         Score: {score} / {MAX_SCORE}
@@ -278,7 +297,8 @@ export function DailyRoutineTime({ onComplete, allowSkip = true }: DailyRoutineT
           whileHover={canClick ? { scale: 1.05, filter: 'brightness(1.1)' } : {}}
           whileTap={canClick ? { scale: 0.95 } : {}}
           onClick={handleAddHour}
-          className="bg-[#29b6f6] border-4 border-[#0288d1] text-white font-bold text-2xl md:text-3xl px-6 md:px-8 py-3 md:py-4 rounded-2xl shadow-md font-['Comic_Sans_MS']"
+          data-hint-highlighted={hint.hintVisible && hintDetails.targetControl === 'add-hour' ? 'true' : undefined}
+          className={`bg-[#29b6f6] border-4 border-[#0288d1] text-white font-bold text-2xl md:text-3xl px-6 md:px-8 py-3 md:py-4 rounded-2xl shadow-md font-['Comic_Sans_MS'] ${hint.hintVisible && hintDetails.targetControl === 'add-hour' ? 'ring-[5px] ring-amber-400 ring-offset-2' : ''}`}
         >
           +1 Hour
         </motion.button>
@@ -287,7 +307,8 @@ export function DailyRoutineTime({ onComplete, allowSkip = true }: DailyRoutineT
           whileHover={canClick ? { scale: 1.05, filter: 'brightness(1.1)' } : {}}
           whileTap={canClick ? { scale: 0.95 } : {}}
           onClick={handleSetAlarm}
-          className="bg-[#66bb6a] border-4 border-[#388e3c] text-white font-bold text-2xl md:text-3xl px-6 md:px-8 py-3 md:py-4 rounded-2xl shadow-md font-['Comic_Sans_MS']"
+          data-hint-highlighted={hint.hintVisible && hintDetails.targetControl === 'set-alarm' ? 'true' : undefined}
+          className={`bg-[#66bb6a] border-4 border-[#388e3c] text-white font-bold text-2xl md:text-3xl px-6 md:px-8 py-3 md:py-4 rounded-2xl shadow-md font-['Comic_Sans_MS'] ${hint.hintVisible && hintDetails.targetControl === 'set-alarm' ? 'ring-[5px] ring-amber-400 ring-offset-2' : ''}`}
         >
           Set Alarm!
         </motion.button>
