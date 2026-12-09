@@ -4,6 +4,8 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle } from 'lucide-react';
 import { scoreByPosition } from '@/lib/games/sequence-scoring';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const SIZES = [3, 5, 7, 9];
 
@@ -122,9 +124,16 @@ export function ShortestLongest({ onComplete, allowSkip = false }: { onComplete?
   const isCompleted = currentIndex === SIZES.length;
   const isPerfect = allowSkip || wrongAttempts === 0;
   const slotSizes = allowSkip === false ? [...placed, ...SIZES.slice(placed.length)] : SIZES;
+  const hintDetails = getShortestLongestHint(currentIndex);
+  const hintEnabled = Boolean(allowSkip) && !isCompleted && Boolean(hintDetails);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: currentIndex,
+  });
+  const hintedSize = hint.hintVisible ? hintDetails?.targetSize : null;
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-[#dff5d8] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-green-200 shrink-0 min-h-[600px]">
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-[#dff5d8] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-green-200 shrink-0 min-h-[600px]">
       
       {/* Header */}
       <div className="w-full flex justify-between items-center mb-6 bg-white/80 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-green-100 flex-wrap gap-4">
@@ -182,6 +191,15 @@ export function ShortestLongest({ onComplete, allowSkip = false }: { onComplete?
         </AnimatePresence>
       </div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails?.message ?? ''}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4"
+      />
       {/* Available Items */}
       <div className="flex flex-col items-center justify-center gap-6 w-full max-w-2xl mb-8 min-h-[200px]">
         <AnimatePresence>
@@ -192,6 +210,7 @@ export function ShortestLongest({ onComplete, allowSkip = false }: { onComplete?
             return (
               <motion.button
                 key={`avail-${size}`}
+                data-hint-highlighted={hintedSize === size ? 'true' : undefined}
                 layout
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -199,7 +218,7 @@ export function ShortestLongest({ onComplete, allowSkip = false }: { onComplete?
                 whileHover={{ scale: 1.05, x: 10 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => handleCaterpillarClick(size)}
-                className="bg-white/80 hover:bg-white p-3 rounded-full border-4 border-green-300 shadow-[0_6px_0_0_#86efac] active:translate-y-1 active:shadow-none transition-all cursor-pointer"
+                className={`bg-white/80 hover:bg-white p-3 rounded-full border-4 shadow-[0_6px_0_0_#86efac] active:translate-y-1 active:shadow-none transition-all cursor-pointer ${hintedSize === size ? 'border-amber-400 ring-4 ring-amber-400 animate-pulse' : 'border-green-300'}`}
               >
                  <Caterpillar size={size} />
               </motion.button>
