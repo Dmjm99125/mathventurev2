@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 
@@ -81,6 +83,13 @@ export function MaramiKaunti({ onComplete, allowSkip = true }: MaramiKauntiProps
   const [feedback, setFeedback] = useState("");
   const [isCompleted, setIsCompleted] = useState(false);
   const [stars, setStars] = useState<{ id: number, x: number, y: number }[]>([]);
+
+  const hintDetails = getMaramiKauntiHint(isLookingForMore, targetPatch);
+  const hintEnabled = allowSkip !== false && !isCompleted;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${isLookingForMore}-${targetPatch}`,
+  });
 
   const setupRound = () => {
     setFeedback("");
@@ -178,7 +187,7 @@ export function MaramiKaunti({ onComplete, allowSkip = true }: MaramiKauntiProps
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 rounded-[3rem] shadow-sm min-h-[650px] border-4 border-white relative font-display text-center select-none overflow-hidden bg-gradient-to-b from-[#87CEEB] to-[#E0F7FA]">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 rounded-[3rem] shadow-sm min-h-[650px] border-4 border-white relative font-display text-center select-none overflow-hidden bg-gradient-to-b from-[#87CEEB] to-[#E0F7FA]">
       
       {/* Scenery */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[3rem] z-0">
@@ -217,6 +226,16 @@ export function MaramiKaunti({ onComplete, allowSkip = true }: MaramiKauntiProps
         )}
       </div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-20"
+      />
+
       <div className="w-full max-w-lg mt-4 flex flex-col items-center z-10 flex-grow">
         
         <h1 className="text-2xl md:text-3xl font-extrabold text-[#1b5e20] mb-2 drop-shadow-md">Marami o Kaunti? 🌸</h1>
@@ -235,7 +254,8 @@ export function MaramiKaunti({ onComplete, allowSkip = true }: MaramiKauntiProps
         <div className="flex justify-center gap-6 md:gap-10 mt-auto mb-12 w-full max-w-[500px]">
           
           <motion.div
-            className="w-[145px] h-[195px] md:w-[170px] md:h-[220px] bg-[#795548] border-[6px] border-[#5d4037] shadow-[0_8px_0_#3e2723] rounded-2xl p-2 flex flex-wrap justify-center items-start content-start overflow-hidden cursor-pointer"
+            data-hint-highlighted={hint.hintVisible && hintDetails.targetPatch === 'left' ? 'true' : undefined}
+            className={`w-[145px] h-[195px] md:w-[170px] md:h-[220px] bg-[#795548] border-[6px] border-[#5d4037] shadow-[0_8px_0_#3e2723] rounded-2xl p-2 flex flex-wrap justify-center items-start content-start overflow-hidden cursor-pointer ${hint.hintVisible && hintDetails.targetPatch === 'left' ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => handlePatchClick('left')}
@@ -256,7 +276,8 @@ export function MaramiKaunti({ onComplete, allowSkip = true }: MaramiKauntiProps
           </motion.div>
 
           <motion.div
-            className="w-[145px] h-[195px] md:w-[170px] md:h-[220px] bg-[#795548] border-[6px] border-[#5d4037] shadow-[0_8px_0_#3e2723] rounded-2xl p-2 flex flex-wrap justify-center items-start content-start overflow-hidden cursor-pointer"
+            data-hint-highlighted={hint.hintVisible && hintDetails.targetPatch === 'right' ? 'true' : undefined}
+            className={`w-[145px] h-[195px] md:w-[170px] md:h-[220px] bg-[#795548] border-[6px] border-[#5d4037] shadow-[0_8px_0_#3e2723] rounded-2xl p-2 flex flex-wrap justify-center items-start content-start overflow-hidden cursor-pointer ${hint.hintVisible && hintDetails.targetPatch === 'right' ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => handlePatchClick('right')}
