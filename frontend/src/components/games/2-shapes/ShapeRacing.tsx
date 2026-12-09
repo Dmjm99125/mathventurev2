@@ -14,6 +14,18 @@ const TRACKS = [
   { id: 'desert', class: 'from-[#f4d03f] to-[#e67e22]' },
 ];
 
+export interface ShapeRacingHint {
+  message: string;
+  targetShape: string;
+}
+
+export function getShapeRacingHint(targetShape: string): ShapeRacingHint {
+  return {
+    message: `Tap the glowing ${targetShape} racer on the track!`,
+    targetShape,
+  };
+}
+
 export function ShapeRacing({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [score, setScore] = useState(0);
   const [completedItems, setCompletedItems] = useState(0);
