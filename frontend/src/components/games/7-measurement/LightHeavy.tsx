@@ -58,6 +58,12 @@ interface Item {
   w: number;
 }
 
+export function getLightHeavyHint(target: 'HEAVY' | 'LIGHT') {
+  return target === 'HEAVY'
+    ? { message: 'Choose the item that weighs more.', targetWeight: 10 }
+    : { message: 'Choose the item that weighs less.', targetWeight: 1 };
+}
+
 const items: Item[] = [
   {name: "Elephant", emoji: "🐘", w: 10},
   {name: "Feather", emoji: "🪶", w: 1},
