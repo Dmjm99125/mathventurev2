@@ -4,6 +4,8 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, XCircle, Train } from 'lucide-react';
 import { scoreByPosition } from '@/lib/games/sequence-scoring';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const ITEMS_2D = [{a:"🍰",b:"🧆"}, {a:"🍎",b:"🍐"}, {a:"🍩",b:"🍪"}, {a:"🐱",b:"🐶"}, {a:"🚗",b:"🚁"}];
 const ITEMS_3D = [{a:"🔴",b:"🟦",c:"⭐"}, {a:"🦁",b:"🐵",c:"🐘"}, {a:"🍌",b:"🍇",c:"🍓"}];
@@ -161,11 +163,18 @@ export function PatternTrainAcademy({ onComplete, allowSkip = false }: { onCompl
   const isCompleted = trainStatus === 'exit' && level === 11;
   const isPerfect = allowSkip || wrongAttempts === 0;
   const diffStyle = getDifficultyStyles();
+  const hintDetails = getPatternTrainAcademyHint(pattern, activeSlot);
+  const hintEnabled = Boolean(allowSkip) && Boolean(sessions) && trainStatus === 'idle' && !isCompleted && Boolean(hintDetails);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${level}-${activeSlot ?? 'done'}`,
+  });
+  const hintedChoice = hint.hintVisible ? hintDetails?.targetChoice : null;
 
   if (!sessions) return null;
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-[#bae6fd] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-sky-300 shrink-0 overflow-hidden min-h-[600px]">
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-[#bae6fd] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-sky-300 shrink-0 overflow-hidden min-h-[600px]">
       
       {/* Header */}
       <div className="w-full flex justify-between items-center mb-6 bg-white/80 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-sky-200 flex-wrap gap-4 z-10">
@@ -245,19 +254,29 @@ export function PatternTrainAcademy({ onComplete, allowSkip = false }: { onCompl
          </motion.div>
       </div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails?.message ?? ''}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-10"
+      />
       {/* Available Choices */}
       <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6 w-full max-w-3xl mb-8 min-h-[100px] z-10">
         <AnimatePresence>
           {choices.map((choice) => (
               <motion.button
                 key={`choice-${choice}`}
+                data-hint-highlighted={hintedChoice === choice ? 'true' : undefined}
                 layout
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}
                 whileHover={{ scale: 1.1, y: -5 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => handleChoiceClick(choice)}
-                className="w-16 h-16 md:w-20 md:h-20 bg-white rounded-2xl flex flex-col items-center justify-center text-4xl shadow-[0_6px_0_0_#d97706] border-4 border-amber-400 cursor-pointer active:translate-y-2 active:shadow-none transition-all"
+                className={`w-16 h-16 md:w-20 md:h-20 bg-white rounded-2xl flex flex-col items-center justify-center text-4xl shadow-[0_6px_0_0_#d97706] border-4 cursor-pointer active:translate-y-2 active:shadow-none transition-all ${hintedChoice === choice ? 'border-amber-500 ring-4 ring-amber-400 animate-pulse' : 'border-amber-400'}`}
               >
                  {choice}
               </motion.button>
