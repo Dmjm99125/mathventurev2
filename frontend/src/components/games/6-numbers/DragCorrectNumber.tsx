@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 // Simple sound synthesis so we don't need external audio files
 const playSound = (type: 'correct' | 'wrong') => {
@@ -61,6 +63,13 @@ export function DragCorrectNumber({ onComplete, allowSkip = true }: DragCorrectN
 
   const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+  const hintDetails = getDragCorrectNumberHint(targetNumber);
+  const hintEnabled = allowSkip !== false && !isCompleted && !isAnswerLocked;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${attempts}-${targetNumber}`,
+  });
+  const hintedChoice = hint.hintVisible ? hintDetails.targetChoice : null;
 
   const generateGame = () => {
     const answer = Math.floor(Math.random() * 10) + 1;
@@ -185,7 +194,7 @@ export function DragCorrectNumber({ onComplete, allowSkip = true }: DragCorrectN
   }
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-8 bg-gradient-to-b from-teal-100 to-green-100 rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative overflow-hidden">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-8 bg-gradient-to-b from-teal-100 to-green-100 rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative overflow-hidden">
 
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -237,12 +246,23 @@ export function DragCorrectNumber({ onComplete, allowSkip = true }: DragCorrectN
           ))}
         </motion.div>
 
+        <FreePlayHint
+          enabled={hintEnabled}
+          hintReady={hint.hintReady}
+          hintVisible={hint.hintVisible}
+          hintText={hintDetails.message}
+          onReveal={hint.revealHint}
+          onDismiss={hint.dismissHint}
+          className="mb-6"
+        />
+
         {/* Options */}
         <div className="flex flex-wrap justify-center gap-4 md:gap-8">
           <AnimatePresence mode="popLayout">
             {options.map((num) => (
               <motion.div
                 key={`${num}-${score}`}
+                data-hint-highlighted={hintedChoice === num ? 'true' : undefined}
                 initial={{ scale: 0, y: 20 }}
                 animate={{ scale: 1, y: 0 }}
                 exit={{ scale: 0, opacity: 0 }}
@@ -251,7 +271,7 @@ export function DragCorrectNumber({ onComplete, allowSkip = true }: DragCorrectN
                 draggable
                 onDragStart={(e: any) => handleDragStart(e, num)}
                 onClick={() => handleAnswer(num)}
-                className="w-20 h-20 md:w-24 md:h-24 bg-rose-300 rounded-2xl flex items-center justify-center text-4xl md:text-5xl font-bold text-white shadow-lg cursor-grab active:cursor-grabbing border-b-4 border-rose-400"
+                className={`w-20 h-20 md:w-24 md:h-24 bg-rose-300 rounded-2xl flex items-center justify-center text-4xl md:text-5xl font-bold text-white shadow-lg cursor-grab active:cursor-grabbing border-b-4 border-rose-400 ${hintedChoice === num ? 'ring-4 ring-amber-400 animate-pulse scale-110' : ''}`}
               >
                 {num}
               </motion.div>
