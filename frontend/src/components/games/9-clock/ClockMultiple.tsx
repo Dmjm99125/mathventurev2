@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 
@@ -45,6 +47,13 @@ const playSound = (type: 'correct' | 'wrong' | 'fanfare') => {
 const NUMBER_WORDS = [
   "", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"
 ];
+
+export function getClockMultipleHint(targetHour: number) {
+  return {
+    message: `Choose the clock showing ${NUMBER_WORDS[targetHour] ?? targetHour} o'clock.`,
+    targetHour,
+  };
+}
 
 const MiniClock = ({ hour }: { hour: number }) => {
   const hourAngle = (hour % 12) * 30; 
@@ -107,6 +116,12 @@ export function ClockMultiple({ onComplete, allowSkip = true }: ClockMultiplePro
   const [canClick, setCanClick] = useState(true);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<'none' | 'correct' | 'wrong'>('none');
+  const hintDetails = getClockMultipleHint(targetHour);
+  const hintEnabled = allowSkip !== false && !isCompleted && canClick && options.length > 0;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${targetHour}-${options.join(',')}`,
+  });
 
   const setupRound = () => {
     const hour = Math.floor(Math.random() * 12) + 1;
@@ -202,7 +217,7 @@ export function ClockMultiple({ onComplete, allowSkip = true }: ClockMultiplePro
   };
 
   return (
-    <div className="w-full max-w-5xl flex flex-col items-center justify-center p-6 bg-gradient-to-b from-[#e0f7fa] to-[#b2ebf2] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display select-none overflow-hidden text-center">
+    <div {...hint.containerProps} className="w-full max-w-5xl flex flex-col items-center justify-center p-6 bg-gradient-to-b from-[#e0f7fa] to-[#b2ebf2] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display select-none overflow-hidden text-center">
       
       {/* Skip Button */}
       <div className="mb-2 flex w-full justify-center md:justify-end z-10">
@@ -212,6 +227,16 @@ export function ClockMultiple({ onComplete, allowSkip = true }: ClockMultiplePro
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="relative z-30 mb-3"
+      />
 
       <div className="mb-2 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 px-2 text-lg font-bold text-[#00838f] md:justify-start md:px-4 md:text-xl">
         Score: {score} / {MAX_SCORE}
@@ -246,7 +271,8 @@ export function ClockMultiple({ onComplete, allowSkip = true }: ClockMultiplePro
               key={index + '-' + opt}
               whileHover={canClick ? { scale: 1.05 } : {}}
               whileTap={canClick ? { scale: 0.95 } : {}}
-              className={`p-6 rounded-[2rem] shadow-lg transition-colors ${btnClass}`}
+              data-hint-highlighted={hint.hintVisible && opt === hintDetails.targetHour ? 'true' : undefined}
+              className={`p-6 rounded-[2rem] shadow-lg transition-colors ${btnClass} ${hint.hintVisible && opt === hintDetails.targetHour ? 'ring-[5px] ring-amber-400 ring-offset-2' : ''}`}
               onClick={() => handleChoice(index, opt)}
             >
               <MiniClock hour={opt} />
