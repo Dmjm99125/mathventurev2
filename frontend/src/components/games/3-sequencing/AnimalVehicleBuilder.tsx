@@ -4,6 +4,8 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Puzzle, Trophy } from 'lucide-react';
 import { scoreByPosition } from '@/lib/games/sequence-scoring';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const LIBRARY = [
     { char: "🐟", parts: 3, name: "The Shiny Fish! 🐟", color: "#e0f2fe" },
@@ -161,12 +163,20 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
   const isLevelDone = isMerged && level < 5;
   const isCompleted = isMerged && level === 5;
   const isPerfect = allowSkip || wrongAttempts === 0;
+  const hintDetails = currentPuzzle ? getAnimalVehicleBuilderHint(currentIndex, currentPuzzle.parts) : null;
+  const hintEnabled = Boolean(allowSkip) && Boolean(currentPuzzle) && !isMerged && Boolean(hintDetails);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${level}-${currentIndex}`,
+  });
+  const hintedOrderIndex = hint.hintVisible ? hintDetails?.targetOrderIndex : null;
 
   if (!currentPuzzle) return null;
 
   return (
     <div 
       className="w-full max-w-4xl mx-auto p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 shrink-0 min-h-[600px] transition-colors duration-500"
+      {...hint.containerProps}
       style={{ backgroundColor: currentPuzzle.color, borderColor: 'rgba(255,255,255,0.6)' }}
     >
       {/* Header */}
@@ -236,6 +246,15 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
         </AnimatePresence>
       </motion.div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails?.message ?? ''}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4"
+      />
       {/* Available Items */}
       <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6 w-full max-w-3xl mb-8 min-h-[120px]">
         <AnimatePresence>
@@ -246,6 +265,7 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
             return (
               <motion.button
                 key={`avail-${orderIndex}`}
+                data-hint-highlighted={hintedOrderIndex === orderIndex ? 'true' : undefined}
                 layout
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -253,7 +273,7 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
                 whileHover={{ scale: 1.1, y: -5 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => handlePieceClick(orderIndex)}
-                className="cursor-pointer active:translate-y-1 transition-transform"
+                className={`cursor-pointer active:translate-y-1 transition-transform rounded-2xl ${hintedOrderIndex === orderIndex ? 'ring-4 ring-amber-400 animate-pulse' : ''}`}
               >
                  <EmojiPiece char={currentPuzzle.char} parts={currentPuzzle.parts} orderIndex={orderIndex} />
               </motion.button>
