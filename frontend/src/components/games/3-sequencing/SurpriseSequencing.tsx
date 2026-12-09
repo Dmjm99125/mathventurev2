@@ -24,6 +24,20 @@ const BANKS = {
   }
 };
 
+export interface SurpriseSequencingHint {
+  message: string;
+  targetItem: string;
+}
+
+export function getSurpriseSequencingHint(sequence: string[], currentIndex: number): SurpriseSequencingHint | null {
+  if (currentIndex < 0 || currentIndex >= sequence.length) return null;
+  const targetItem = sequence[currentIndex];
+  return {
+    message: `Tap the next item in the sequence: ${targetItem}!`,
+    targetItem,
+  };
+}
+
 export function SurpriseSequencing({ onComplete, allowSkip = false }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
   const [level, setLevel] = useState(1);
   const [bankGuide, setBankGuide] = useState('');
