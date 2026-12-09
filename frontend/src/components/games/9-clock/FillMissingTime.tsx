@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
+import { getFillMissingTimeHint } from './fillMissingTimeHint';
 
 const playSound = (type: 'correct' | 'wrong' | 'fanfare' | 'pop' | 'pick') => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -114,6 +117,12 @@ export function FillMissingTime({ onComplete, allowSkip = true }: FillMissingTim
   const [options, setOptions] = useState<number[]>([]);
   const [isCompleted, setIsCompleted] = useState(false);
   const [dragState, setDragState] = useState<'idle' | 'dragging' | 'success'>('idle');
+  const hintDetails = getFillMissingTimeHint(targetHour);
+  const hintEnabled = allowSkip !== false && !isCompleted && dragState === 'idle' && options.length > 0;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${targetHour}-${options.join(',')}`,
+  });
 
   const dropZoneRef = useRef<HTMLDivElement>(null);
 
@@ -250,7 +259,7 @@ export function FillMissingTime({ onComplete, allowSkip = true }: FillMissingTim
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center justify-center p-6 bg-[#e8f5e9] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display select-none overflow-hidden text-center">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center justify-center p-6 bg-[#e8f5e9] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display select-none overflow-hidden text-center">
       
       {/* Skip Button */}
       <div className="mb-2 flex w-full justify-center md:justify-end z-10">
@@ -260,6 +269,16 @@ export function FillMissingTime({ onComplete, allowSkip = true }: FillMissingTim
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="relative z-30 mb-3"
+      />
 
       <div className="mb-2 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 px-2 text-lg font-bold text-[#2e7d32] md:justify-start md:px-4 md:text-xl">
         Score: {score} / {MAX_SCORE}
@@ -277,7 +296,9 @@ export function FillMissingTime({ onComplete, allowSkip = true }: FillMissingTim
         It is
         <div 
           ref={dropZoneRef}
+          data-hint-highlighted={hint.hintVisible ? 'true' : undefined}
           className={`w-20 h-20 md:w-24 md:h-24 border-4 border-dashed rounded-[1rem] flex items-center justify-center text-3xl md:text-4xl font-bold transition-colors mx-1 md:mx-4 shadow-inner
+            ${hint.hintVisible ? 'ring-[5px] ring-amber-400 ring-offset-2' : ''}
             ${dragState === 'dragging' ? 'bg-[#fff59d] border-[#fbc02d] scale-105' : ''}
             ${dragState === 'success' ? 'bg-[#c8e6c9] border-[#4caf50] text-[#1565c0]' : 'bg-[#e3f2fd] border-[#90caf9] text-[#bbdefb]'}`
           }
@@ -305,7 +326,8 @@ export function FillMissingTime({ onComplete, allowSkip = true }: FillMissingTim
               onClick={() => handleClick(opt)}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="w-20 h-20 bg-[#29b6f6] border-4 border-[#0288d1] rounded-[1rem] flex items-center justify-center text-white text-4xl font-bold shadow-md cursor-pointer touch-none hover:z-50 active:z-50 font-['Comic_Sans_MS']"
+              data-hint-highlighted={hint.hintVisible && opt === hintDetails.targetHour ? 'true' : undefined}
+              className={`w-20 h-20 bg-[#29b6f6] border-4 border-[#0288d1] rounded-[1rem] flex items-center justify-center text-white text-4xl font-bold shadow-md cursor-pointer touch-none hover:z-50 active:z-50 font-['Comic_Sans_MS'] ${hint.hintVisible && opt === hintDetails.targetHour ? 'ring-[5px] ring-amber-400 ring-offset-2' : ''}`}
             >
               {opt}
             </motion.div>
