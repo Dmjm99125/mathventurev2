@@ -1,3 +1,4 @@
+import type React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -6,6 +7,13 @@ import {
 } from '@/components/games/2-shapes/HungryDragon';
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
+vi.mock('framer-motion', async () => {
+  const actual = await vi.importActual<typeof import('framer-motion')>('framer-motion');
+  return {
+    ...actual,
+    AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  };
+});
 
 describe('HungryDragon free-play idle hints', () => {
   afterEach(() => {
@@ -26,9 +34,6 @@ describe('HungryDragon free-play idle hints', () => {
     const { container } = render(<HungryDragon />);
 
     fireEvent.click(screen.getByText('START FEEDING'));
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
 
     expect(screen.queryByTestId('free-play-hint-button')).not.toBeInTheDocument();
 
@@ -46,9 +51,6 @@ describe('HungryDragon free-play idle hints', () => {
     render(<HungryDragon allowSkip={false} />);
 
     fireEvent.click(screen.getByText('START FEEDING'));
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
 
     act(() => {
       vi.advanceTimersByTime(15000);

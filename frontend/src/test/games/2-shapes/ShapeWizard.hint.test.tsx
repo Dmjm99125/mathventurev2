@@ -1,3 +1,4 @@
+import type React from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -6,6 +7,13 @@ import {
 } from '@/components/games/2-shapes/ShapeWizard';
 
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
+vi.mock('framer-motion', async () => {
+  const actual = await vi.importActual<typeof import('framer-motion')>('framer-motion');
+  return {
+    ...actual,
+    AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  };
+});
 
 describe('ShapeWizard free-play idle hints', () => {
   afterEach(() => {
@@ -26,17 +34,8 @@ describe('ShapeWizard free-play idle hints', () => {
     const { container } = render(<ShapeWizard />);
 
     fireEvent.click(screen.getByText('PLAY!'));
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
     fireEvent.click(screen.getByText('CONTINUE'));
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
     fireEvent.click(screen.getByText('GO!'));
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
 
     expect(screen.queryByTestId('free-play-hint-button')).not.toBeInTheDocument();
 
@@ -54,17 +53,8 @@ describe('ShapeWizard free-play idle hints', () => {
     render(<ShapeWizard allowSkip={false} />);
 
     fireEvent.click(screen.getByText('PLAY!'));
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
     fireEvent.click(screen.getByText('CONTINUE'));
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
     fireEvent.click(screen.getByText('GO!'));
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
 
     act(() => {
       vi.advanceTimersByTime(15000);
