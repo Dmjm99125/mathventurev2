@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui';
 import { Star } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const SHAPES = [
     { name: 'CIRCLE/BILOG', color: '#f94144', symbol: '●' },
@@ -190,9 +192,15 @@ export function ShapeMatchingGame({ onComplete, allowSkip = true }: { onComplete
     const isQuizComplete = allowSkip === false
         ? completedItems >= QUIZ_ROUNDS
         : score >= QUIZ_ROUNDS;
+    const hintEnabled = allowSkip !== false && !isQuizComplete;
+    const hintDetails = getShapeMatchingHint(targetShape);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${targetShape.name}-${score}`,
+    });
 
     return (
-        <div ref={containerRef} className="w-full max-w-4xl mx-auto bg-[#fffae3] rounded-3xl shadow-xl overflow-hidden min-h-[600px] flex flex-col relative border-4 border-yellow-200 shrink-0">
+        <div ref={containerRef} {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-[#fffae3] rounded-3xl shadow-xl overflow-hidden min-h-[600px] flex flex-col relative border-4 border-yellow-200 shrink-0">
 
             {/* HUD & Header */}
             <div className="bg-white px-4 py-4 sm:px-6 md:p-6 shadow-sm flex flex-col items-center z-20 relative w-full border-b-2 border-gray-100">
@@ -217,6 +225,15 @@ export function ShapeMatchingGame({ onComplete, allowSkip = true }: { onComplete
                 <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-2xl font-bold text-orange-500 md:text-3xl">
                     Stars: {score} / 10 <Star className="fill-orange-500 text-orange-500 h-8 w-8" />
                 </div>
+                <FreePlayHint
+                    enabled={hintEnabled}
+                    hintReady={hint.hintReady}
+                    hintVisible={hint.hintVisible}
+                    hintText={hintDetails.message}
+                    onReveal={hint.revealHint}
+                    onDismiss={hint.dismissHint}
+                    className="mt-3"
+                />
 
                 {allowSkip === false && (
                     <div className={`mt-2 min-h-8 text-xl font-bold ${quizFeedback === 'Correct!' ? 'text-green-600' : quizFeedback === 'Wrong answer' ? 'text-red-600' : 'text-gray-500'}`}>
@@ -239,17 +256,21 @@ export function ShapeMatchingGame({ onComplete, allowSkip = true }: { onComplete
             {/* Play Area */}
             <div className="relative z-20 flex flex-1 items-center justify-center p-5 sm:p-6 md:p-12">
                 <div className="flex w-full max-w-2xl flex-wrap justify-center gap-4 sm:gap-6 md:gap-10">
-                    {options.map((opt, i) => (
+                    {options.map((opt, i) => {
+                        const isHinted = hint.hintVisible && opt.name === hintDetails.targetShapeName;
+                        return (
                         <button
                             key={i}
+                            data-hint-highlighted={isHinted ? 'true' : undefined}
                             disabled={allowSkip === false && (isRoundLocked || isQuizComplete)}
-                            className="flex h-28 w-28 items-center justify-center rounded-[2rem] text-6xl text-white shadow-[0_8px_0_0_rgba(0,0,0,0.2)] transition-all hover:-translate-y-2 hover:shadow-[0_12px_0_0_rgba(0,0,0,0.2)] active:translate-y-2 active:shadow-[0_2px_0_0_rgba(0,0,0,0.2)] sm:h-32 sm:w-32 sm:text-7xl md:h-44 md:w-44 md:text-[7rem]"
+                            className={`flex h-28 w-28 items-center justify-center rounded-[2rem] text-6xl text-white shadow-[0_8px_0_0_rgba(0,0,0,0.2)] transition-all hover:-translate-y-2 hover:shadow-[0_12px_0_0_rgba(0,0,0,0.2)] active:translate-y-2 active:shadow-[0_2px_0_0_rgba(0,0,0,0.2)] sm:h-32 sm:w-32 sm:text-7xl md:h-44 md:w-44 md:text-[7rem] ${isHinted ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                             style={{ backgroundColor: opt.color }}
                             onClick={(e) => handleChoice(opt, e)}
                         >
                             {opt.symbol}
                         </button>
-                    ))}
+                        );
+                    })}
                 </div>
             </div>
 
