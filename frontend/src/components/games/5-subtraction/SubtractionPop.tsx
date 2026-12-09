@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Star, Sparkles } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const EMOJIS = ['🎈', '🍎', '⭐', '🐻', '🚗', '🦆'];
 
@@ -36,6 +38,13 @@ export function SubtractionPop({ onComplete, allowSkip = true }: { onComplete?: 
 
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
+    const hintDetails = getSubtractionPopHint(num1, num2);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${currentQuestion}-${num1}-${num2}`,
+    });
+    const hintedAnswer = hint.hintVisible ? hintDetails.targetAnswer : null;
 
     const generateQuestion = () => {
         const n1 = Math.floor(Math.random() * 4) + 4; // 4 to 7
@@ -126,7 +135,7 @@ export function SubtractionPop({ onComplete, allowSkip = true }: { onComplete?: 
     };
 
     return (
-        <div className="w-full max-w-3xl mx-auto bg-green-50 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-teal-400 min-h-[500px]">
+        <div {...hint.containerProps} className="w-full max-w-3xl mx-auto bg-green-50 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-teal-400 min-h-[500px]">
             
             {/* Header */}
             <div className="w-full flex justify-between items-center mb-6 bg-white/90 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-teal-200 flex-wrap gap-4">
@@ -158,6 +167,16 @@ export function SubtractionPop({ onComplete, allowSkip = true }: { onComplete?: 
                         <div className="text-5xl md:text-6xl font-black text-slate-700 tracking-[0.2em] font-display mb-6">
                             {num1} - {num2} = ?
                         </div>
+
+                        <FreePlayHint
+                            enabled={hintEnabled}
+                            hintReady={hint.hintReady}
+                            hintVisible={hint.hintVisible}
+                            hintText={hintDetails.message}
+                            onReveal={hint.revealHint}
+                            onDismiss={hint.dismissHint}
+                            className="mb-4"
+                        />
 
                         {/* Visual Area */}
                         <div className="flex justify-center items-center flex-wrap gap-3 md:gap-4 w-full bg-green-50/50 p-6 rounded-3xl border-2 border-dashed border-teal-400 mb-6 min-h-[140px]">
@@ -200,11 +219,13 @@ export function SubtractionPop({ onComplete, allowSkip = true }: { onComplete?: 
                             {options.map((opt, i) => (
                                 <Button
                                     key={`opt-${i}-${currentQuestion}`}
+                                    data-hint-highlighted={hintedAnswer === opt ? 'true' : undefined}
                                     onClick={() => checkAnswer(opt)}
                                     disabled={message.type === 'success' || disabledOptions.has(opt)}
                                     className={`
                                         bg-teal-400 hover:bg-teal-500 text-white font-bold text-4xl w-24 h-20 md:w-32 md:h-24 rounded-2xl active:translate-y-1 active:shadow-none transition-all shadow-[0_6px_0_0_#14b8a6] border-none
                                         ${disabledOptions.has(opt) ? 'opacity-30 grayscale cursor-not-allowed' : ''}
+                                        ${hintedAnswer === opt ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}
                                     `}
                                 >
                                     {opt}
