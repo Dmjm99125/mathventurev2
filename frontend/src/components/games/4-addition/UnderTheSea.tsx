@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Star, Waves } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const OCEAN_ITEMS = ['🫧', '🐠', '🐙', '🦀', '🐳', '🐢'];
 
@@ -43,6 +45,13 @@ export function UnderTheSea({ onComplete, allowSkip = true }: { onComplete?: (sc
     
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
+    const hintDetails = getUnderTheSeaHint(num1, num2, icon1, icon2);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${currentQuestion}-${num1}-${num2}`,
+    });
+    const hintedChoice = hint.hintVisible ? hintDetails.targetChoice : null;
 
     const generateQuestion = () => {
         const n1 = Math.floor(Math.random() * 5) + 1; // 1 to 5
@@ -161,7 +170,7 @@ export function UnderTheSea({ onComplete, allowSkip = true }: { onComplete?: (sc
     ];
 
     return (
-        <div className="w-full max-w-4xl mx-auto bg-sky-100 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-sky-400 min-h-[500px]">
+        <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-sky-100 p-6 md:p-10 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-sky-400 min-h-[500px]">
             
             {/* Header */}
             <div className="w-full flex justify-between items-center mb-6 bg-white/80 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-sky-200 flex-wrap gap-4">
@@ -241,12 +250,22 @@ export function UnderTheSea({ onComplete, allowSkip = true }: { onComplete?: (sc
                         </div>
                     </div>
 
+                    <FreePlayHint
+                        enabled={hintEnabled}
+                        hintReady={hint.hintReady}
+                        hintVisible={hint.hintVisible}
+                        hintText={hintDetails.message}
+                        onReveal={hint.revealHint}
+                        onDismiss={hint.dismissHint}
+                        className="mb-4"
+                    />
                     {/* Multiple Choice Options */}
                     <div className="grid grid-cols-2 gap-4 md:gap-6 w-full max-w-md">
                         {options.map((opt, index) => (
                             <Button 
                                 key={index}
-                                className={`${btnColors[index]} text-white font-bold text-4xl h-24 rounded-3xl active:translate-y-1 active:shadow-none transition-all border-none`}
+                                data-hint-highlighted={hintedChoice === opt ? 'true' : undefined}
+                                className={`${btnColors[index]} text-white font-bold text-4xl h-24 rounded-3xl active:translate-y-1 active:shadow-none transition-all border-none ${hintedChoice === opt ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                                 onClick={() => checkAnswer(opt)}
                                 disabled={message.type !== ''}
                             >
