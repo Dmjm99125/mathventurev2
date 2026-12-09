@@ -44,6 +44,39 @@ function playInstruction(audioRef: { current: HTMLAudioElement | null }) {
   void audio.play().catch(() => undefined);
 }
 
+export interface LittleColorArtistsHint {
+  message: string;
+  targetColorValue: string | null;
+  highlightFinish: boolean;
+}
+
+export function getLittleColorArtistsHint(state: {
+  hasDrawing: boolean;
+  usedColors: string[];
+}): LittleColorArtistsHint {
+  if (!state.hasDrawing) {
+    return {
+      message: 'Draw or stamp on the canvas using at least 3 different colors!',
+      targetColorValue: COLORS[0].value,
+      highlightFinish: false,
+    };
+  }
+  if (state.usedColors.length < 3) {
+    const nextColor = COLORS.find((entry) => !state.usedColors.includes(entry.value)) ?? COLORS[0];
+    const remaining = 3 - state.usedColors.length;
+    return {
+      message: `Pick ${nextColor.name} (${nextColor.englishName}) and draw! (${remaining} more color${remaining > 1 ? 's' : ''} needed)`,
+      targetColorValue: nextColor.value,
+      highlightFinish: false,
+    };
+  }
+  return {
+    message: 'Awesome! Click "Tapos na!" when your masterpiece is ready!',
+    targetColorValue: null,
+    highlightFinish: true,
+  };
+}
+
 export function LittleColorArtists({
   onComplete,
   allowSkip = true,
