@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const BABY_DINOS = ['🦕', '🦖', '👶', '🐉', '🐊'];
 const FOSSILS = ['🦴', '🦕', '🦖', '🌋', '🌴', '💎', '👑'];
@@ -33,6 +35,13 @@ export function DinoEgg({ onComplete, allowSkip = true }: { onComplete?: (score?
     
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && !isCompleted;
+    const hintDetails = getDinoEggHint(targetAnswer);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${currentQuestion}-${targetAnswer}`,
+    });
+    const hintedNest = hint.hintVisible ? hintDetails.targetCount : null;
 
     const generateQuestion = () => {
         const isSubtraction = Math.random() > 0.5;
@@ -134,7 +143,7 @@ export function DinoEgg({ onComplete, allowSkip = true }: { onComplete?: (score?
     };
 
     return (
-        <div className="w-full max-w-lg mx-auto bg-gradient-to-b from-sky-200 to-green-200 p-4 md:p-8 rounded-[2rem] shadow-2xl flex flex-col items-center relative border-8 border-green-700 min-h-[650px]">
+        <div {...hint.containerProps} className="w-full max-w-lg mx-auto bg-gradient-to-b from-sky-200 to-green-200 p-4 md:p-8 rounded-[2rem] shadow-2xl flex flex-col items-center relative border-8 border-green-700 min-h-[650px]">
             
             {/* HUD */}
             <div className="w-full flex flex-wrap items-center justify-between gap-3 mb-4 bg-white/80 p-3 rounded-2xl shadow-sm border-2 border-green-700">
@@ -170,6 +179,16 @@ export function DinoEgg({ onComplete, allowSkip = true }: { onComplete?: (score?
                     </div>
                 </div>
 
+                <FreePlayHint
+                    enabled={hintEnabled}
+                    hintReady={hint.hintReady}
+                    hintVisible={hint.hintVisible}
+                    hintText={hintDetails.message}
+                    onReveal={hint.revealHint}
+                    onDismiss={hint.dismissHint}
+                    className="mb-4"
+                />
+
                 <p className="text-slate-600 font-bold mb-4">Tap the correct nest to help them hatch!</p>
 
                 {/* Nests Container */}
@@ -177,6 +196,7 @@ export function DinoEgg({ onComplete, allowSkip = true }: { onComplete?: (score?
                     {nests.map((nest) => (
                         <motion.button
                             key={nest.id}
+                            data-hint-highlighted={hintedNest === nest.count ? 'true' : undefined}
                             whileHover={{ scale: nest.isWrong || nest.isHatched ? 1 : 1.02 }}
                             whileTap={{ scale: nest.isWrong || nest.isHatched ? 1 : 0.95 }}
                             onClick={() => handleTapNest(nest.id, nest.count)}
@@ -184,6 +204,7 @@ export function DinoEgg({ onComplete, allowSkip = true }: { onComplete?: (score?
                             className={`
                                 w-full min-h-[90px] rounded-[1.5rem] p-4 flex justify-center items-center gap-2 flex-wrap shadow-lg border-4 transition-all
                                 ${nest.isWrong ? 'opacity-30 border-amber-900 bg-amber-900/50 cursor-not-allowed' : 'bg-gradient-to-b from-yellow-200 via-yellow-100 to-amber-900 border-amber-900 cursor-pointer'}
+                                ${hintedNest === nest.count ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}
                             `}
                         >
                             <AnimatePresence mode="popLayout">
