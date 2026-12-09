@@ -6,6 +6,19 @@ import { Play, CheckCircle2, XCircle, Star } from 'lucide-react';
 
 const FRUITS = ["🍎", "🍌", "🍇", "🍓", "🍍"];
 
+export interface FruitSubtractionHint {
+    message: string;
+    targetAnswer: number;
+}
+
+export function getFruitSubtractionHint(num1: number, num2: number): FruitSubtractionHint {
+    const targetAnswer = num1 - num2;
+    return {
+        message: `Subtract ${num2} from ${num1}: ${num1} - ${num2} = ${targetAnswer}.`,
+        targetAnswer,
+    };
+}
+
 export function FruitSubtraction({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [num1, setNum1] = useState(0);
     const [num2, setNum2] = useState(0);
