@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
+import { getDragMatchingClockHint } from './dragMatchingClockHint';
 
 const playSound = (type: 'correct' | 'wrong' | 'fanfare' | 'pop' | 'pick') => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -124,6 +127,12 @@ export function DragMatchingClock({ onComplete, allowSkip = true }: DragMatching
   const [options, setOptions] = useState<number[]>([]);
   const [isCompleted, setIsCompleted] = useState(false);
   const [dragState, setDragState] = useState<'idle' | 'dragging' | 'success'>('idle');
+  const hintDetails = getDragMatchingClockHint(targetHour);
+  const hintEnabled = allowSkip !== false && !isCompleted && dragState === 'idle' && options.length > 0;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${targetHour}-${options.join(',')}`,
+  });
 
   const dropZoneRef = useRef<HTMLDivElement>(null);
 
@@ -262,7 +271,7 @@ export function DragMatchingClock({ onComplete, allowSkip = true }: DragMatching
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center justify-center p-6 bg-[#fff3e0] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display select-none overflow-hidden text-center">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center justify-center p-6 bg-[#fff3e0] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display select-none overflow-hidden text-center">
       
       {/* Skip Button */}
       <div className="mb-2 flex w-full justify-center md:justify-end z-10">
@@ -272,6 +281,16 @@ export function DragMatchingClock({ onComplete, allowSkip = true }: DragMatching
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="relative z-30 mb-3"
+      />
 
       <div className="mb-2 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 px-2 text-lg font-bold text-[#e65100] md:justify-start md:px-4 md:text-xl">
         Score: {score} / {MAX_SCORE}
@@ -310,7 +329,8 @@ export function DragMatchingClock({ onComplete, allowSkip = true }: DragMatching
               onClick={() => handleClick(opt)}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="cursor-pointer touch-none hover:z-50 active:z-50"
+              data-hint-highlighted={hint.hintVisible && opt === hintDetails.targetHour ? 'true' : undefined}
+              className={`cursor-pointer touch-none hover:z-50 active:z-50 ${hint.hintVisible && opt === hintDetails.targetHour ? 'rounded-xl ring-[5px] ring-amber-400 ring-offset-2' : ''}`}
             >
               <MiniClock hour={opt} />
             </motion.div>
