@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, RotateCcw, Star, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import { getBoundedAdditionOperands } from '@/lib/games/arithmeticBounds';
 
 export type AdditionReplacementTheme = {
@@ -10,7 +12,26 @@ export type AdditionReplacementTheme = {
   promptIcon: string;
   optionIcons: string[];
   colors: { panel: string; border: string; accent: string; button: string };
+  hintFormatter?: (operands: [number, number], answer: number) => string;
 };
+
+export interface AdditionReplacementHint {
+  message: string;
+  targetChoice: number;
+}
+
+export function getAdditionReplacementHint(
+  operands: [number, number],
+  formatter?: (operands: [number, number], answer: number) => string,
+): AdditionReplacementHint {
+  const answer = operands[0] + operands[1];
+  return {
+    message: formatter
+      ? formatter(operands, answer)
+      : `Count together: ${operands[0]} + ${operands[1]} = ${answer}!`,
+    targetChoice: answer,
+  };
+}
 
 export function AdditionReplacementGame({ theme, onComplete, allowSkip = true }: {
   theme: AdditionReplacementTheme;
@@ -25,6 +46,13 @@ export function AdditionReplacementGame({ theme, onComplete, allowSkip = true }:
   const [isCompleted, setIsCompleted] = useState(false);
   const maxRounds = 5;
   const answer = operands[0] + operands[1];
+  const hintDetails = getAdditionReplacementHint(operands, theme.hintFormatter);
+  const hintEnabled = allowSkip !== false && !isCompleted && selected === null;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${round}-${operands[0]}-${operands[1]}`,
+  });
+  const hintedChoice = hint.hintVisible ? hintDetails.targetChoice : null;
 
   const nextQuestion = () => {
     const next = getBoundedAdditionOperands();
@@ -53,7 +81,7 @@ export function AdditionReplacementGame({ theme, onComplete, allowSkip = true }:
   };
 
   return (
-    <div className={`w-full max-w-3xl mx-auto rounded-[2rem] border-8 ${theme.colors.border} ${theme.colors.panel} p-5 md:p-8 shadow-xl`}>
+    <div {...hint.containerProps} className={`w-full max-w-3xl mx-auto rounded-[2rem] border-8 ${theme.colors.border} ${theme.colors.panel} p-5 md:p-8 shadow-xl`}>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h2 className={`text-2xl md:text-3xl font-black ${theme.colors.accent}`}>{theme.icon} {theme.title}</h2>
@@ -69,11 +97,21 @@ export function AdditionReplacementGame({ theme, onComplete, allowSkip = true }:
           <div className="rounded-3xl bg-white p-6 text-center shadow-inner">
             <div className="mb-4 text-5xl md:text-7xl" aria-hidden="true">{theme.promptIcon}</div>
             <div className="text-5xl md:text-7xl font-black text-slate-700">{operands[0]} <span className={theme.colors.accent}>+</span> {operands[1]} <span className={theme.colors.accent}>=</span> ?</div>
+            <FreePlayHint
+              enabled={hintEnabled}
+              hintReady={hint.hintReady}
+              hintVisible={hint.hintVisible}
+              hintText={hintDetails.message}
+              onReveal={hint.revealHint}
+              onDismiss={hint.dismissHint}
+              className="mt-4"
+            />
             <div className="mt-8 grid grid-cols-3 gap-3">
               {choices.map((choice, index) => {
                 const correct = selected !== null && choice === answer;
                 const wrong = selected === choice && choice !== answer;
-                return <button key={`${choice}-${index}`} onClick={() => choose(choice)} className={`rounded-2xl border-4 p-3 text-3xl font-black transition-transform hover:scale-105 ${correct ? 'border-emerald-500 bg-emerald-100 text-emerald-700' : wrong ? 'border-rose-500 bg-rose-100 text-rose-700' : `${theme.colors.button} text-white`}`}>
+                const isHinted = hintedChoice === choice;
+                return <button key={`${choice}-${index}`} data-hint-highlighted={isHinted ? 'true' : undefined} onClick={() => choose(choice)} className={`rounded-2xl border-4 p-3 text-3xl font-black transition-transform hover:scale-105 ${correct ? 'border-emerald-500 bg-emerald-100 text-emerald-700' : wrong ? 'border-rose-500 bg-rose-100 text-rose-700' : `${theme.colors.button} text-white`} ${isHinted ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}>
                   {theme.optionIcons[index]} {choice}
                   {correct && <CheckCircle2 className="mx-auto mt-1 h-5 w-5" />}
                   {wrong && <XCircle className="mx-auto mt-1 h-5 w-5" />}
