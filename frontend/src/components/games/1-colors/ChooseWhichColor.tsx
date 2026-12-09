@@ -19,7 +19,7 @@ export function getChooseWhichColorHint(question: {
   const targetOptionIndex = question.options.findIndex((option) => option.isCorrect);
   if (targetOptionIndex < 0) return null;
 
-  const cleanPrompt = question.prompt.replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, '').trim();
+  const cleanPrompt = question.prompt.replace(/&nbsp;?/g, ' ').replace(/<[^>]+>/g, '').trim();
   const colorMatch = cleanPrompt.match(/kulay\s+([^\s.!?]+)/i);
   const colorHint = colorMatch ? ` (${colorMatch[1]})` : '';
 
