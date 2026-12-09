@@ -3,6 +3,8 @@ import { Button } from '@/components/ui';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { Trophy, Star, Navigation } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const SHAPES = ["Circle", "Square", "Rectangle", "Triangle"];
 const QUIZ_ROUNDS = 10;
@@ -38,6 +40,13 @@ export function ShapeRacing({ onComplete, allowSkip = true }: { onComplete?: (sc
   const [earnedRewards, setEarnedRewards] = useState<string[]>([]);
   const [isCompleted, setIsCompleted] = useState(false);
   const [trackTheme, setTrackTheme] = useState(TRACKS[0]);
+  const hintEnabled = allowSkip !== false && !isRacing && !isCompleted && Boolean(targetShape);
+  const hintDetails = getShapeRacingHint(targetShape);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${targetShape}-${score}`,
+  });
+  const hintedShape = hint.hintVisible ? hintDetails.targetShape : null;
   
   // Track cars progress
   const [carPositions, setCarPositions] = useState<Record<string, number>>({});
@@ -130,7 +139,7 @@ export function ShapeRacing({ onComplete, allowSkip = true }: { onComplete?: (sc
   };
 
   return (
-    <div className={`w-full max-w-5xl mx-auto bg-gradient-to-b ${trackTheme.class} p-4 md:p-8 rounded-[3rem] shadow-2xl flex flex-col items-center relative overflow-hidden shrink-0 h-fit min-h-[600px] border-4 border-white/30 transition-colors duration-1000`}>
+    <div {...hint.containerProps} className={`w-full max-w-5xl mx-auto bg-gradient-to-b ${trackTheme.class} p-4 md:p-8 rounded-[3rem] shadow-2xl flex flex-col items-center relative overflow-hidden shrink-0 h-fit min-h-[600px] border-4 border-white/30 transition-colors duration-1000`}>
       
       {/* Top Bar */}
       <div className="w-full flex justify-between items-center mb-6 flex-wrap gap-4 bg-white/90 p-4 rounded-3xl shadow-lg border border-white/50 backdrop-blur-sm z-10">
@@ -165,6 +174,15 @@ export function ShapeRacing({ onComplete, allowSkip = true }: { onComplete?: (sc
         </h2>
       </div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-10"
+      />
       {/* Progress Bar */}
       <div className="w-full max-w-2xl h-6 bg-white/50 rounded-full overflow-hidden shadow-inner mb-6 z-10 border-2 border-white/30 p-1">
         <div className="h-full bg-green-500 rounded-full transition-all duration-500 ease-out" style={{ width: `${progressWidth}%` }} />
@@ -188,7 +206,8 @@ export function ShapeRacing({ onComplete, allowSkip = true }: { onComplete?: (sc
 
             {/* Car */}
             <motion.div
-              className="absolute left-2 md:left-4 z-10 cursor-pointer drop-shadow-xl flex items-center justify-center"
+              data-hint-highlighted={hintedShape === shape ? 'true' : undefined}
+              className={`absolute left-2 md:left-4 z-10 cursor-pointer drop-shadow-xl flex items-center justify-center rounded-2xl p-1 ${hintedShape === shape ? 'ring-4 ring-amber-400 animate-pulse bg-amber-200/30' : ''}`}
               animate={{ left: `${carPositions[shape] || 2}%` }}
               transition={{ duration: carDurations[shape] || 0, ease: "easeInOut" }}
               whileHover={{ scale: isRacing ? 1 : 1.1 }}
