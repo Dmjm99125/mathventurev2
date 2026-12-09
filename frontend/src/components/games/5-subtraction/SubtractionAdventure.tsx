@@ -8,6 +8,19 @@ import { getBoundedSubtractionOperands } from '@/lib/games/arithmeticBounds';
 const CHARACTERS = ['🐻', '🐱', '🐸'];
 const FRUITS = ["🍎", "🍌", "🍇", "🍓", "🍍"];
 
+export interface SubtractionAdventureHint {
+    message: string;
+    targetAnswer: number;
+}
+
+export function getSubtractionAdventureHint(num1: number, num2: number): SubtractionAdventureHint {
+    const targetAnswer = num1 - num2;
+    return {
+        message: `Subtract ${num2} from ${num1}: ${num1} - ${num2} = ${targetAnswer}.`,
+        targetAnswer,
+    };
+}
+
 export function SubtractionAdventure({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [gameState, setGameState] = useState<'menu' | 'playing' | 'completed'>('menu');
     const [character, setCharacter] = useState('🐻');
