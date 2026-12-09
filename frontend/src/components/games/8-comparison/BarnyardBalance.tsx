@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 
@@ -92,6 +94,13 @@ export function BarnyardBalance({ onComplete, allowSkip = true }: BarnyardBalanc
   const [canClick, setCanClick] = useState(true);
   const [answeredItems, setAnsweredItems] = useState(0);
 
+  const hintDetails = getBarnyardBalanceHint(isLookingForHeavy, isLeftHeavy);
+  const hintEnabled = allowSkip !== false && !isCompleted && canClick;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${isLookingForHeavy}-${isLeftHeavy}-${currentPair.heavy.name}`,
+  });
+
   const setupRound = () => {
     setIsLookingForHeavy(Math.random() > 0.5);
     setCurrentPair(farmPairs[Math.floor(Math.random() * farmPairs.length)]);
@@ -166,7 +175,7 @@ export function BarnyardBalance({ onComplete, allowSkip = true }: BarnyardBalanc
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-gradient-to-b from-[#f0fdf4] to-[#dcfce7] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-gradient-to-b from-[#f0fdf4] to-[#dcfce7] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -176,6 +185,16 @@ export function BarnyardBalance({ onComplete, allowSkip = true }: BarnyardBalanc
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-20"
+      />
 
       <div className="w-full max-w-[440px] mt-4 flex flex-col items-center z-10 flex-grow bg-white border-[6px] border-[#ef4444] rounded-[32px] p-6 shadow-[0_20px_40px_rgba(239,68,68,0.15)] relative">
         
@@ -201,7 +220,8 @@ export function BarnyardBalance({ onComplete, allowSkip = true }: BarnyardBalanc
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0, opacity: 0 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
-              className="w-[42%] h-[140px] bg-white border-4 border-[#e2e8f0] rounded-[20px] flex flex-col justify-center items-center cursor-pointer shadow-[0_6px_0_#cbd5e1] hover:shadow-[0_2px_0_#cbd5e1] hover:translate-y-1 transition-all"
+              data-hint-highlighted={hint.hintVisible && hintDetails.targetSide === 'left' ? 'true' : undefined}
+              className={`w-[42%] h-[140px] bg-white border-4 border-[#e2e8f0] rounded-[20px] flex flex-col justify-center items-center cursor-pointer shadow-[0_6px_0_#cbd5e1] hover:shadow-[0_2px_0_#cbd5e1] hover:translate-y-1 transition-all ${hint.hintVisible && hintDetails.targetSide === 'left' ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
               onClick={() => handleCardClick(isLeftHeavy)}
             >
               <div className="text-[3.8rem] mb-1 leading-none">{isLeftHeavy ? currentPair.heavy.emoji : currentPair.light.emoji}</div>
@@ -215,7 +235,8 @@ export function BarnyardBalance({ onComplete, allowSkip = true }: BarnyardBalanc
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0, opacity: 0 }}
               transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.1 }}
-              className="w-[42%] h-[140px] bg-white border-4 border-[#e2e8f0] rounded-[20px] flex flex-col justify-center items-center cursor-pointer shadow-[0_6px_0_#cbd5e1] hover:shadow-[0_2px_0_#cbd5e1] hover:translate-y-1 transition-all"
+              data-hint-highlighted={hint.hintVisible && hintDetails.targetSide === 'right' ? 'true' : undefined}
+              className={`w-[42%] h-[140px] bg-white border-4 border-[#e2e8f0] rounded-[20px] flex flex-col justify-center items-center cursor-pointer shadow-[0_6px_0_#cbd5e1] hover:shadow-[0_2px_0_#cbd5e1] hover:translate-y-1 transition-all ${hint.hintVisible && hintDetails.targetSide === 'right' ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
               onClick={() => handleCardClick(!isLeftHeavy)}
             >
               <div className="text-[3.8rem] mb-1 leading-none">{!isLeftHeavy ? currentPair.heavy.emoji : currentPair.light.emoji}</div>
