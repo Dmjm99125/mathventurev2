@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 
@@ -77,6 +79,13 @@ export function WhichIsLonger({ onComplete, allowSkip = true }: WhichIsLongerPro
   const [feedback, setFeedback] = useState<'none' | 'correct' | 'wrong'>('none');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
+
+  const hintDetails = getWhichIsLongerHint(length1, length2);
+  const hintEnabled = allowSkip !== false && !isCompleted && canClick;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${length1}-${length2}`,
+  });
 
   const advanceAssignedRound = (newAnsweredItems: number) => {
     if (allowSkip !== false) return false;
@@ -173,7 +182,7 @@ export function WhichIsLonger({ onComplete, allowSkip = true }: WhichIsLongerPro
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-4 sm:p-6 bg-[#e0f7fa] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-4 sm:p-6 bg-[#e0f7fa] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -183,6 +192,16 @@ export function WhichIsLonger({ onComplete, allowSkip = true }: WhichIsLongerPro
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-20"
+      />
 
       <div className="w-full max-w-[500px] mt-4 flex flex-col items-center z-10 flex-grow bg-white rounded-3xl p-4 sm:p-6 shadow-[0_4px_10px_rgba(0,0,0,0.1)] relative">
         
@@ -214,7 +233,8 @@ export function WhichIsLonger({ onComplete, allowSkip = true }: WhichIsLongerPro
               ? (feedback === 'correct' ? '#a5d6a7' : '#ef9a9a') 
               : '#b2ebf2'
           }}
-          className="w-full flex items-center justify-start rounded-xl p-3 sm:p-4 my-2 sm:my-3 cursor-pointer min-h-[65px] sm:min-h-[80px] overflow-hidden"
+          data-hint-highlighted={hint.hintVisible && hintDetails.targetIndex === 0 ? 'true' : undefined}
+          className={`w-full flex items-center justify-start rounded-xl p-3 sm:p-4 my-2 sm:my-3 cursor-pointer min-h-[65px] sm:min-h-[80px] overflow-hidden ${hint.hintVisible && hintDetails.targetIndex === 0 ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
           onClick={() => handleChoice(1, length1)}
         >
           <div className="text-2xl sm:text-4xl md:text-5xl whitespace-nowrap tracking-tighter leading-none">
@@ -231,7 +251,8 @@ export function WhichIsLonger({ onComplete, allowSkip = true }: WhichIsLongerPro
               ? (feedback === 'correct' ? '#a5d6a7' : '#ef9a9a') 
               : '#b2ebf2'
           }}
-          className="w-full flex items-center justify-start rounded-xl p-3 sm:p-4 my-2 sm:my-3 cursor-pointer min-h-[65px] sm:min-h-[80px] overflow-hidden"
+          data-hint-highlighted={hint.hintVisible && hintDetails.targetIndex === 1 ? 'true' : undefined}
+          className={`w-full flex items-center justify-start rounded-xl p-3 sm:p-4 my-2 sm:my-3 cursor-pointer min-h-[65px] sm:min-h-[80px] overflow-hidden ${hint.hintVisible && hintDetails.targetIndex === 1 ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
           onClick={() => handleChoice(2, length2)}
         >
           <div className="text-2xl sm:text-4xl md:text-5xl whitespace-nowrap tracking-tighter leading-none">
