@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui';
 import { motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const SHAPES = ["Circle", "Square", "Rectangle", "Triangle"];
 const QUIZ_ROUNDS = 10;
@@ -35,6 +37,13 @@ export function ShapeHunter({ onComplete, allowSkip = true }: { onComplete?: (sc
   const [shuffledShapes, setShuffledShapes] = useState<string[]>([]);
   const [completedItems, setCompletedItems] = useState(0);
   const [isRoundLocked, setIsRoundLocked] = useState(false);
+  const hintEnabled = allowSkip !== false && message !== '🎉 Great Job!' && Boolean(targetShape);
+  const hintDetails = getShapeHunterHint(targetShape);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${targetShape}-${score}`,
+  });
+  const hintedShape = hint.hintVisible ? hintDetails.targetShape : null;
 
   const startRound = () => {
     const target = SHAPES[Math.floor(Math.random() * SHAPES.length)];
@@ -147,7 +156,7 @@ export function ShapeHunter({ onComplete, allowSkip = true }: { onComplete?: (sc
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-gradient-to-b from-[#87CEEB] to-[#E0F7FF] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative overflow-hidden shrink-0 h-fit min-h-[600px] border-4 border-sky-300">
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-gradient-to-b from-[#87CEEB] to-[#E0F7FF] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative overflow-hidden shrink-0 h-fit min-h-[600px] border-4 border-sky-300">
       
       {/* Header */}
       <div className="w-full flex justify-between items-center mb-6 flex-wrap gap-4 bg-white/60 p-5 rounded-3xl shadow-sm border border-sky-100">
@@ -176,6 +185,15 @@ export function ShapeHunter({ onComplete, allowSkip = true }: { onComplete?: (sc
         </h2>
       </div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4"
+      />
       {/* Message */}
       <div className="h-12 mb-6 flex items-center justify-center w-full">
         <p className={`text-2xl md:text-3xl font-bold transition-all ${message.includes('🎉') ? 'text-green-600 scale-110 drop-shadow-sm' : 'text-red-500 animate-bounce'}`}>
@@ -189,11 +207,12 @@ export function ShapeHunter({ onComplete, allowSkip = true }: { onComplete?: (sc
           {shuffledShapes.map(shape => (
             <motion.div
               key={shape}
+              data-hint-highlighted={hintedShape === shape ? 'true' : undefined}
               initial={{ scale: 0, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0, opacity: 0 }}
               transition={{ type: "spring", stiffness: 200, damping: 20 }}
-              className="flex justify-center items-center"
+              className={`flex justify-center items-center ${hintedShape === shape ? 'ring-4 ring-amber-400 animate-pulse rounded-3xl p-2 bg-white/40' : ''}`}
             >
               {renderShape(shape)}
             </motion.div>
