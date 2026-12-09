@@ -73,6 +73,14 @@ const gameData = [
   { img: '📏', name: 'ruler' },
 ];
 
+export function getSmallShortHint(targetSize: 'BIG' | 'SMALL', itemName: string) {
+  const sizeWord = targetSize === 'BIG' ? 'BIG/TALL' : 'SMALL/SHORT';
+  return {
+    message: `Find the ${sizeWord} ${itemName}!`,
+    targetSize,
+  };
+}
+
 interface SmallShortProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
