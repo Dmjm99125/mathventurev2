@@ -22,6 +22,18 @@ interface Character {
     dy: number;
 }
 
+export interface ShapeMatchingHint {
+    message: string;
+    targetShapeName: string;
+}
+
+export function getShapeMatchingHint(targetShape: { name: string; symbol: string }): ShapeMatchingHint {
+    return {
+        message: `Tap the glowing ${targetShape.name} (${targetShape.symbol}) button!`,
+        targetShapeName: targetShape.name,
+    };
+}
+
 export function ShapeMatchingGame({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [score, setScore] = useState(0);
     const [attempts, setAttempts] = useState(0);
