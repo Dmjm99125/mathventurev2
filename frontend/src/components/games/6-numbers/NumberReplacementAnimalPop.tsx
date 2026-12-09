@@ -5,6 +5,10 @@ interface NumberReplacementAnimalPopProps {
   allowSkip?: boolean;
 }
 
+export function getNumberReplacementAnimalPopHint(target: number): string {
+  return `Count ${target} animal friends!`;
+}
+
 export function NumberReplacementAnimalPop({ onComplete, allowSkip = true }: NumberReplacementAnimalPopProps) {
   return (
     <NumberReplacementGame
