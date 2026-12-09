@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 
@@ -83,6 +85,13 @@ export function SlowFun({ onComplete, allowSkip = true }: SlowFunProps) {
   const [message, setMessage] = useState("Ready to play?");
   const [roundKey, setRoundKey] = useState(0);
   const [isCompleted, setIsCompleted] = useState(false);
+
+  const hintEnabled = allowSkip !== false && gameActive && !isCompleted;
+  const hintDetails = getSlowFunHint(currentGoal);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${gameStarted}-${answeredItems}`,
+  });
 
   const startGame = () => {
     setScore(0);
@@ -195,7 +204,7 @@ export function SlowFun({ onComplete, allowSkip = true }: SlowFunProps) {
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#87CEEB] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative overflow-hidden text-[#334155] font-display">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#87CEEB] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative overflow-hidden text-[#334155] font-display">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -218,6 +227,16 @@ export function SlowFun({ onComplete, allowSkip = true }: SlowFunProps) {
         </div>
       )}
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-20"
+      />
+
       <div className="w-full max-w-lg mt-auto mb-auto bg-[#7cfc00] border-[8px] border-[#556b2f] rounded-[40px] p-5 shadow-[0_10px_0_#3e4e22] relative flex flex-col items-center">
         
         {/* Header Display */}
@@ -235,7 +254,8 @@ export function SlowFun({ onComplete, allowSkip = true }: SlowFunProps) {
           {moles.map((mole) => (
             <div key={mole.id} className="relative bg-[#4b3621] h-[100px] rounded-[40px_40px_10px_10px] overflow-hidden">
               <motion.div 
-                className="absolute left-0 w-full h-[120%] bg-[#a0522d] rounded-[30px_30px_0_0] flex items-center justify-center cursor-pointer border-4 border-[#633219] shadow-inner"
+                data-hint-highlighted={hint.hintVisible && mole.up && mole.size === hintDetails.targetSize ? 'true' : undefined}
+                className={`absolute left-0 w-full h-[120%] bg-[#a0522d] rounded-[30px_30px_0_0] flex items-center justify-center cursor-pointer border-4 border-[#633219] shadow-inner ${hint.hintVisible && mole.up && mole.size === hintDetails.targetSize ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
                 initial={{ top: '100%' }}
                 animate={{ top: mole.up ? '10%' : '100%' }}
                 transition={{ type: "spring", stiffness: 120, damping: 15 }}
