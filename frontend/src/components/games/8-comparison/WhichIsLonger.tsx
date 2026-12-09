@@ -52,6 +52,13 @@ const playSound = (type: 'correct' | 'wrong' | 'fanfare' | 'pop') => {
   }
 };
 
+export function getWhichIsLongerHint(length1: number, length2: number) {
+  return {
+    message: 'Choose the longer caterpillar.',
+    targetIndex: length1 > length2 ? 0 : 1,
+  };
+}
+
 interface WhichIsLongerProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
