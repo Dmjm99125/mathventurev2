@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const playOceanSound = (style: 'pop' | 'splash' | 'fanfare') => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -83,6 +85,13 @@ export function DeepDive({ onComplete, allowSkip = true }: DeepDiveProps) {
   const [chestUnlocked, setChestUnlocked] = useState(false);
   const [wonGem, setWonGem] = useState('');
   const [gemsBox, setGemsBox] = useState<string[]>([]);
+  const hintDetails = getDeepDiveHint(correctNumber, useWordClue, activeIcon);
+  const hintEnabled = allowSkip !== false && !chestUnlocked && !isAnswerLocked && poppedBubble === null;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${attempts}-${correctNumber}-${chestUnlocked}`,
+  });
+  const hintedChoice = hint.hintVisible ? hintDetails.targetChoice : null;
 
   const generateLevel = () => {
     const target = Math.floor(Math.random() * 9) + 1; // 1 to 9
@@ -186,7 +195,7 @@ export function DeepDive({ onComplete, allowSkip = true }: DeepDiveProps) {
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-gradient-to-b from-[#0ea5e9] to-[#0c4a6e] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-[#0284c7] relative overflow-hidden text-white font-display">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-gradient-to-b from-[#0ea5e9] to-[#0c4a6e] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-[#0284c7] relative overflow-hidden text-white font-display">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -243,6 +252,16 @@ export function DeepDive({ onComplete, allowSkip = true }: DeepDiveProps) {
 
         <p className="text-center text-[#e0f2fe] font-bold mt-2 mb-6">Tap the floating bubble to pop it!</p>
 
+        <FreePlayHint
+          enabled={hintEnabled}
+          hintReady={hint.hintReady}
+          hintVisible={hint.hintVisible}
+          hintText={hintDetails.message}
+          onReveal={hint.revealHint}
+          onDismiss={hint.dismissHint}
+          className="mb-4"
+        />
+
         {/* Bubble Zone */}
         <div className="flex justify-around items-center h-48 my-6">
           {choices.map((val, idx) => {
@@ -252,6 +271,7 @@ export function DeepDive({ onComplete, allowSkip = true }: DeepDiveProps) {
             return (
               <motion.div
                 key={`${val}-${idx}-${score}`}
+                data-hint-highlighted={hintedChoice === val ? 'true' : undefined}
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ 
                   y: isPopped ? -20 : [-5, 5, -5],
@@ -265,7 +285,7 @@ export function DeepDive({ onComplete, allowSkip = true }: DeepDiveProps) {
                 onClick={() => handlePop(val)}
                 className={`w-24 h-24 rounded-full flex items-center justify-center text-5xl font-black text-white cursor-pointer shadow-lg drop-shadow-md border-[3px] border-white/60 select-none ${
                   isWrong || isAnswerLocked ? 'pointer-events-none cursor-default' : ''
-                }`}
+                } ${hintedChoice === val ? 'ring-4 ring-amber-400 animate-pulse scale-110' : ''}`}
                 style={{
                   background: 'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8) 0%, rgba(56, 189, 248, 0.5) 50%, rgba(2, 132, 199, 0.9) 100%)'
                 }}
