@@ -4,6 +4,18 @@ import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui';
 
+export interface CountMatchHint {
+  message: string;
+  targetNumber: number;
+}
+
+export function getCountMatchHint(targetNumber: number): CountMatchHint {
+  return {
+    message: `Find the group with ${targetNumber} dots, then choose ${targetNumber}.`,
+    targetNumber,
+  };
+}
+
 // Simple sound synthesis
 const playSound = (type: 'correct' | 'wrong' | 'pop') => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
