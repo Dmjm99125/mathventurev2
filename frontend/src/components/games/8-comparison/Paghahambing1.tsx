@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 
@@ -76,6 +78,12 @@ export function Paghahambing1({ onComplete, allowSkip = true }: Paghahambing1Pro
   const [answeredItems, setAnsweredItems] = useState(0);
 
   const deckRef = useRef<string[]>([]);
+  const hintDetails = getPaghahambing1Hint(targetType);
+  const hintEnabled = allowSkip !== false && !isCompleted && bars.length > 0;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${targetType}-${bars.map((bar) => bar.id).join(',')}`,
+  });
 
   // Fisher-Yates shuffle for fair randomness
   const shuffleArray = <T,>(array: T[]): T[] => {
@@ -182,7 +190,7 @@ export function Paghahambing1({ onComplete, allowSkip = true }: Paghahambing1Pro
   if (!targetType) return null;
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#fef9e7] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#fef9e7] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -192,6 +200,16 @@ export function Paghahambing1({ onComplete, allowSkip = true }: Paghahambing1Pro
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="relative z-30 mb-3"
+      />
 
       <div className="w-full max-w-lg mt-auto mb-auto flex flex-col items-center z-10">
         
@@ -210,10 +228,11 @@ export function Paghahambing1({ onComplete, allowSkip = true }: Paghahambing1Pro
           {bars.map((bar) => (
             <motion.div
               key={bar.id}
+              data-hint-highlighted={hint.hintVisible && hintDetails.targetId === bar.id ? 'true' : undefined}
               whileHover={{ scale: 1.02, x: 10 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => handleChoice(bar.id)}
-              className="flex items-center w-full cursor-pointer"
+              className={`flex items-center w-full cursor-pointer ${hint.hintVisible && hintDetails.targetId === bar.id ? 'rounded-xl ring-[5px] ring-amber-400 ring-offset-2' : ''}`}
             >
               <div className="text-3xl mr-3 md:mr-4 shrink-0">📏</div>
               <div className="flex-grow flex items-center min-w-0">
