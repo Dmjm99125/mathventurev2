@@ -6,6 +6,19 @@ import { Play, ChevronRight } from 'lucide-react';
 
 const FARM_ANIMALS = ['🐄', '🐖', '🐑', '🐓', '🦆', '🐎'];
 
+export interface FarmHideSeekHint {
+    message: string;
+    targetCount: number;
+}
+
+export function getFarmHideSeekHint(num1: number, num2: number): FarmHideSeekHint {
+    const targetCount = num1 - num2;
+    return {
+        message: `Count ${num1} animals; ${num2} hide, leaving ${targetCount} in the grass.`,
+        targetCount,
+    };
+}
+
 export function FarmHideSeek({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [num1, setNum1] = useState(0);
     const [num2, setNum2] = useState(0);
