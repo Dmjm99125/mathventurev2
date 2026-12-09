@@ -4,6 +4,8 @@ import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play, CheckCircle2, XCircle, Sparkles, Trophy } from 'lucide-react';
 import { scoreByPosition } from '@/lib/games/sequence-scoring';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const BANKS = {
   numbers: {
@@ -138,9 +140,16 @@ export function SurpriseSequencing({ onComplete, allowSkip = false }: { onComple
   const isCompleted = currentIndex === sequence.length && level === 5;
   const isPerfect = allowSkip || wrongAttempts === 0;
   const slotSequence = allowSkip === false ? [...placed, ...sequence.slice(placed.length)] : sequence;
+  const hintDetails = getSurpriseSequencingHint(sequence, currentIndex);
+  const hintEnabled = Boolean(allowSkip) && !isLevelDone && !isCompleted && Boolean(hintDetails);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${level}-${currentIndex}`,
+  });
+  const hintedItem = hint.hintVisible ? hintDetails?.targetItem : null;
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-[#fdf2f8] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-pink-200 shrink-0 min-h-[600px]">
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-[#fdf2f8] p-4 md:p-8 rounded-[3rem] shadow-xl flex flex-col items-center relative border-8 border-pink-200 shrink-0 min-h-[600px]">
       
       {/* Header */}
       <div className="w-full flex justify-between items-center mb-6 bg-white/80 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-pink-100 flex-wrap gap-4">
@@ -193,6 +202,15 @@ export function SurpriseSequencing({ onComplete, allowSkip = false }: { onComple
         </AnimatePresence>
       </div>
 
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails?.message ?? ''}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4"
+      />
       {/* Available Items */}
       <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6 w-full max-w-3xl mb-8 min-h-[120px]">
         <AnimatePresence>
@@ -203,6 +221,7 @@ export function SurpriseSequencing({ onComplete, allowSkip = false }: { onComple
             return (
               <motion.button
                 key={`avail-${item}`}
+                data-hint-highlighted={hintedItem === item ? 'true' : undefined}
                 layout
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -210,7 +229,7 @@ export function SurpriseSequencing({ onComplete, allowSkip = false }: { onComple
                 whileHover={{ scale: 1.1, rotate: [-5, 5, 0] }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => handleItemClick(item)}
-                className="w-16 h-16 md:w-20 md:h-20 bg-[#f472b6] hover:bg-[#f9a8d4] rounded-2xl flex flex-col items-center justify-center text-3xl md:text-4xl font-bold text-white shadow-[0_6px_0_0_#be185d] border-2 border-pink-400 cursor-pointer active:translate-y-2 active:shadow-none transition-colors"
+                className={`w-16 h-16 md:w-20 md:h-20 bg-[#f472b6] hover:bg-[#f9a8d4] rounded-2xl flex flex-col items-center justify-center text-3xl md:text-4xl font-bold text-white shadow-[0_6px_0_0_#be185d] border-2 cursor-pointer active:translate-y-2 active:shadow-none transition-colors ${hintedItem === item ? 'border-amber-300 ring-4 ring-amber-400 animate-pulse' : 'border-pink-400'}`}
               >
                  {item}
               </motion.button>
