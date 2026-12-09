@@ -8,6 +8,24 @@ const LEFT_BALLOONS = ['🎈', '💖', '🦄', '🌟'];
 const RIGHT_BALLOONS = ['🔵', '🟢', '🟡', '🟠'];
 const CARNIVAL_PRIZES = ['🍿', '🍦', '🎪', '🎡', '🎢', '🦁', '🐻', '🥨', '🍭'];
 
+export interface CarnivalHint {
+    message: string;
+    targetChoice: number;
+}
+
+export function getCarnivalHint(
+    num1: number,
+    num2: number,
+    icon1: string,
+    icon2: string,
+): CarnivalHint {
+    const targetChoice = num1 + num2;
+    return {
+        message: `Count ${num1} ${icon1} and ${num2} ${icon2} balloons: ${num1} + ${num2} = ${targetChoice}!`,
+        targetChoice,
+    };
+}
+
 export function Carnival({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [num1, setNum1] = useState(0);
     const [num2, setNum2] = useState(0);
