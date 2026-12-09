@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { Check, ChevronRight, RotateCcw, Sparkles, Volume2, X } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import {
   isLittleExplorerAnswerCorrect,
   LITTLE_EXPLORER_ROUNDS,
@@ -198,6 +200,13 @@ export function MuntingEksplorador({
   const [isCompleted, setIsCompleted] = useState(false);
 
   const round: LittleExplorerRound = LITTLE_EXPLORER_ROUNDS[roundIndex];
+  const hintEnabled = Boolean(allowSkip) && hasStarted && !isCompleted && !solved;
+  const hintDetails = getMuntingEksploradorHint(round);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: roundIndex,
+  });
+  const hintedIndex = hint.hintVisible ? hintDetails.targetIndex : null;
 
   useEffect(() => () => stopClip(audioRef, musicRef), []);
 
@@ -255,7 +264,7 @@ export function MuntingEksplorador({
   };
 
   return (
-    <div className="relative mx-auto flex min-h-[620px] w-full max-w-5xl flex-col items-center justify-center overflow-hidden rounded-[2.5rem] border-8 border-sky-200 bg-gradient-to-br from-sky-100 via-amber-50 to-emerald-100 p-4 shadow-xl md:p-7">
+    <div {...hint.containerProps} className="relative mx-auto flex min-h-[620px] w-full max-w-5xl flex-col items-center justify-center overflow-hidden rounded-[2.5rem] border-8 border-sky-200 bg-gradient-to-br from-sky-100 via-amber-50 to-emerald-100 p-4 shadow-xl md:p-7">
       {!hasStarted && !isCompleted && (
         <div className="absolute inset-0 z-30 flex items-center justify-center rounded-[2rem] bg-gradient-to-br from-sky-100/95 via-amber-50/95 to-emerald-100/95 p-5 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-[2rem] border-4 border-emerald-300 bg-white p-7 text-center shadow-2xl">
@@ -302,6 +311,15 @@ export function MuntingEksplorador({
             </Button>
           </div>
           <h2 className="relative z-10 mb-4 text-center text-2xl font-black text-emerald-900 md:text-4xl">🦊 Alin ang Naiiba?</h2>
+          <FreePlayHint
+            enabled={hintEnabled}
+            hintReady={hint.hintReady}
+            hintVisible={hint.hintVisible}
+            hintText={hintDetails.message}
+            onReveal={hint.revealHint}
+            onDismiss={hint.dismissHint}
+            className="relative z-10 mb-4"
+          />
           <div className="relative z-10 grid w-full max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5">
             {round.items.map((item, index) => {
               const isSelected = selectedIndex === index;
@@ -310,8 +328,9 @@ export function MuntingEksplorador({
               return (
                 <button
                   key={`${roundIndex}-${index}`}
+                  data-hint-highlighted={hintedIndex === index ? 'true' : undefined}
                   type="button"
-                  className={`relative aspect-square rounded-3xl border-4 bg-[#fffdf4] p-2 shadow-[0_6px_0_#a7c7b4] transition-transform hover:scale-105 disabled:cursor-default ${isCorrect ? 'border-emerald-500 bg-emerald-100' : ''} ${isWrong ? 'border-rose-500 bg-rose-100' : 'border-white'}`}
+                  className={`relative aspect-square rounded-3xl border-4 bg-[#fffdf4] p-2 shadow-[0_6px_0_#a7c7b4] transition-transform hover:scale-105 disabled:cursor-default ${isCorrect ? 'border-emerald-500 bg-emerald-100' : ''} ${isWrong ? 'border-rose-500 bg-rose-100' : 'border-white'} ${hintedIndex === index ? 'ring-4 ring-amber-400 animate-pulse' : ''}`}
                   onClick={() => choose(index)}
                   disabled={solved}
                   aria-label={`Pagpipilian ${index + 1}`}
