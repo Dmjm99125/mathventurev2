@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const playMonsterSound = (style: 'chomp' | 'error' | 'fanfare') => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -84,6 +86,13 @@ export function NumberMonster({ onComplete, allowSkip = true }: NumberMonsterPro
   const [badgeUnlocked, setBadgeUnlocked] = useState(false);
   const [wonBadge, setWonBadge] = useState('');
   const [shelfBadges, setShelfBadges] = useState<string[]>([]);
+  const hintDetails = getNumberMonsterHint(targetNumber);
+  const hintEnabled = allowSkip !== false && !badgeUnlocked && !isCorrectlyGuessed && !isAnswerLocked;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${attempts}-${targetNumber}-${badgeUnlocked}`,
+  });
+  const hintedChoice = hint.hintVisible ? hintDetails.targetChoice : null;
 
   const generateLevel = () => {
     const target = Math.floor(Math.random() * 8) + 2; // 2 to 9
@@ -190,7 +199,7 @@ export function NumberMonster({ onComplete, allowSkip = true }: NumberMonsterPro
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#faf5ff] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative overflow-hidden text-[#334155] font-display">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#faf5ff] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative overflow-hidden text-[#334155] font-display">
 
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -234,6 +243,16 @@ export function NumberMonster({ onComplete, allowSkip = true }: NumberMonsterPro
           <p className="mt-2 mb-0 font-bold text-[#5b21b6]">Feed me exactly {targetNumber} snacks!</p>
         </div>
 
+        <FreePlayHint
+          enabled={hintEnabled}
+          hintReady={hint.hintReady}
+          hintVisible={hint.hintVisible}
+          hintText={hintDetails.message}
+          onReveal={hint.revealHint}
+          onDismiss={hint.dismissHint}
+          className="mb-4"
+        />
+
         {/* Choice Cards */}
         <div className="flex flex-col gap-4">
           {counts.map((count, idx) => {
@@ -243,6 +262,7 @@ export function NumberMonster({ onComplete, allowSkip = true }: NumberMonsterPro
             return (
               <motion.div
                 key={`${count}-${idx}`}
+                data-hint-highlighted={hintedChoice === count ? 'true' : undefined}
                 whileHover={!isWrong && !isCorrectlyGuessed && !isAnswerLocked ? { scale: 1.02 } : {}}
                 whileTap={!isWrong && !isCorrectlyGuessed && !isAnswerLocked ? { scale: 0.98, y: 4 } : {}}
                 onClick={() => handleChoice(count)}
@@ -251,7 +271,7 @@ export function NumberMonster({ onComplete, allowSkip = true }: NumberMonsterPro
                   : isWrong || isAnswerLocked
                     ? 'bg-[#f1f5f9] border-4 border-[#cbd5e1] shadow-[0_4px_0_#94a3b8] opacity-60 pointer-events-none translate-y-1 shadow-[0_0px_0_#94a3b8]'
                     : 'bg-[#f8fafc] border-4 border-[#e2e8f0] shadow-[0_4px_0_#cbd5e1]'
-                  }`}
+                  } ${hintedChoice === count ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
               >
                 {Array.from({ length: count }).map((_, i) => (
                   <motion.span
