@@ -13,6 +13,19 @@ const BALLOON_COLORS = [
     'bg-pink-400 border-pink-500'
 ];
 
+export interface SubtractionBalloonHint {
+    message: string;
+    targetAnswer: number;
+}
+
+export function getSubtractionBalloonHint(num1: number, num2: number): SubtractionBalloonHint {
+    const targetAnswer = num1 - num2;
+    return {
+        message: `Subtract ${num2} from ${num1}: ${num1} - ${num2} = ${targetAnswer}.`,
+        targetAnswer,
+    };
+}
+
 export function SubtractionBalloon({ onComplete, allowSkip = true }: { onComplete?: (score?: number, maxScore?: number) => void; allowSkip?: boolean }) {
     const [num1, setNum1] = useState(0);
     const [num2, setNum2] = useState(0);
