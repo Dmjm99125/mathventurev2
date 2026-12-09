@@ -61,6 +61,22 @@ interface AyusinAngLakiProps {
 const emojiSet = ["🍎", "🐘", "🚗", "🧸", "🐱", "🍦", "🌸", "🍔", "🦁"];
 type Size = 'small' | 'medium' | 'large';
 
+export function getAyusinAngLakiHint(isSmallToBig: boolean, placedItems: (Size | null)[]) {
+  const expectedOrder: Size[] = isSmallToBig
+    ? ['small', 'medium', 'large']
+    : ['large', 'medium', 'small'];
+  const nextIndex = placedItems.findIndex((item) => item === null);
+  const targetSize = nextIndex < 0 ? null : expectedOrder[nextIndex] ?? null;
+  const direction = isSmallToBig ? 'smallest to largest' : 'largest to smallest';
+
+  return {
+    message: targetSize
+      ? `Place the ${targetSize} item next, then continue from ${direction}.`
+      : `Continue from ${direction}.`,
+    targetSize,
+  };
+}
+
 const sizeMap = {
   'small': 'text-4xl md:text-5xl',
   'medium': 'text-6xl md:text-7xl',
