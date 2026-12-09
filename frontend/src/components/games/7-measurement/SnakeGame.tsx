@@ -5,6 +5,13 @@ import { ChevronRight, ArrowUp, ArrowDown, ArrowLeft, ArrowRight } from 'lucide-
 
 const QUIZ_TARGET = 5;
 
+export function getSnakeGameHint() {
+  return {
+    message: 'Guide the inchworm toward the red food to grow longer.',
+    target: 'canvas' as const,
+  };
+}
+
 const playSound = (type: 'eat' | 'crash' | 'levelup') => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
   const now = ctx.currentTime;
