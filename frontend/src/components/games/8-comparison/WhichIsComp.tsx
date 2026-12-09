@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 
@@ -104,6 +106,13 @@ export function WhichIsComp({ onComplete, allowSkip = true }: WhichIsCompProps) 
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [answeredItems, setAnsweredItems] = useState(0);
 
+  const hintDetails = getWhichIsCompHint(askingHeavier, currentOptions);
+  const hintEnabled = allowSkip !== false && !isCompleted && canClick;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${askingHeavier}-${currentOptions.map((option) => option.name).join(',')}`,
+  });
+
   const setupRound = () => {
     setAskingHeavier(Math.random() > 0.5);
     
@@ -202,7 +211,7 @@ export function WhichIsComp({ onComplete, allowSkip = true }: WhichIsCompProps) 
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#e1f5fe] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-[#e1f5fe] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -212,6 +221,16 @@ export function WhichIsComp({ onComplete, allowSkip = true }: WhichIsCompProps) 
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="mb-4 z-20"
+      />
 
       <div className="w-full max-w-[500px] mt-4 flex flex-col items-center z-10 flex-grow bg-white border-[4px] border-[#81d4fa] rounded-3xl p-6 shadow-[0_4px_10px_rgba(0,0,0,0.1)] relative">
         
@@ -255,7 +274,8 @@ export function WhichIsComp({ onComplete, allowSkip = true }: WhichIsCompProps) 
                   whileHover={canClick ? { scale: 1.05, backgroundColor: "#81d4fa" } : {}}
                   whileTap={canClick ? { scale: 0.95 } : {}}
                   transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                  className="w-[40%] flex flex-col justify-center items-center rounded-[15px] p-4 cursor-pointer min-h-[140px]"
+                  data-hint-highlighted={hint.hintVisible && index === hintDetails.targetIndex ? 'true' : undefined}
+                  className={`w-[40%] flex flex-col justify-center items-center rounded-[15px] p-4 cursor-pointer min-h-[140px] ${hint.hintVisible && index === hintDetails.targetIndex ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
                   onClick={() => handleCardClick(index)}
                 >
                   <div className="text-[4rem] leading-none mb-3">{option.emoji}</div>
