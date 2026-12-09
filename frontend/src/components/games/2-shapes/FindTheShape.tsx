@@ -3,6 +3,8 @@ import { Button } from '@/components/ui';
 import { Card } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { Play } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const SHAPES = ["⬛", "⭕", "🔺", "⭐", "🟩", "🔶"];
 
@@ -28,6 +30,12 @@ export function FindTheShape({ onComplete, allowSkip = true }: { onComplete?: (s
     const [score, setScore] = useState(0);
     const [attempts, setAttempts] = useState(0);
     const [completedItems, setCompletedItems] = useState(0);
+    const hintEnabled = allowSkip !== false && gameState === 'playing' && Boolean(targetShape);
+    const hintDetails = getFindTheShapeHint(targetShape);
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${targetShape}-${score}`,
+    });
 
     const startRound = () => {
         const target = SHAPES[Math.floor(Math.random() * SHAPES.length)];
@@ -80,7 +88,7 @@ export function FindTheShape({ onComplete, allowSkip = true }: { onComplete?: (s
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto bg-[#fce2b4] p-6 md:p-12 rounded-3xl shadow-xl flex flex-col items-center relative border-4 border-orange-200 shrink-0 h-fit">
+        <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-[#fce2b4] p-6 md:p-12 rounded-3xl shadow-xl flex flex-col items-center relative border-4 border-orange-200 shrink-0 h-fit">
 
             {/* Header */}
             <div className="w-full flex justify-between items-center mb-8 bg-white p-4 rounded-2xl shadow-sm border border-orange-100 flex-wrap gap-4">
@@ -99,17 +107,28 @@ export function FindTheShape({ onComplete, allowSkip = true }: { onComplete?: (s
             <Card className="w-48 h-48 md:w-64 md:h-64 flex items-center justify-center bg-white shadow-md border-4 border-white rounded-[3rem] mb-8 animate-in zoom-in duration-500">
                 <span className="text-[100px] md:text-[140px] leading-none drop-shadow-md transition-transform hover:scale-110">{targetShape}</span>
             </Card>
+            <FreePlayHint
+                enabled={hintEnabled}
+                hintReady={hint.hintReady}
+                hintVisible={hint.hintVisible}
+                hintText={hintDetails.message}
+                onReveal={hint.revealHint}
+                onDismiss={hint.dismissHint}
+                className="mb-6"
+            />
 
             {/* Choices Grid */}
             <div className="grid grid-cols-2 md:grid-cols-3 gap-6 w-full max-w-2xl mb-8">
                 {choices.map((shape, idx) => {
                     const isWinner = gameState === 'feedback' && shape === targetShape;
+                    const isHinted = hint.hintVisible && shape === hintDetails.targetShape;
 
                     return (
                         <button
                             key={idx}
-                            className={`h-32 md:h-40 bg-[#ffe0a3] hover:bg-[#ffd17a] border-4 border-[#ffcd66] rounded-3xl flex items-center justify-center text-7xl md:text-8xl shadow-[0_6px_0_0_#e6aa32] transition-all active:translate-y-2 active:shadow-none ${gameState === 'feedback' && !isWinner ? 'opacity-50 grayscale' : ''
-                                } ${isWinner ? 'animate-bounce' : 'hover:-translate-y-2'}`}
+                            data-hint-highlighted={isHinted ? 'true' : undefined}
+                            className={`h-32 md:h-40 bg-[#ffe0a3] hover:bg-[#ffd17a] border-4 border-[#ffcd66] rounded-3xl flex items-center justify-center text-7xl md:text-8xl shadow-[0_6px_0_0_#e6aa32] transition-all active:translate-y-2 active:shadow-none ${gameState === 'feedback' && !isWinner ? 'opacity-50 grayscale' : ''} ${isWinner ? 'animate-bounce' : 'hover:-translate-y-2'} ${isHinted ? 'ring-4 ring-amber-500 animate-pulse scale-105' : ''}`}
+
                             onClick={() => handleChoice(shape)}
                             disabled={gameState !== 'playing'}
                         >
