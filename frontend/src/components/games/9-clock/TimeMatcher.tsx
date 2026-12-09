@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
+import { getTimeMatcherHint } from './timeMatcherHint';
 
 const playSound = (type: 'correct' | 'wrong' | 'fanfare' | 'pop') => {
   const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -61,6 +64,12 @@ export function TimeMatcher({ onComplete, allowSkip = true }: TimeMatcherProps) 
   const [canClick, setCanClick] = useState(true);
   const [feedback, setFeedback] = useState<'none' | 'correct' | 'wrong'>('none');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const hintDetails = getTimeMatcherHint(targetHour);
+  const hintEnabled = allowSkip !== false && !isCompleted && canClick && options.length > 0;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${targetHour}-${options.join(',')}`,
+  });
 
   const setupRound = () => {
     // Pick random hour
@@ -206,7 +215,7 @@ export function TimeMatcher({ onComplete, allowSkip = true }: TimeMatcherProps) 
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center justify-center p-6 bg-[#e0f7fa] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display select-none overflow-hidden text-center">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center justify-center p-6 bg-[#e0f7fa] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display select-none overflow-hidden text-center">
       
       {/* Skip Button */}
       <div className="mb-2 flex w-full justify-center md:justify-end z-10">
@@ -216,6 +225,16 @@ export function TimeMatcher({ onComplete, allowSkip = true }: TimeMatcherProps) 
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="relative z-30 mb-3"
+      />
 
       <div className="mb-2 flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 px-2 text-lg font-bold text-[#006064] md:justify-start md:px-4 md:text-xl">
         Score: {score} / {MAX_SCORE}
@@ -245,7 +264,8 @@ export function TimeMatcher({ onComplete, allowSkip = true }: TimeMatcherProps) 
               key={index}
               whileHover={canClick ? { scale: 1.05 } : {}}
               whileTap={canClick ? { scale: 0.95 } : {}}
-              className={`py-4 px-8 text-2xl font-bold rounded-2xl shadow-[0_4px_6px_rgba(0,0,0,0.1)] transition-colors ${btnClass}`}
+              data-hint-highlighted={hint.hintVisible && opt === hintDetails.targetHour ? 'true' : undefined}
+              className={`py-4 px-8 text-2xl font-bold rounded-2xl shadow-[0_4px_6px_rgba(0,0,0,0.1)] transition-colors ${btnClass} ${hint.hintVisible && opt === hintDetails.targetHour ? 'ring-[5px] ring-amber-400 ring-offset-2' : ''}`}
               onClick={() => handleChoice(index, opt)}
             >
               {opt}:00
