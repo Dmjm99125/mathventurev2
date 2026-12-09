@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
 import confetti from 'canvas-confetti';
 import { CheckCircle2, XCircle, Star, Rocket, Sparkles } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const GALAXY_PRIZES = ['🪐', '🌍', '☄️', '🛸', '👽', '☀️', '🌕'];
 
@@ -77,6 +79,17 @@ export function ComicStarCatcher({ onComplete, allowSkip = true }: { onComplete?
     
     const MAX_SCORE = 5;
     const isAssignedQuiz = allowSkip === false;
+    const hintEnabled = allowSkip !== false && !isCompleted && !isLaunching && message.type === '';
+    const hintDetails = getComicStarCatcherHint({
+        num1,
+        num2,
+        leftCount: leftStars.length,
+        rightCount: rightStars.length,
+    });
+    const hint = useFreePlayHint({
+        enabled: hintEnabled,
+        resetKey: `${currentQuestion}-${leftStars.length}-${rightStars.length}`,
+    });
 
     const generateQuestion = () => {
         const n1 = Math.floor(Math.random() * 5) + 1; // 1 to 5
@@ -175,7 +188,7 @@ export function ComicStarCatcher({ onComplete, allowSkip = true }: { onComplete?
     };
 
     return (
-        <div className="w-full max-w-4xl mx-auto bg-slate-900 p-6 md:p-10 rounded-[3rem] shadow-2xl flex flex-col items-center relative border-8 border-cyan-400 min-h-[500px]">
+        <div {...hint.containerProps} className="w-full max-w-4xl mx-auto bg-slate-900 p-6 md:p-10 rounded-[3rem] shadow-2xl flex flex-col items-center relative border-8 border-cyan-400 min-h-[500px]">
             
             {/* Header */}
             <div className="w-full flex justify-between items-center mb-6 bg-slate-800/90 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-cyan-500/30 flex-wrap gap-4">
@@ -213,8 +226,9 @@ export function ComicStarCatcher({ onComplete, allowSkip = true }: { onComplete?
                             
                             <motion.button 
                                 whileTap={{ scale: 0.9 }}
+                                data-hint-highlighted={hint.hintVisible && hintDetails.highlightSide === 'left' ? 'true' : undefined}
                                 onClick={() => addStar('left')}
-                                className="flex flex-col items-center bg-slate-800 border-b-4 border-slate-950 rounded-2xl p-4 shadow-sm w-32 hover:bg-slate-700 transition-colors"
+                                className={`flex flex-col items-center bg-slate-800 border-b-4 border-slate-950 rounded-2xl p-4 shadow-sm w-32 hover:bg-slate-700 transition-colors ${hint.hintVisible && hintDetails.highlightSide === 'left' ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                             >
                                 <div className="text-5xl drop-shadow-[0_0_10px_rgba(245,158,11,0.5)] mb-2">⭐</div>
                                 <span className="text-xs font-black text-amber-500 tracking-wider">ADD GOLD</span>
@@ -222,8 +236,9 @@ export function ComicStarCatcher({ onComplete, allowSkip = true }: { onComplete?
                             
                             <motion.button 
                                 whileTap={{ scale: 0.9 }}
+                                data-hint-highlighted={hint.hintVisible && hintDetails.highlightSide === 'right' ? 'true' : undefined}
                                 onClick={() => addStar('right')}
-                                className="flex flex-col items-center bg-slate-800 border-b-4 border-slate-950 rounded-2xl p-4 shadow-sm w-32 hover:bg-slate-700 transition-colors"
+                                className={`flex flex-col items-center bg-slate-800 border-b-4 border-slate-950 rounded-2xl p-4 shadow-sm w-32 hover:bg-slate-700 transition-colors ${hint.hintVisible && hintDetails.highlightSide === 'right' ? 'ring-4 ring-amber-400 animate-pulse scale-105' : ''}`}
                             >
                                 <div className="text-5xl drop-shadow-[0_0_10px_rgba(192,132,252,0.5)] mb-2">✨</div>
                                 <span className="text-xs font-black text-purple-400 tracking-wider">ADD PURPLE</span>
@@ -282,7 +297,8 @@ export function ComicStarCatcher({ onComplete, allowSkip = true }: { onComplete?
                         </div>
 
                         <Button
-                            className="mt-6 bg-red-500 hover:bg-red-600 text-white font-black text-xl md:text-2xl h-16 px-8 rounded-full active:translate-y-1 active:shadow-none transition-all border-none shadow-[0_6px_0_0_#991b1b] uppercase tracking-wide"
+                            data-hint-highlighted={hint.hintVisible && hintDetails.highlightLaunch ? 'true' : undefined}
+                            className={`mt-6 bg-red-500 hover:bg-red-600 text-white font-black text-xl md:text-2xl h-16 px-8 rounded-full active:translate-y-1 active:shadow-none transition-all border-none shadow-[0_6px_0_0_#991b1b] uppercase tracking-wide ${hint.hintVisible && hintDetails.highlightLaunch ? 'ring-4 ring-amber-400 animate-pulse' : ''}`}
                             onClick={checkAnswer}
                             disabled={message.type !== '' || isLaunching}
                         >
@@ -290,6 +306,15 @@ export function ComicStarCatcher({ onComplete, allowSkip = true }: { onComplete?
                         </Button>
                     </div>
 
+                    <FreePlayHint
+                        enabled={hintEnabled}
+                        hintReady={hint.hintReady}
+                        hintVisible={hint.hintVisible}
+                        hintText={hintDetails.message}
+                        onReveal={hint.revealHint}
+                        onDismiss={hint.dismissHint}
+                        className="mt-4"
+                    />
                     {/* Feedback Message */}
                     <div className="h-16 flex items-center justify-center w-full">
                         <AnimatePresence mode="wait">
