@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import confetti from 'canvas-confetti';
 import { ChevronRight } from 'lucide-react';
 
@@ -96,6 +98,12 @@ export function MadScientist({ onComplete, allowSkip = true }: MadScientistProps
   const [canClick, setCanClick] = useState(true);
 
   const colors = ["#ec4899", "#06b6d4", "#f97316"]; // Potion pink, blue, orange
+  const hintDetails = getMadScientistHint(isLookingForMost, heights);
+  const hintEnabled = allowSkip !== false && !isCompleted && canClick;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${answeredItems}-${isLookingForMost}-${heights.join(',')}`,
+  });
 
   const setupRound = () => {
     setIsLookingForMost(Math.random() > 0.5);
@@ -178,7 +186,7 @@ export function MadScientist({ onComplete, allowSkip = true }: MadScientistProps
   };
 
   return (
-    <div className="w-full max-w-4xl flex flex-col items-center p-6 bg-gradient-to-b from-[#f3e8ff] to-[#e9d5ff] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden">
+    <div {...hint.containerProps} className="w-full max-w-4xl flex flex-col items-center p-6 bg-gradient-to-b from-[#f3e8ff] to-[#e9d5ff] rounded-[3rem] shadow-sm min-h-[600px] border-4 border-white relative font-display text-center select-none overflow-hidden">
       
       {/* Skip Button */}
       <div className="mb-4 flex w-full justify-center md:justify-end z-10">
@@ -188,6 +196,16 @@ export function MadScientist({ onComplete, allowSkip = true }: MadScientistProps
           </Button>
         )}
       </div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="relative z-20 mb-3"
+      />
 
       <div className="w-full max-w-[440px] mt-4 flex flex-col items-center z-10 flex-grow bg-white border-[6px] border-[#a855f7] rounded-[32px] p-6 shadow-[0_20px_40px_rgba(168,85,247,0.2)] relative">
         
@@ -213,7 +231,8 @@ export function MadScientist({ onComplete, allowSkip = true }: MadScientistProps
             return (
               <motion.div
                 key={`tube-${i}`}
-                className="w-[28%] flex flex-col items-center cursor-pointer relative"
+                data-hint-highlighted={hint.hintVisible && hintDetails.targetIndex === i ? 'true' : undefined}
+                className={`w-[28%] flex flex-col items-center cursor-pointer relative ${hint.hintVisible && hintDetails.targetIndex === i ? 'rounded-xl ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
                 onClick={() => handleTubeClick(i)}
                 whileHover={canClick ? { scale: 1.05 } : {}}
                 whileTap={canClick ? { scale: 0.95 } : {}}
