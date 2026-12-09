@@ -55,6 +55,13 @@ const playSound = (type: 'correct' | 'wrong' | 'pop' | 'fanfare') => {
 const brickLabels = ['🧱 BLOCK', '📦 BOX', '🪵 LOG', 'BAR ✨', 'BEAM 🛠️', 'BOARD'];
 const toolPrizes = ['🔨', '🪚', '🧰', '🧱', '🚜', '📐', '🔧', '🦺'];
 
+export function getTinyBuilderRulerHint(correctLength: number) {
+  return {
+    message: `Count to the ${correctLength}-inch mark where the block ends.`,
+    targetChoice: correctLength,
+  };
+}
+
 interface TinyBuilderRulerProps {
   onComplete?: (score?: number, maxScore?: number) => void;
   allowSkip?: boolean;
