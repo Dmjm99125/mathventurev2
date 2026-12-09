@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui';
 import { ArrowLeft } from 'lucide-react';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const GALAXY_COLORS = [
   { name: 'red', emoji: '❤️', planet: 'Mars Red', hex: '#ef4444' },
@@ -151,9 +153,15 @@ export function RainbowGalaxyExplorer({ onComplete, allowSkip = true }: RainbowG
 
   const currentTarget = GALAXY_COLORS[level] || GALAXY_COLORS[0];
   const totalItems = Math.max(1, attemptsRef.current);
+  const hintEnabled = allowSkip !== false && screen === 'game' && timer > 0;
+  const hintDetails = getRainbowGalaxyExplorerHint(currentTarget);
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${level}-${currentTarget.name}`,
+  });
 
   return (
-    <div className="w-full max-w-4xl mx-auto h-[700px] flex flex-col relative rounded-3xl overflow-hidden shadow-2xl border-4 border-[#00f2ff]" style={{ backgroundColor: '#0b0e1e', color: 'white' }}>
+    <div {...hint.containerProps} className="w-full max-w-4xl mx-auto h-[700px] flex flex-col relative rounded-3xl overflow-hidden shadow-2xl border-4 border-[#00f2ff]" style={{ backgroundColor: '#0b0e1e', color: 'white' }}>
       
       {/* Stars Background */}
       <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(circle at center, #1b2735 0%, #090a0f 100%)', zIndex: 0 }}>
@@ -242,21 +250,34 @@ export function RainbowGalaxyExplorer({ onComplete, allowSkip = true }: RainbowG
           {/* Mission */}
           <div className="text-2xl md:text-3xl font-bold my-6 text-center drop-shadow-md">
             Collect <span style={{ color: currentTarget.hex, textShadow: `0 0 10px ${currentTarget.hex}` }}>{currentTarget.name.toUpperCase()}</span>
+            <FreePlayHint
+              enabled={hintEnabled}
+              hintReady={hint.hintReady}
+              hintVisible={hint.hintVisible}
+              hintText={hintDetails.message}
+              onReveal={hint.revealHint}
+              onDismiss={hint.dismissHint}
+              className="mt-3 text-base"
+            />
           </div>
 
           {/* Asteroids Board */}
           <div className="grid grid-cols-2 gap-4 w-full max-w-sm mt-4">
-            {options.map((hex, i) => (
+            {options.map((hex, i) => {
+              const isHinted = hint.hintVisible && hex === hintDetails.targetColorHex;
+              return (
               <div
                 key={i}
-                className="h-24 md:h-28 rounded-full border-4 border-white/30 cursor-pointer transition-transform hover:scale-105 active:scale-95 shadow-lg relative overflow-hidden"
+                data-hint-highlighted={isHinted ? 'true' : undefined}
+                className={`h-24 md:h-28 rounded-full border-4 cursor-pointer transition-transform hover:scale-105 active:scale-95 shadow-lg relative overflow-hidden ${isHinted ? 'border-amber-300 ring-4 ring-amber-400 animate-pulse scale-105' : 'border-white/30'}`}
                 style={{ backgroundColor: hex, boxShadow: `inset 0 0 20px rgba(0,0,0,0.5)` }}
                 onClick={() => handleChoice(hex)}
               >
                 {/* Asteroid texture effect */}
                 <div className="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_30%_30%,_white_0%,_transparent_50%)]" />
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
