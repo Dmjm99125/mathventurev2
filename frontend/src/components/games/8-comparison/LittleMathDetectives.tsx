@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Check, ChevronRight, Eye, MousePointerClick, Play, RotateCcw, Sparkles, Volume2, X } from 'lucide-react';
 import { Button } from '@/components/ui';
+import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
+import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 import {
   getMathDetectiveStatement,
   isMathDetectiveAnswerCorrect,
@@ -109,6 +111,12 @@ export function LittleMathDetectives({ onComplete, allowSkip = false }: LittleMa
 
   const question = MATH_DETECTIVE_QUESTIONS[questionIndex];
   const statement = getMathDetectiveStatement(question);
+  const hintDetails = getLittleMathDetectivesHint(question);
+  const hintEnabled = allowSkip !== false && hasStarted && !questionSolved && !isCompleted;
+  const hint = useFreePlayHint({
+    enabled: hintEnabled,
+    resetKey: `${hasStarted}-${questionIndex}`,
+  });
 
   useEffect(() => {
     if (!hasStarted || isCompleted) return;
@@ -176,7 +184,7 @@ export function LittleMathDetectives({ onComplete, allowSkip = false }: LittleMa
   };
 
   return (
-    <div className="relative mx-auto flex min-h-[620px] w-full max-w-4xl flex-col overflow-hidden rounded-[2.5rem] border-8 border-amber-200 bg-gradient-to-b from-amber-50 via-white to-sky-100 p-4 shadow-xl md:p-7">
+    <div {...hint.containerProps} className="relative mx-auto flex min-h-[620px] w-full max-w-4xl flex-col overflow-hidden rounded-[2.5rem] border-8 border-amber-200 bg-gradient-to-b from-amber-50 via-white to-sky-100 p-4 shadow-xl md:p-7">
       {!hasStarted && !isCompleted && (
         <div className="absolute inset-0 z-30 flex items-center justify-center rounded-[2rem] bg-amber-50/95 p-5 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-[2rem] border-4 border-amber-300 bg-white p-7 text-center shadow-2xl">
@@ -191,6 +199,16 @@ export function LittleMathDetectives({ onComplete, allowSkip = false }: LittleMa
         </div>
       )}
       <div className="pointer-events-none absolute -right-8 -top-8 text-8xl opacity-20" aria-hidden="true">🔎</div>
+
+      <FreePlayHint
+        enabled={hintEnabled}
+        hintReady={hint.hintReady}
+        hintVisible={hint.hintVisible}
+        hintText={hintDetails.message}
+        onReveal={hint.revealHint}
+        onDismiss={hint.dismissHint}
+        className="relative z-20 mb-3"
+      />
 
       <header className="relative z-10 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-3xl border-4 border-amber-200 bg-white/90 p-3 shadow-sm md:p-4">
         <div className="flex items-center gap-3">
@@ -256,7 +274,8 @@ export function LittleMathDetectives({ onComplete, allowSkip = false }: LittleMa
             disabled={questionSolved}
             onClick={() => handleAnswer(true)}
             aria-label="Tama"
-            className="flex min-h-24 min-w-[140px] flex-1 items-center justify-center gap-3 rounded-3xl border-4 border-emerald-600 bg-emerald-500 px-6 text-3xl font-black text-white shadow-[0_7px_0_#15803d] transition hover:scale-105 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
+            data-hint-highlighted={hint.hintVisible && hintDetails.targetAnswer ? 'true' : undefined}
+            className={`flex min-h-24 min-w-[140px] flex-1 items-center justify-center gap-3 rounded-3xl border-4 border-emerald-600 bg-emerald-500 px-6 text-3xl font-black text-white shadow-[0_7px_0_#15803d] transition hover:scale-105 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 ${hint.hintVisible && hintDetails.targetAnswer ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
           >
             <Check className="h-12 w-12" strokeWidth={4} aria-hidden="true" /> TAMA
           </button>
@@ -265,7 +284,8 @@ export function LittleMathDetectives({ onComplete, allowSkip = false }: LittleMa
             disabled={questionSolved}
             onClick={() => handleAnswer(false)}
             aria-label="Mali"
-            className="flex min-h-24 min-w-[140px] flex-1 items-center justify-center gap-3 rounded-3xl border-4 border-rose-600 bg-rose-500 px-6 text-3xl font-black text-white shadow-[0_7px_0_#be123c] transition hover:scale-105 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60"
+            data-hint-highlighted={hint.hintVisible && !hintDetails.targetAnswer ? 'true' : undefined}
+            className={`flex min-h-24 min-w-[140px] flex-1 items-center justify-center gap-3 rounded-3xl border-4 border-rose-600 bg-rose-500 px-6 text-3xl font-black text-white shadow-[0_7px_0_#be123c] transition hover:scale-105 active:translate-y-1 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 ${hint.hintVisible && !hintDetails.targetAnswer ? 'ring-[6px] ring-amber-400 ring-offset-2' : ''}`}
           >
             <X className="h-12 w-12" strokeWidth={4} aria-hidden="true" /> MALI
           </button>
