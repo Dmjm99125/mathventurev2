@@ -167,6 +167,18 @@ function stopClip(audioRef: { current: HTMLAudioElement | null }, musicRef: { cu
   stopMusic(musicRef);
 }
 
+export interface MuntingEksploradorHint {
+  message: string;
+  targetIndex: number;
+}
+
+export function getMuntingEksploradorHint(round: Pick<LittleExplorerRound, 'answerIndex'>): MuntingEksploradorHint {
+  return {
+    message: `Hanapin ang hugis na naiiba — tingnan ang Pagpipilian #${round.answerIndex + 1}!`,
+    targetIndex: round.answerIndex,
+  };
+}
+
 export function MuntingEksplorador({
   onComplete,
   allowSkip = false,
