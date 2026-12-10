@@ -46,6 +46,7 @@ export function ChooseWhichColor({ onComplete, allowSkip = true }: ChooseWhichCo
   const totalItems = allowSkip === false ? questions.length : totalAttempts;
   const hintDetails = getChooseWhichColorHint(question);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: allowSkip !== false && gameState === 'playing' && Boolean(hintDetails),
     resetKey: internalIndex,
   });

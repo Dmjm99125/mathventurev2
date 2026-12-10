@@ -148,6 +148,7 @@ export function RainbowColorDeluxe({ onComplete, allowSkip = true }: RainbowColo
   const hintEnabled = allowSkip !== false && screen === 'game' && !isGameOver && !isCompleted;
   const hintDetails = getRainbowColorDeluxeHint(targetColor);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${difficulty}-${targetColor}-${score}`,
   });

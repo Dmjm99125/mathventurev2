@@ -160,6 +160,7 @@ export function ColorMatchingGame({ onComplete, allowSkip = true }: ColorMatchin
   const totalItems = totalAttempts;
   const hintDetails = getColorMatchingHint(items, selectedItemId);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: allowSkip !== false && !isCompleted && Boolean(hintDetails),
     resetKey: `${progress}-${selectedItemId ?? 'none'}-${correctItems}`,
   });

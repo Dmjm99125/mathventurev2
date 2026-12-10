@@ -156,6 +156,7 @@ export function RainbowGalaxyExplorer({ onComplete, allowSkip = true }: RainbowG
   const hintEnabled = allowSkip !== false && screen === 'game' && timer > 0;
   const hintDetails = getRainbowGalaxyExplorerHint(currentTarget);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${level}-${currentTarget.name}`,
   });

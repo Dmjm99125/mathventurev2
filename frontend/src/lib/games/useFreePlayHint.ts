@@ -7,6 +7,7 @@ export interface UseFreePlayHintOptions {
   enabled: boolean;
   resetKey: string | number;
   idleMs?: number;
+  autoReveal?: boolean;
 }
 
 export interface FreePlayHintState {
@@ -30,12 +31,14 @@ function isHintTarget(target: EventTarget | null): boolean {
 
 /**
  * Tracks player inactivity in Free Play mode and unlocks a round-specific hint
- * only after `idleMs` (default 6000ms, within the 5-7s window) of no interaction.
+ * after `idleMs` (default 6000ms) of no interaction. When `autoReveal` is true,
+ * the hint becomes visible as soon as the idle timer expires.
  */
 export function useFreePlayHint({
   enabled,
   resetKey,
   idleMs = FREE_PLAY_HINT_IDLE_MS,
+  autoReveal = false,
 }: UseFreePlayHintOptions): FreePlayHintState {
   const [hintReady, setHintReady] = useState(false);
   const [hintVisible, setHintVisible] = useState(false);
@@ -66,12 +69,13 @@ export function useFreePlayHint({
 
     const timer = window.setTimeout(() => {
       setHintReady(true);
+      if (autoReveal) setHintVisible(true);
     }, idleMs);
 
     return () => {
       window.clearTimeout(timer);
     };
-  }, [enabled, resetKey, activityTick, idleMs]);
+  }, [enabled, resetKey, activityTick, idleMs, autoReveal]);
 
   const handleInteraction = useCallback(
     (target: EventTarget | null) => {

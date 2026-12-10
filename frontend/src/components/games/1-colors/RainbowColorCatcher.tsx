@@ -171,6 +171,7 @@ export function RainbowColorCatcher({ onComplete, allowSkip = true }: RainbowCol
   const totalItems = attemptsRef.current;
   const hintDetails = getRainbowColorCatcherHint(answer);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: allowSkip !== false && gameRunning && !isCompleted,
     resetKey: `${answer.name}-${score}`,
   });

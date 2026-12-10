@@ -4,9 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
 import { FREE_PLAY_HINT_IDLE_MS, useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
-function HintHarness({ enabled = true, showHintText = true }: { enabled?: boolean; showHintText?: boolean }) {
+function HintHarness({
+  enabled = true,
+  showHintText = true,
+  autoReveal = false,
+}: { enabled?: boolean; showHintText?: boolean; autoReveal?: boolean }) {
   const [round, setRound] = useState(0);
-  const hint = useFreePlayHint({ enabled, resetKey: round });
+  const hint = useFreePlayHint({ enabled, resetKey: round, autoReveal });
 
   return (
     <div {...hint.containerProps}>
@@ -66,6 +70,27 @@ describe('useFreePlayHint and FreePlayHint', () => {
 
     fireEvent.click(screen.getByTestId('free-play-hint-button'));
 
+    expect(screen.queryByTestId('free-play-hint-banner')).not.toBeInTheDocument();
+    expect(screen.getByTestId('hint-target')).toHaveAttribute('data-hint-highlighted', 'true');
+  });
+
+  it('automatically reveals the target glow after 6 seconds without a button', () => {
+    vi.useFakeTimers();
+    render(<HintHarness showHintText={false} autoReveal />);
+
+    expect(screen.queryByTestId('free-play-hint-button')).not.toBeInTheDocument();
+    expect(screen.getByTestId('hint-target')).not.toHaveAttribute('data-hint-highlighted', 'true');
+
+    act(() => {
+      vi.advanceTimersByTime(FREE_PLAY_HINT_IDLE_MS - 1);
+    });
+    expect(screen.getByTestId('hint-target')).not.toHaveAttribute('data-hint-highlighted', 'true');
+
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+
+    expect(screen.queryByTestId('free-play-hint-button')).not.toBeInTheDocument();
     expect(screen.queryByTestId('free-play-hint-banner')).not.toBeInTheDocument();
     expect(screen.getByTestId('hint-target')).toHaveAttribute('data-hint-highlighted', 'true');
   });

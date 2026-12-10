@@ -101,6 +101,7 @@ export function LittleColorArtists({
   const hintEnabled = allowSkip !== false && !showComplete;
   const hintDetails = getLittleColorArtistsHint({ hasDrawing, usedColors });
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${usedColors.length}-${hasDrawing ? '1' : '0'}-${tool}-${color}`,
   });
