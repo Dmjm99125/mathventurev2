@@ -194,6 +194,7 @@ export function SizeSorter({ onComplete, allowSkip = false }: { onComplete?: (sc
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

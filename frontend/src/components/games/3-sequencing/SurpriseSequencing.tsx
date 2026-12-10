@@ -203,6 +203,7 @@ export function SurpriseSequencing({ onComplete, allowSkip = false }: { onComple
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

@@ -247,6 +247,7 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
       </motion.div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

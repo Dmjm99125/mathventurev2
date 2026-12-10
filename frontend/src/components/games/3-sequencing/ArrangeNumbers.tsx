@@ -161,6 +161,7 @@ export function ArrangeNumbers({ onComplete, allowSkip = false }: { onComplete?:
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}
