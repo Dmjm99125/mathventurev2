@@ -153,6 +153,7 @@ export function DailyRoutineTime({ onComplete, allowSkip = true }: DailyRoutineT
   const hintDetails = getDailyRoutineTimeHint(clockHour, currentRoutine.hour);
   const hintEnabled = allowSkip !== false && !isCompleted && canClick;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${currentRoutine.text}-${currentRoutine.hour}-${clockHour}`,
   });

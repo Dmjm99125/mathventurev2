@@ -83,6 +83,7 @@ export function BuildClock({ onComplete, allowSkip = true }: BuildClockProps) {
   const hintDetails = getBuildClockHint(placedNumbers, availableNumbers);
   const hintEnabled = allowSkip !== false && !isCompleted && hintDetails.targetNumber !== null;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${Object.entries(placedNumbers).map(([slot, number]) => `${slot}:${number}`).join(',')}-${availableNumbers.join(',')}`,
   });

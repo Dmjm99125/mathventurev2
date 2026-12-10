@@ -120,6 +120,7 @@ export function FillMissingTime({ onComplete, allowSkip = true }: FillMissingTim
   const hintDetails = getFillMissingTimeHint(targetHour);
   const hintEnabled = allowSkip !== false && !isCompleted && dragState === 'idle' && options.length > 0;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${targetHour}-${options.join(',')}`,
   });

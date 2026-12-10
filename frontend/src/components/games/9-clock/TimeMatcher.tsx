@@ -67,6 +67,7 @@ export function TimeMatcher({ onComplete, allowSkip = true }: TimeMatcherProps) 
   const hintDetails = getTimeMatcherHint(targetHour);
   const hintEnabled = allowSkip !== false && !isCompleted && canClick && options.length > 0;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${targetHour}-${options.join(',')}`,
   });

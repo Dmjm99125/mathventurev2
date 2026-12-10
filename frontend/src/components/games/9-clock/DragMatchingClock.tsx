@@ -130,6 +130,7 @@ export function DragMatchingClock({ onComplete, allowSkip = true }: DragMatching
   const hintDetails = getDragMatchingClockHint(targetHour);
   const hintEnabled = allowSkip !== false && !isCompleted && dragState === 'idle' && options.length > 0;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${targetHour}-${options.join(',')}`,
   });

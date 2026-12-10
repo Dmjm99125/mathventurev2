@@ -88,6 +88,7 @@ export function TimeAdventure({ onComplete, allowSkip = true }: TimeAdventurePro
   const hintDetails = getTimeAdventureHint(targetHour);
   const hintEnabled = allowSkip !== false && gameState === 'playing' && !isCompleted && canClick && options.length > 0;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${gameState}-${answeredItems}-${targetHour}-${options.join(',')}`,
   });
