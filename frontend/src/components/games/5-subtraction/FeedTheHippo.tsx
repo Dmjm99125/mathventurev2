@@ -40,6 +40,7 @@ export function FeedTheHippo({ onComplete, allowSkip = true }: { onComplete?: (s
     const hintEnabled = allowSkip !== false && !isCompleted;
     const hintDetails = getFeedTheHippoHint(num1, num2);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${currentQuestion}-${num1}-${num2}`,
     });

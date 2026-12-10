@@ -39,6 +39,7 @@ export function FruitSubtraction({ onComplete, allowSkip = true }: { onComplete?
     const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
     const hintDetails = getFruitSubtractionHint(num1, num2);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${currentQuestion}-${num1}-${num2}`,
     });

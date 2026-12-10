@@ -38,6 +38,7 @@ export function DinoEgg({ onComplete, allowSkip = true }: { onComplete?: (score?
     const hintEnabled = allowSkip !== false && !isCompleted;
     const hintDetails = getDinoEggHint(targetAnswer);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${currentQuestion}-${targetAnswer}`,
     });

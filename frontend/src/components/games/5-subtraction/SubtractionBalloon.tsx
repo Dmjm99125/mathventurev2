@@ -47,6 +47,7 @@ export function SubtractionBalloon({ onComplete, allowSkip = true }: { onComplet
     const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
     const hintDetails = getSubtractionBalloonHint(num1, num2);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${currentQuestion}-${num1}-${num2}`,
     });

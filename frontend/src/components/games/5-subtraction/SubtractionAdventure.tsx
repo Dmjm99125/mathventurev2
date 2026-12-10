@@ -43,6 +43,7 @@ export function SubtractionAdventure({ onComplete, allowSkip = true }: { onCompl
     const hintEnabled = allowSkip !== false && gameState === 'playing' && message.type === '';
     const hintDetails = getSubtractionAdventureHint(num1, num2);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${currentQuestion}-${num1}-${num2}`,
     });

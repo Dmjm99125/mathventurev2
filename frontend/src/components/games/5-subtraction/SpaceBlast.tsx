@@ -52,6 +52,7 @@ export function SpaceBlast({ onComplete, allowSkip = true }: { onComplete?: (sco
     const hintEnabled = allowSkip !== false && !isCompleted;
     const hintDetails = getSpaceBlastHint(num1, num2);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${currentQuestion}-${num1}-${num2}`,
     });
