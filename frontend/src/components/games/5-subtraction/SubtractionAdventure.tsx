@@ -233,6 +233,7 @@ export function SubtractionAdventure({ onComplete, allowSkip = true }: { onCompl
                             </div>
 
                             <FreePlayHint
+                                showHintText={false}
                                 enabled={hintEnabled}
                                 hintReady={hint.hintReady}
                                 hintVisible={hint.hintVisible}

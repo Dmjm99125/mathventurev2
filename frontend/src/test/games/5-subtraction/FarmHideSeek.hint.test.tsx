@@ -28,7 +28,7 @@ describe('FarmHideSeek free-play idle hints', () => {
 
     fireEvent.click(screen.getByTestId('free-play-hint-button'));
 
-    expect(screen.getByTestId('free-play-hint-banner')).toHaveTextContent('Hint:');
+    expect(screen.queryByTestId('free-play-hint-banner')).not.toBeInTheDocument();
     expect(container.querySelectorAll('[data-hint-highlighted="true"]')).toHaveLength(1);
   });
 

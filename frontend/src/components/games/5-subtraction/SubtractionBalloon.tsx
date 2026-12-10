@@ -190,6 +190,7 @@ export function SubtractionBalloon({ onComplete, allowSkip = true }: { onComplet
                         </div>
 
                         <FreePlayHint
+                            showHintText={false}
                             enabled={hintEnabled}
                             hintReady={hint.hintReady}
                             hintVisible={hint.hintVisible}
