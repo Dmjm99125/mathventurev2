@@ -251,6 +251,7 @@ export function RainbowGalaxyExplorer({ onComplete, allowSkip = true }: RainbowG
           <div className="text-2xl md:text-3xl font-bold my-6 text-center drop-shadow-md">
             Collect <span style={{ color: currentTarget.hex, textShadow: `0 0 10px ${currentTarget.hex}` }}>{currentTarget.name.toUpperCase()}</span>
             <FreePlayHint
+              showHintText={false}
               enabled={hintEnabled}
               hintReady={hint.hintReady}
               hintVisible={hint.hintVisible}

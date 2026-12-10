@@ -136,6 +136,7 @@ export function ChooseWhichColor({ onComplete, allowSkip = true }: ChooseWhichCo
           dangerouslySetInnerHTML={{ __html: question.prompt }}
         />
         <FreePlayHint
+          showHintText={false}
           enabled={allowSkip !== false && gameState === 'playing' && Boolean(hintDetails)}
           hintReady={hint.hintReady}
           hintVisible={hint.hintVisible}

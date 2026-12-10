@@ -50,7 +50,7 @@ describe('ColorMatchingGame free-play idle hints', () => {
     const hintButton = screen.getByTestId('free-play-hint-button');
     fireEvent.click(hintButton);
 
-    expect(screen.getByTestId('free-play-hint-banner')).toHaveTextContent('Hint:');
+    expect(screen.queryByTestId('free-play-hint-banner')).not.toBeInTheDocument();
     expect(container.querySelectorAll('[data-hint-highlighted="true"]').length).toBeGreaterThanOrEqual(2);
   });
 

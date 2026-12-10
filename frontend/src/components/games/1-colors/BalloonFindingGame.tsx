@@ -252,6 +252,7 @@ export function BalloonFindingGame({ onComplete, allowSkip = true }: BalloonFind
         <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center px-4">
           <div className="pointer-events-auto">
             <FreePlayHint
+              showHintText={false}
               enabled={allowSkip !== false && !isWin}
               hintReady={hint.hintReady}
               hintVisible={hint.hintVisible}

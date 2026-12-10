@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
 import { FREE_PLAY_HINT_IDLE_MS, useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
-function HintHarness({ enabled = true }: { enabled?: boolean }) {
+function HintHarness({ enabled = true, showHintText = true }: { enabled?: boolean; showHintText?: boolean }) {
   const [round, setRound] = useState(0);
   const hint = useFreePlayHint({ enabled, resetKey: round });
 
@@ -14,11 +14,15 @@ function HintHarness({ enabled = true }: { enabled?: boolean }) {
         Next round
       </button>
       <button type="button">Interact</button>
+      <button type="button" data-testid="hint-target" data-hint-highlighted={hint.hintVisible ? 'true' : undefined}>
+        Target
+      </button>
       <FreePlayHint
         enabled={enabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}
         hintText={`Round ${round} clue`}
+        showHintText={showHintText}
         onReveal={hint.revealHint}
         onDismiss={hint.dismissHint}
       />
@@ -50,6 +54,20 @@ describe('useFreePlayHint and FreePlayHint', () => {
 
     fireEvent.click(screen.getByTestId('free-play-hint-button'));
     expect(screen.getByTestId('free-play-hint-banner')).toHaveTextContent('Round 0 clue');
+  });
+
+  it('reveals the target glow without a banner when hint text is disabled', () => {
+    vi.useFakeTimers();
+    render(<HintHarness showHintText={false} />);
+
+    act(() => {
+      vi.advanceTimersByTime(FREE_PLAY_HINT_IDLE_MS);
+    });
+
+    fireEvent.click(screen.getByTestId('free-play-hint-button'));
+
+    expect(screen.queryByTestId('free-play-hint-banner')).not.toBeInTheDocument();
+    expect(screen.getByTestId('hint-target')).toHaveAttribute('data-hint-highlighted', 'true');
   });
 
   it('resets the idle timer on user interaction or round changes', () => {

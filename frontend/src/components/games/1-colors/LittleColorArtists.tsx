@@ -321,6 +321,7 @@ export function LittleColorArtists({
               <h1 className="text-2xl font-black text-indigo-900 md:text-4xl">Little Color Artists</h1>
               <p className="font-bold text-indigo-700">Gumawa ng sarili mong makulay na larawan!</p>
               <FreePlayHint
+                showHintText={false}
                 enabled={hintEnabled}
                 hintReady={hint.hintReady}
                 hintVisible={hint.hintVisible}

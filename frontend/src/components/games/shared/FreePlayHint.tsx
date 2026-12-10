@@ -6,13 +6,14 @@ export interface FreePlayHintProps {
   hintReady: boolean;
   hintVisible: boolean;
   hintText: string;
+  showHintText?: boolean;
   onReveal: () => void;
   onDismiss?: () => void;
   className?: string;
 }
 
 /**
- * Renders the Free Play idle hint trigger and clue banner.
+ * Renders the Free Play idle hint trigger and optional clue banner.
  * Stays hidden in assigned quiz mode (`enabled === false`) and before idle threshold.
  */
 export function FreePlayHint({
@@ -20,6 +21,7 @@ export function FreePlayHint({
   hintReady,
   hintVisible,
   hintText,
+  showHintText = true,
   onReveal,
   onDismiss,
   className = '',
@@ -47,6 +49,10 @@ export function FreePlayHint({
         </Button>
       </div>
     );
+  }
+
+  if (!showHintText) {
+    return null;
   }
 
   return (

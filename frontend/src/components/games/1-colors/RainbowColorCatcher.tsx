@@ -272,6 +272,7 @@ export function RainbowColorCatcher({ onComplete, allowSkip = true }: RainbowCol
         
         <div className="h-10 text-2xl font-bold drop-shadow-sm">{message}</div>
         <FreePlayHint
+          showHintText={false}
           enabled={allowSkip !== false && gameRunning && !isCompleted}
           hintReady={hint.hintReady}
           hintVisible={hint.hintVisible}

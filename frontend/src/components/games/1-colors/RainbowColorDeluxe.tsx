@@ -283,6 +283,7 @@ export function RainbowColorDeluxe({ onComplete, allowSkip = true }: RainbowColo
             
             <div className={`min-h-10 text-center text-xl font-bold sm:text-2xl ${messageColor}`}>{message}</div>
             <FreePlayHint
+              showHintText={false}
               enabled={hintEnabled}
               hintReady={hint.hintReady}
               hintVisible={hint.hintVisible}

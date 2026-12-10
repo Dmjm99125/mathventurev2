@@ -208,6 +208,7 @@ export function ColorMatchingGame({ onComplete, allowSkip = true }: ColorMatchin
         </h2>
         <p className="text-lg text-muted-foreground">Click an object, then click the matching color!</p>
         <FreePlayHint
+          showHintText={false}
           enabled={allowSkip !== false && !isCompleted && Boolean(hintDetails)}
           hintReady={hint.hintReady}
           hintVisible={hint.hintVisible}
