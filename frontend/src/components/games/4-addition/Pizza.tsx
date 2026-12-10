@@ -221,6 +221,7 @@ export function Pizza({ onComplete, allowSkip = true }: { onComplete?: (score?: 
                         </div>
 
                         <FreePlayHint
+                            showHintText={false}
                             enabled={hintEnabled}
                             hintReady={hint.hintReady}
                             hintVisible={hint.hintVisible}

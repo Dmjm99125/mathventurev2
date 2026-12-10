@@ -198,6 +198,7 @@ export function SecondAdditionRound({ onComplete, allowSkip = true }: { onComple
                     </div>
 
                     <FreePlayHint
+                        showHintText={false}
                         enabled={hintEnabled}
                         hintReady={hint.hintReady}
                         hintVisible={hint.hintVisible}

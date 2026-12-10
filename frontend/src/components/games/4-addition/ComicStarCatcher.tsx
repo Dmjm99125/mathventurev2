@@ -307,6 +307,7 @@ export function ComicStarCatcher({ onComplete, allowSkip = true }: { onComplete?
                     </div>
 
                     <FreePlayHint
+                        showHintText={false}
                         enabled={hintEnabled}
                         hintReady={hint.hintReady}
                         hintVisible={hint.hintVisible}

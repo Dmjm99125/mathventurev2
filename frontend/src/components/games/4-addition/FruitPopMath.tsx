@@ -208,6 +208,7 @@ export function FruitPopMath({ onComplete, allowSkip = true }: { onComplete?: (s
                     </div>
 
                     <FreePlayHint
+                        showHintText={false}
                         enabled={hintEnabled}
                         hintReady={hint.hintReady}
                         hintVisible={hint.hintVisible}

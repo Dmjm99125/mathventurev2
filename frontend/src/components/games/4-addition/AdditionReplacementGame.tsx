@@ -98,6 +98,7 @@ export function AdditionReplacementGame({ theme, onComplete, allowSkip = true }:
             <div className="mb-4 text-5xl md:text-7xl" aria-hidden="true">{theme.promptIcon}</div>
             <div className="text-5xl md:text-7xl font-black text-slate-700">{operands[0]} <span className={theme.colors.accent}>+</span> {operands[1]} <span className={theme.colors.accent}>=</span> ?</div>
             <FreePlayHint
+              showHintText={false}
               enabled={hintEnabled}
               hintReady={hint.hintReady}
               hintVisible={hint.hintVisible}
