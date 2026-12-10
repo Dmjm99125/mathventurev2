@@ -50,6 +50,7 @@ export function Carnival({ onComplete, allowSkip = true }: { onComplete?: (score
     const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
     const hintDetails = getCarnivalHint(num1, num2, icon1, icon2);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${currentQuestion}-${num1}-${num2}`,
     });

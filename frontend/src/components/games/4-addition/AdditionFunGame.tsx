@@ -35,6 +35,7 @@ export function AdditionFunGame({ onComplete, allowSkip = true }: { onComplete?:
     const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
     const hintDetails = getAdditionFunHint(num1, num2);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${num1}-${num2}-${score}`,
     });

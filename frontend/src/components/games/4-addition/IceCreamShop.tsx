@@ -84,6 +84,7 @@ export function IceCreamShop({ onComplete, allowSkip = true }: { onComplete?: (s
         rightCount: rightScoops.length,
     });
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${currentQuestion}-${leftScoops.length}-${rightScoops.length}`,
     });

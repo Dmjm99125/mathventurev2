@@ -35,6 +35,7 @@ export function SecondAdditionRound({ onComplete, allowSkip = true }: { onComple
     const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
     const hintDetails = getSecondAdditionRoundHint(num1, num2);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${currentQuestion}-${num1}-${num2}`,
     });

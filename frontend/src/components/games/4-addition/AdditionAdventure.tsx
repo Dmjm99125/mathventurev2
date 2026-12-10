@@ -43,6 +43,7 @@ export function AdditionAdventure({ onComplete, allowSkip = true }: { onComplete
     const hintEnabled = allowSkip !== false && gameState === 'playing' && message.type === '';
     const hintDetails = getAdditionAdventureHint(num1, num2, fruit);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${num1}-${num2}-${score}`,
     });

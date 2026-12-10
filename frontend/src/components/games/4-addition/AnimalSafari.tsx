@@ -49,6 +49,7 @@ export function AnimalSafari({ onComplete, allowSkip = true }: { onComplete?: (s
     const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
     const hintDetails = getAnimalSafariHint(num1, num2, animal1, animal2);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${currentQuestion}-${num1}-${num2}`,
     });

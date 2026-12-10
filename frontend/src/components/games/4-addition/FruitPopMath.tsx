@@ -37,6 +37,7 @@ export function FruitPopMath({ onComplete, allowSkip = true }: { onComplete?: (s
     const hintEnabled = allowSkip !== false && !isCompleted && message.type === '';
     const hintDetails = getFruitPopMathHint(num1, num2, fruit);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${num1}-${num2}-${fruit}-${score}`,
     });

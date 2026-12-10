@@ -49,6 +49,7 @@ export function AdditionReplacementGame({ theme, onComplete, allowSkip = true }:
   const hintDetails = getAdditionReplacementHint(operands, theme.hintFormatter);
   const hintEnabled = allowSkip !== false && !isCompleted && selected === null;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${round}-${operands[0]}-${operands[1]}`,
   });

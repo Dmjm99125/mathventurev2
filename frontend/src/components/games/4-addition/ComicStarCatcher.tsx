@@ -87,6 +87,7 @@ export function ComicStarCatcher({ onComplete, allowSkip = true }: { onComplete?
         rightCount: rightStars.length,
     });
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${currentQuestion}-${leftStars.length}-${rightStars.length}`,
     });
