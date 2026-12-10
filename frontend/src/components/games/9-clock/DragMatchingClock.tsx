@@ -283,6 +283,7 @@ export function DragMatchingClock({ onComplete, allowSkip = true }: DragMatching
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

@@ -227,6 +227,7 @@ export function TimeMatcher({ onComplete, allowSkip = true }: TimeMatcherProps) 
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

@@ -229,6 +229,7 @@ export function ClockMultiple({ onComplete, allowSkip = true }: ClockMultiplePro
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

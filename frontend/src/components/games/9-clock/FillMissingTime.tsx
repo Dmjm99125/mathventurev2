@@ -271,6 +271,7 @@ export function FillMissingTime({ onComplete, allowSkip = true }: FillMissingTim
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

@@ -304,6 +304,7 @@ export function TimeAdventure({ onComplete, allowSkip = true }: TimeAdventurePro
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

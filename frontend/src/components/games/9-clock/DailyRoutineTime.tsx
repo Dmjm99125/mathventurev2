@@ -252,6 +252,7 @@ export function DailyRoutineTime({ onComplete, allowSkip = true }: DailyRoutineT
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}
