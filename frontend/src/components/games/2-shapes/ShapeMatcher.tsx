@@ -75,6 +75,7 @@ export function ShapeMatcher({ onComplete, allowSkip = true }: { onComplete?: (s
   const hintDetails = getShapeMatcherHint(shuffledItems, matches, selectedItemId);
   const hintEnabled = allowSkip !== false && !isQuizComplete && Boolean(hintDetails);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${selectedItemId ?? 'none'}-${Object.keys(matches).length}`,
   });

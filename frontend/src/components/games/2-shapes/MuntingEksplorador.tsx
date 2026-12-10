@@ -203,6 +203,7 @@ export function MuntingEksplorador({
   const hintEnabled = Boolean(allowSkip) && hasStarted && !isCompleted && !solved;
   const hintDetails = getMuntingEksploradorHint(round);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: roundIndex,
   });

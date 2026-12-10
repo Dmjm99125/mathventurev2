@@ -53,6 +53,7 @@ export function MonsterCafe({ onComplete, allowSkip = true }: { onComplete?: (sc
   const hintEnabled = allowSkip !== false && gameState === 'playing';
   const hintDetails = getMonsterCafeHint(currentShape, choices);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: roundId,
   });

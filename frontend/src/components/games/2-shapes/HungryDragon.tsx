@@ -45,6 +45,7 @@ export function HungryDragon({ onComplete, allowSkip = true }: { onComplete?: (s
   const hintEnabled = allowSkip !== false && screen === 'game' && timeLeft > 0 && Boolean(targetShape);
   const hintDetails = getHungryDragonHint({ targetShape, targetAmount, foundCount });
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${targetShape}-${targetAmount}-${foundCount}-${score}`,
   });

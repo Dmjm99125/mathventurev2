@@ -43,6 +43,7 @@ export function ShapeRacing({ onComplete, allowSkip = true }: { onComplete?: (sc
   const hintEnabled = allowSkip !== false && !isRacing && !isCompleted && Boolean(targetShape);
   const hintDetails = getShapeRacingHint(targetShape);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${targetShape}-${score}`,
   });

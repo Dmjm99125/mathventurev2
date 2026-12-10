@@ -195,6 +195,7 @@ export function ShapeMatchingGame({ onComplete, allowSkip = true }: { onComplete
     const hintEnabled = allowSkip !== false && !isQuizComplete;
     const hintDetails = getShapeMatchingHint(targetShape);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${targetShape.name}-${score}`,
     });

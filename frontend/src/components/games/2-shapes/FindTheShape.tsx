@@ -33,6 +33,7 @@ export function FindTheShape({ onComplete, allowSkip = true }: { onComplete?: (s
     const hintEnabled = allowSkip !== false && gameState === 'playing' && Boolean(targetShape);
     const hintDetails = getFindTheShapeHint(targetShape);
     const hint = useFreePlayHint({
+        autoReveal: true,
         enabled: hintEnabled,
         resetKey: `${targetShape}-${score}`,
     });

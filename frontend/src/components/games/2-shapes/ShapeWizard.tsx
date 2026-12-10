@@ -55,6 +55,7 @@ export function ShapeWizard({ onComplete, allowSkip = true }: { onComplete?: (sc
   const hintEnabled = allowSkip !== false && screen === 'game' && timeLeft > 0 && Boolean(targetShape);
   const hintDetails = getShapeWizardHint(targetShape);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${targetShape}-${stars}`,
   });

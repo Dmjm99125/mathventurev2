@@ -40,6 +40,7 @@ export function ShapeHunter({ onComplete, allowSkip = true }: { onComplete?: (sc
   const hintEnabled = allowSkip !== false && message !== '🎉 Great Job!' && Boolean(targetShape);
   const hintDetails = getShapeHunterHint(targetShape);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${targetShape}-${score}`,
   });
