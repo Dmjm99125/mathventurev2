@@ -194,6 +194,7 @@ export function WhichIsLonger({ onComplete, allowSkip = true }: WhichIsLongerPro
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

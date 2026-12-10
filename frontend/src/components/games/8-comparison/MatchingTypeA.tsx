@@ -277,6 +277,7 @@ export function MatchingTypeA({ onComplete, allowSkip = true }: MatchingTypeAPro
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

@@ -202,6 +202,7 @@ export function Paghahambing1({ onComplete, allowSkip = true }: Paghahambing1Pro
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

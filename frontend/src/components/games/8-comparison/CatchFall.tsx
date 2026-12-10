@@ -213,6 +213,7 @@ export function CatchFall({ onComplete, allowSkip = true }: CatchFallProps) {
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

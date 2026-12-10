@@ -191,6 +191,7 @@ export function SkyExplorer({ onComplete, allowSkip = true }: SkyExplorerProps) 
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

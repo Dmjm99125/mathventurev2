@@ -198,6 +198,7 @@ export function MadScientist({ onComplete, allowSkip = true }: MadScientistProps
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

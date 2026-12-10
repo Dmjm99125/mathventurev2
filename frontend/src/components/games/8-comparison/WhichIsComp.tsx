@@ -223,6 +223,7 @@ export function WhichIsComp({ onComplete, allowSkip = true }: WhichIsCompProps) 
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

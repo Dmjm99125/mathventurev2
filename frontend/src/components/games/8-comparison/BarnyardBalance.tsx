@@ -187,6 +187,7 @@ export function BarnyardBalance({ onComplete, allowSkip = true }: BarnyardBalanc
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

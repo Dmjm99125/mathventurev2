@@ -201,6 +201,7 @@ export function LittleMathDetectives({ onComplete, allowSkip = false }: LittleMa
       <div className="pointer-events-none absolute -right-8 -top-8 text-8xl opacity-20" aria-hidden="true">🔎</div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

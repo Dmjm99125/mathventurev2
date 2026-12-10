@@ -227,6 +227,7 @@ export function MaramiKaunti({ onComplete, allowSkip = true }: MaramiKauntiProps
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}
