@@ -226,6 +226,7 @@ export function ShapeMatchingGame({ onComplete, allowSkip = true }: { onComplete
                     Stars: {score} / 10 <Star className="fill-orange-500 text-orange-500 h-8 w-8" />
                 </div>
                 <FreePlayHint
+                    showHintText={false}
                     enabled={hintEnabled}
                     hintReady={hint.hintReady}
                     hintVisible={hint.hintVisible}

@@ -175,6 +175,7 @@ export function ShapeRacing({ onComplete, allowSkip = true }: { onComplete?: (sc
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

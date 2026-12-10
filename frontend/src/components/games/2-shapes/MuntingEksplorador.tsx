@@ -312,6 +312,7 @@ export function MuntingEksplorador({
           </div>
           <h2 className="relative z-10 mb-4 text-center text-2xl font-black text-emerald-900 md:text-4xl">🦊 Alin ang Naiiba?</h2>
           <FreePlayHint
+            showHintText={false}
             enabled={hintEnabled}
             hintReady={hint.hintReady}
             hintVisible={hint.hintVisible}

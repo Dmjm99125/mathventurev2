@@ -356,6 +356,7 @@ export function ShapeWizard({ onComplete, allowSkip = true }: { onComplete?: (sc
             )}
 
             <FreePlayHint
+              showHintText={false}
               enabled={hintEnabled}
               hintReady={hint.hintReady}
               hintVisible={hint.hintVisible}

@@ -108,6 +108,7 @@ export function FindTheShape({ onComplete, allowSkip = true }: { onComplete?: (s
                 <span className="text-[100px] md:text-[140px] leading-none drop-shadow-md transition-transform hover:scale-110">{targetShape}</span>
             </Card>
             <FreePlayHint
+                showHintText={false}
                 enabled={hintEnabled}
                 hintReady={hint.hintReady}
                 hintVisible={hint.hintVisible}

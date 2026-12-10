@@ -167,6 +167,7 @@ export function MonsterCafe({ onComplete, allowSkip = true }: { onComplete?: (sc
           <div className={`mt-4 text-2xl font-bold transition-all ${gameState === 'playing' ? 'text-orange-900/60' : gameState === 'correct' ? 'text-green-600 scale-110' : 'text-red-600 scale-110'}`}>
             {gameState === 'playing' ? 'Click an item to feed me!' : gameState === 'correct' ? 'YUM! 😋' : 'Oops! 😢'}
           <FreePlayHint
+            showHintText={false}
             enabled={hintEnabled}
             hintReady={hint.hintReady}
             hintVisible={hint.hintVisible}

@@ -276,6 +276,7 @@ export function HungryDragon({ onComplete, allowSkip = true }: { onComplete?: (s
             )}
 
             <FreePlayHint
+              showHintText={false}
               enabled={hintEnabled}
               hintReady={hint.hintReady}
               hintVisible={hint.hintVisible}
