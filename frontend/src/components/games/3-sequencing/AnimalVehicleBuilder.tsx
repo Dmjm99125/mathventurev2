@@ -166,6 +166,7 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
   const hintDetails = currentPuzzle ? getAnimalVehicleBuilderHint(currentIndex, currentPuzzle.parts) : null;
   const hintEnabled = Boolean(allowSkip) && Boolean(currentPuzzle) && !isMerged && Boolean(hintDetails);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${level}-${currentIndex}`,
   });

@@ -128,6 +128,7 @@ export function SmallestLargestCake({ onComplete, allowSkip = false }: { onCompl
   const hintDetails = getSmallestLargestCakeHint(currentIndex);
   const hintEnabled = Boolean(allowSkip) && !isCompleted && Boolean(hintDetails);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: currentIndex,
   });

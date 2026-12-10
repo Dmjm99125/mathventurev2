@@ -166,6 +166,7 @@ export function PatternTrainAcademy({ onComplete, allowSkip = false }: { onCompl
   const hintDetails = getPatternTrainAcademyHint(pattern, activeSlot);
   const hintEnabled = Boolean(allowSkip) && Boolean(sessions) && trainStatus === 'idle' && !isCompleted && Boolean(hintDetails);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${level}-${activeSlot ?? 'done'}`,
   });

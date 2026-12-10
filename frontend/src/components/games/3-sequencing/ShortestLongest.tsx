@@ -127,6 +127,7 @@ export function ShortestLongest({ onComplete, allowSkip = false }: { onComplete?
   const hintDetails = getShortestLongestHint(currentIndex);
   const hintEnabled = Boolean(allowSkip) && !isCompleted && Boolean(hintDetails);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: currentIndex,
   });

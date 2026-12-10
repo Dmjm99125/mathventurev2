@@ -133,6 +133,7 @@ export function SandwichMaker({ onComplete, allowSkip = false }: { onComplete?: 
   const hintDetails = getSandwichMakerHint(activePattern, currentStep);
   const hintEnabled = Boolean(allowSkip) && !isLevelDone && !isCompleted && Boolean(hintDetails);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${level}-${currentStep}`,
   });

@@ -143,6 +143,7 @@ export function SurpriseSequencing({ onComplete, allowSkip = false }: { onComple
   const hintDetails = getSurpriseSequencingHint(sequence, currentIndex);
   const hintEnabled = Boolean(allowSkip) && !isLevelDone && !isCompleted && Boolean(hintDetails);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${level}-${currentIndex}`,
   });

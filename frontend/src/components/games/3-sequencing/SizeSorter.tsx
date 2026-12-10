@@ -120,6 +120,7 @@ export function SizeSorter({ onComplete, allowSkip = false }: { onComplete?: (sc
   const hintDetails = getSizeSorterHint(order, currentIndex, mode);
   const hintEnabled = Boolean(allowSkip) && !isCompleted && Boolean(hintDetails);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${mode}-${currentIndex}`,
   });

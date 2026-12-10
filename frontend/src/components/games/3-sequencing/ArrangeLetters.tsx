@@ -110,6 +110,7 @@ export function ArrangeLetters({ onComplete, allowSkip = false }: { onComplete?:
   const hintDetails = getArrangeLettersHint(sequence, currentIndex);
   const hintEnabled = Boolean(allowSkip) && !isCompleted && Boolean(hintDetails);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${sequence.join('')}-${currentIndex}`,
   });
