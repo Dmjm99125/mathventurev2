@@ -95,6 +95,7 @@ export function CatchFall({ onComplete, allowSkip = true }: CatchFallProps) {
   const hintDetails = getCatchFallHint(currentItem.type as 'short' | 'tall');
   const hintEnabled = allowSkip !== false && !isCompleted;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: 'catch-fall',
   });

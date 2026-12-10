@@ -81,6 +81,7 @@ export function Paghahambing1({ onComplete, allowSkip = true }: Paghahambing1Pro
   const hintDetails = getPaghahambing1Hint(targetType);
   const hintEnabled = allowSkip !== false && !isCompleted && bars.length > 0;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${targetType}-${bars.map((bar) => bar.id).join(',')}`,
   });

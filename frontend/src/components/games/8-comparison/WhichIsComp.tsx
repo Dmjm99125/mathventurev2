@@ -109,6 +109,7 @@ export function WhichIsComp({ onComplete, allowSkip = true }: WhichIsCompProps) 
   const hintDetails = getWhichIsCompHint(askingHeavier, currentOptions);
   const hintEnabled = allowSkip !== false && !isCompleted && canClick;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${askingHeavier}-${currentOptions.map((option) => option.name).join(',')}`,
   });

@@ -83,6 +83,7 @@ export function WhichIsLonger({ onComplete, allowSkip = true }: WhichIsLongerPro
   const hintDetails = getWhichIsLongerHint(length1, length2);
   const hintEnabled = allowSkip !== false && !isCompleted && canClick;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${length1}-${length2}`,
   });

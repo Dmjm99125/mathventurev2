@@ -145,6 +145,7 @@ export function MatchingTypeA({ onComplete, allowSkip = true }: MatchingTypeAPro
   const hintDetails = getMatchingTypeAHint(cards, flippedIds);
   const hintEnabled = allowSkip !== false && !isCompleted && cards.length > 0 && flippedIds.length < 2;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${flippedIds.join(',')}-${cards.filter((card) => card.isMatched).map((card) => card.id).join(',')}`,
   });

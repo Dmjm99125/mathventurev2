@@ -79,6 +79,7 @@ export function MataasMababa({ onComplete, allowSkip = true }: MataasMababaProps
   const hintDetails = getMataasMababaHint(isLookingForHigh, hintTargetSide);
   const hintEnabled = allowSkip !== false && !isCompleted;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${isLookingForHigh}-${leftIsHigh}-${currentFriend}`,
   });

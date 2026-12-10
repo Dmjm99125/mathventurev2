@@ -97,6 +97,7 @@ export function BarnyardBalance({ onComplete, allowSkip = true }: BarnyardBalanc
   const hintDetails = getBarnyardBalanceHint(isLookingForHeavy, isLeftHeavy);
   const hintEnabled = allowSkip !== false && !isCompleted && canClick;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${isLookingForHeavy}-${isLeftHeavy}-${currentPair.heavy.name}`,
   });

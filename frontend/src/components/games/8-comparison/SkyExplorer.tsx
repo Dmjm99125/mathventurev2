@@ -95,6 +95,7 @@ export function SkyExplorer({ onComplete, allowSkip = true }: SkyExplorerProps) 
   const hintDetails = getSkyExplorerHint(isLookingForDay, isLeftDay);
   const hintEnabled = allowSkip !== false && !isCompleted && canClick;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${isLookingForDay}-${currentPair.day.name}-${currentPair.night.name}-${isLeftDay}`,
   });

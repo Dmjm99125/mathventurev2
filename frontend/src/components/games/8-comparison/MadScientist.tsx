@@ -101,6 +101,7 @@ export function MadScientist({ onComplete, allowSkip = true }: MadScientistProps
   const hintDetails = getMadScientistHint(isLookingForMost, heights);
   const hintEnabled = allowSkip !== false && !isCompleted && canClick;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${isLookingForMost}-${heights.join(',')}`,
   });

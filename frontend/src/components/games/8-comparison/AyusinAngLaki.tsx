@@ -103,6 +103,7 @@ export function AyusinAngLaki({ onComplete, allowSkip = true }: AyusinAngLakiPro
   const hintDetails = getAyusinAngLakiHint(isSmallToBig, placedItems);
   const hintEnabled = allowSkip !== false && !isCompleted && feedback === '';
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${attempts}-${isSmallToBig}-${placedItems.join(',')}`,
   });

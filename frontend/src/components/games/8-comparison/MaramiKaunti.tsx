@@ -87,6 +87,7 @@ export function MaramiKaunti({ onComplete, allowSkip = true }: MaramiKauntiProps
   const hintDetails = getMaramiKauntiHint(isLookingForMore, targetPatch);
   const hintEnabled = allowSkip !== false && !isCompleted;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${isLookingForMore}-${targetPatch}`,
   });

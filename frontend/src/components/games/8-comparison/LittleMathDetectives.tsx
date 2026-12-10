@@ -114,6 +114,7 @@ export function LittleMathDetectives({ onComplete, allowSkip = false }: LittleMa
   const hintDetails = getLittleMathDetectivesHint(question);
   const hintEnabled = allowSkip !== false && hasStarted && !questionSolved && !isCompleted;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${hasStarted}-${questionIndex}`,
   });
