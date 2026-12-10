@@ -89,6 +89,7 @@ export function NumberMonster({ onComplete, allowSkip = true }: NumberMonsterPro
   const hintDetails = getNumberMonsterHint(targetNumber);
   const hintEnabled = allowSkip !== false && !badgeUnlocked && !isCorrectlyGuessed && !isAnswerLocked;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${attempts}-${targetNumber}-${badgeUnlocked}`,
   });

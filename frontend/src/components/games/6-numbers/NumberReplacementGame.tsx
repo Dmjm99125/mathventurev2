@@ -40,6 +40,7 @@ export function NumberReplacementGame({ theme, onComplete, allowSkip = true }: {
   const hintEnabled = allowSkip !== false && !isCompleted && selected === null;
   const hintDetails = getNumberReplacementHint(target, theme.hintFormatter);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${round}-${target}`,
   });

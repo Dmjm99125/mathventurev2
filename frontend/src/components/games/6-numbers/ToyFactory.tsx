@@ -87,6 +87,7 @@ export function ToyFactory({ onComplete, allowSkip = true }: ToyFactoryProps) {
   const hintDetails = getToyFactoryHint(activeCount);
   const hintEnabled = allowSkip !== false && !toyUnlocked && !isCorrectlyGuessed && !isAnswerLocked;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${attempts}-${activeCount}-${toyUnlocked}`,
   });

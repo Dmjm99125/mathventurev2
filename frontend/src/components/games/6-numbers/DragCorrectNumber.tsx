@@ -66,6 +66,7 @@ export function DragCorrectNumber({ onComplete, allowSkip = true }: DragCorrectN
   const hintDetails = getDragCorrectNumberHint(targetNumber);
   const hintEnabled = allowSkip !== false && !isCompleted && !isAnswerLocked;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${attempts}-${targetNumber}`,
   });

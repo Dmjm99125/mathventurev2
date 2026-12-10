@@ -88,6 +88,7 @@ export function DeepDive({ onComplete, allowSkip = true }: DeepDiveProps) {
   const hintDetails = getDeepDiveHint(correctNumber, useWordClue, activeIcon);
   const hintEnabled = allowSkip !== false && !chestUnlocked && !isAnswerLocked && poppedBubble === null;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${attempts}-${correctNumber}-${chestUnlocked}`,
   });

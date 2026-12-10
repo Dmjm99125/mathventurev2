@@ -76,6 +76,7 @@ export function CountMatch({ onComplete, allowSkip = true }: CountMatchProps) {
   const hintDetails = getCountMatchHint(hintTargetNumber);
   const hintEnabled = allowSkip !== false && !isCompleted && matches.length < NUMBERS.length;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${matches.length}-${hintTargetNumber}-${selectedNumber ?? 'none'}`,
   });
