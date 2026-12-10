@@ -89,6 +89,7 @@ export function SlowFun({ onComplete, allowSkip = true }: SlowFunProps) {
   const hintEnabled = allowSkip !== false && gameActive && !isCompleted;
   const hintDetails = getSlowFunHint(currentGoal);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${gameStarted}-${answeredItems}`,
   });

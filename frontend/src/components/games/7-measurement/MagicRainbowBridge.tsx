@@ -128,6 +128,7 @@ export function MagicRainbowBridge({ onComplete, allowSkip = true }: MagicRainbo
   const hintDetails = getMagicRainbowBridgeHint(targetX, BRIDGE_START_X);
   const hintEnabled = allowSkip !== false && !isCompleted && gameState === 'idle';
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${targetX}`,
   });

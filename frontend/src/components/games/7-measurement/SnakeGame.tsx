@@ -72,6 +72,7 @@ export function SnakeGame({ onComplete, allowSkip = true }: SnakeGameProps) {
   const hintEnabled = allowSkip !== false && !isCompleted;
   const hintDetails = getSnakeGameHint(isGameOver);
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${score}-${isGameOver}`,
   });

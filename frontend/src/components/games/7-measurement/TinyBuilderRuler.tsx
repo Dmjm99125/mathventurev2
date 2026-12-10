@@ -87,6 +87,7 @@ export function TinyBuilderRuler({ onComplete, allowSkip = true }: TinyBuilderRu
   const hintDetails = getTinyBuilderRulerHint(correctLength);
   const hintEnabled = allowSkip !== false && !isCompleted && !isRevealed;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${attempts}-${correctLength}`,
   });

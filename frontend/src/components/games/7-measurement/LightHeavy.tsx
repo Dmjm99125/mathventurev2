@@ -100,6 +100,7 @@ export function LightHeavy({ onComplete, allowSkip = true }: LightHeavyProps) {
   const hintDetails = getLightHeavyHint(target);
   const hintEnabled = allowSkip !== false && !isCompleted && !isRevealed;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${answeredItems}-${target}`,
   });

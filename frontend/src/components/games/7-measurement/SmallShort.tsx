@@ -105,6 +105,7 @@ export function SmallShort({ onComplete, allowSkip = true }: SmallShortProps) {
   const hintDetails = getSmallShortHint(targetSize, activeItem.name);
   const hintEnabled = allowSkip !== false && !isCompleted;
   const hint = useFreePlayHint({
+    autoReveal: true,
     enabled: hintEnabled,
     resetKey: `${attempts}-${targetSize}-${activeItem.name}`,
   });
