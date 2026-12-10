@@ -200,6 +200,7 @@ export function SmallShort({ onComplete, allowSkip = true }: SmallShortProps) {
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

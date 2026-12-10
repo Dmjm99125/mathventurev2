@@ -327,6 +327,7 @@ export function MagicRainbowBridge({ onComplete, allowSkip = true }: MagicRainbo
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

@@ -242,6 +242,7 @@ export function SnakeGame({ onComplete, allowSkip = true }: SnakeGameProps) {
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

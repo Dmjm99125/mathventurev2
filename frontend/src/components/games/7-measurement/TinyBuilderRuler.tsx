@@ -191,6 +191,7 @@ export function TinyBuilderRuler({ onComplete, allowSkip = true }: TinyBuilderRu
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

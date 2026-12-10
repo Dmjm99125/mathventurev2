@@ -228,6 +228,7 @@ export function SlowFun({ onComplete, allowSkip = true }: SlowFunProps) {
       )}
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}

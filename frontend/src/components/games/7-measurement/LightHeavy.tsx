@@ -197,6 +197,7 @@ export function LightHeavy({ onComplete, allowSkip = true }: LightHeavyProps) {
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}
