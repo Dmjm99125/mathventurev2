@@ -261,6 +261,7 @@ export function ToyFactory({ onComplete, allowSkip = true }: ToyFactoryProps) {
         </div>
 
         <FreePlayHint
+          showHintText={false}
           enabled={hintEnabled}
           hintReady={hint.hintReady}
           hintVisible={hint.hintVisible}

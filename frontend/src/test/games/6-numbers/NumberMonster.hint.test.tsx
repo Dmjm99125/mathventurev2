@@ -28,7 +28,7 @@ describe('NumberMonster free-play idle hints', () => {
 
     fireEvent.click(screen.getByTestId('free-play-hint-button'));
 
-    expect(screen.getByTestId('free-play-hint-banner')).toHaveTextContent(/Choose the pile with \d+ snacks\./);
+    expect(screen.queryByTestId('free-play-hint-banner')).not.toBeInTheDocument();
     expect(container.querySelectorAll('[data-hint-highlighted="true"]')).toHaveLength(1);
   });
 

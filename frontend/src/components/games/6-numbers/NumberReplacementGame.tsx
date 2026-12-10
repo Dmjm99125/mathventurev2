@@ -85,7 +85,7 @@ export function NumberReplacementGame({ theme, onComplete, allowSkip = true }: {
     {isCompleted ? <div className="rounded-3xl bg-white p-6 text-center shadow-inner"><h3 className="mb-5 text-3xl font-black text-emerald-700">Game complete!</h3>{allowSkip === false && onComplete && <Button size="lg" onClick={() => onComplete?.(score, maxRounds)}>Continue to Next Game</Button>}{allowSkip !== false && <Button className="ml-3" variant="outline" onClick={resetGame}>Play Again</Button>}</div> : <div className="rounded-3xl bg-white p-6 text-center shadow-inner">
       <div className="mb-4 flex min-h-24 flex-wrap justify-center gap-2 text-5xl" aria-label={`${theme.answerLabel}: ${target}`}>{Array.from({ length: target }, (_, i) => <span key={i}>{theme.item}</span>)}</div>
       <p className="mb-5 text-xl font-black text-slate-700">{theme.answerLabel}</p>
-      <FreePlayHint enabled={hintEnabled} hintReady={hint.hintReady} hintVisible={hint.hintVisible} hintText={hintDetails.message} onReveal={hint.revealHint} onDismiss={hint.dismissHint} className="mb-4" />
+      <FreePlayHint showHintText={false} enabled={hintEnabled} hintReady={hint.hintReady} hintVisible={hint.hintVisible} hintText={hintDetails.message} onReveal={hint.revealHint} onDismiss={hint.dismissHint} className="mb-4" />
       <div className="grid grid-cols-5 gap-2">{[1, 2, 3, 4, 5].map(value => {
         const correct = selected !== null && value === target;
         const wrong = selected === value && value !== target;

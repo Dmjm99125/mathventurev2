@@ -247,6 +247,7 @@ export function DragCorrectNumber({ onComplete, allowSkip = true }: DragCorrectN
         </motion.div>
 
         <FreePlayHint
+          showHintText={false}
           enabled={hintEnabled}
           hintReady={hint.hintReady}
           hintVisible={hint.hintVisible}

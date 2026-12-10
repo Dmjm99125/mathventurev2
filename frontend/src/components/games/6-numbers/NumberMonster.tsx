@@ -244,6 +244,7 @@ export function NumberMonster({ onComplete, allowSkip = true }: NumberMonsterPro
         </div>
 
         <FreePlayHint
+          showHintText={false}
           enabled={hintEnabled}
           hintReady={hint.hintReady}
           hintVisible={hint.hintVisible}

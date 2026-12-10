@@ -253,6 +253,7 @@ export function DeepDive({ onComplete, allowSkip = true }: DeepDiveProps) {
         <p className="text-center text-[#e0f2fe] font-bold mt-2 mb-6">Tap the floating bubble to pop it!</p>
 
         <FreePlayHint
+          showHintText={false}
           enabled={hintEnabled}
           hintReady={hint.hintReady}
           hintVisible={hint.hintVisible}

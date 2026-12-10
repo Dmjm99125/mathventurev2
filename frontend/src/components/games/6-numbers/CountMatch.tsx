@@ -197,6 +197,7 @@ export function CountMatch({ onComplete, allowSkip = true }: CountMatchProps) {
       </div>
 
       <FreePlayHint
+        showHintText={false}
         enabled={hintEnabled}
         hintReady={hint.hintReady}
         hintVisible={hint.hintVisible}
