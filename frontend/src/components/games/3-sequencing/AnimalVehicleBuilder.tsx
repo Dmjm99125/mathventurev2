@@ -8,46 +8,55 @@ import { FreePlayHint } from '@/components/games/shared/FreePlayHint';
 import { useFreePlayHint } from '@/lib/games/useFreePlayHint';
 
 const LIBRARY = [
-    { char: "🐟", parts: 3, name: "The Shiny Fish! 🐟", color: "#e0f2fe" },
-    { char: "🐳", parts: 3, name: "The Blue Whale! 🐳", color: "#e0f2fe" },
-    { char: "🚀", parts: 3, name: "The Space Rocket! 🚀", color: "#fef3c7" },
-    { char: "🐛", parts: 4, name: "The Hungry Caterpillar! 🐛", color: "#dcfce7" },
-    { char: "🚂", parts: 4, name: "The Choo-Choo Train! 🚂", color: "#fee2e2" },
-    { char: "🦖", parts: 4, name: "The Green Dinosaur! 🦖", color: "#dcfce7" },
-    { char: "🐊", parts: 5, name: "The Snappy Crocodile! 🐊", color: "#dcfce7" },
-    { char: "🐉", parts: 5, name: "The Magic Dragon! 🐉", color: "#f3e8ff" },
-    { char: "🚌", parts: 5, name: "The School Bus! 🚌", color: "#fef3c7" },
-    { char: "🐍", parts: 6, name: "The Long, Long Snake! 🐍", color: "#ecfdf5" }
+    { image: 'assets/animal-vehicle-builder/sun.jpg', aspectRatio: 1, parts: 3, name: 'The Smiling Sun', color: '#fef3c7' },
+    { image: 'assets/animal-vehicle-builder/car.jpg', aspectRatio: 548 / 560, parts: 3, name: 'The Green Car', color: '#dcfce7' },
+    { image: 'assets/animal-vehicle-builder/apple.jpg', aspectRatio: 500 / 612, parts: 4, name: 'The Red Apple', color: '#fee2e2' },
+    { image: 'assets/animal-vehicle-builder/leaf.jpg', aspectRatio: 347 / 240, parts: 4, name: 'The Green Leaf', color: '#dcfce7' },
+    { image: 'assets/animal-vehicle-builder/dog.jpg', aspectRatio: 480 / 488, parts: 5, name: 'The Brown Dog', color: '#fef3c7' },
+    { image: 'assets/animal-vehicle-builder/smile.jpg', aspectRatio: 500 / 298, parts: 6, name: 'The Big Smile', color: '#fce7f3' }
 ];
 
-const EmojiPiece = ({ char, parts, orderIndex, isMerged }: { char: string, parts: number, orderIndex: number, isMerged?: boolean }) => {
-    const start = (orderIndex / parts) * 100;
-    const end = ((orderIndex + 1) / parts) * 100;
-    
+const PIECE_HEIGHT = 112;
+const MERGED_PIECE_HEIGHT = 128;
+
+const PicturePiece = ({
+    image,
+    aspectRatio,
+    parts,
+    orderIndex,
+    isMerged,
+}: {
+    image: string;
+    aspectRatio: number;
+    parts: number;
+    orderIndex: number;
+    isMerged?: boolean;
+}) => {
+    const imageHeight = isMerged ? MERGED_PIECE_HEIGHT : PIECE_HEIGHT;
+    const imageWidth = imageHeight * aspectRatio;
+    const pieceWidth = imageWidth / parts;
+
     return (
       <div 
-         className={`relative flex items-center justify-center overflow-hidden transition-all duration-300 ${
+         className={`relative flex shrink-0 items-center justify-center overflow-hidden transition-all duration-300 ${
             isMerged 
-            ? 'w-[4.5rem] h-[5rem] md:w-[5.5rem] md:h-[6rem] bg-transparent' // seamless merge
-            : 'w-16 h-16 md:w-20 md:h-20 bg-white rounded-xl shadow-[0_4px_0_0_#cbd5e1] border-2 border-slate-200'
+            ? 'bg-transparent'
+            : 'rounded-xl border-2 border-slate-200 bg-white shadow-[0_4px_0_0_#cbd5e1]'
          }`}
+         style={{ width: `${pieceWidth}px`, height: `${imageHeight}px` }}
       >
-          <div 
-              className="absolute flex items-center justify-center leading-none select-none h-full"
+          <img
+              src={image}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+              className="pointer-events-none absolute left-0 top-0 max-w-none select-none"
               style={{
-                  clipPath: `inset(0 ${100 - end}% 0 ${start}%)`,
-                  width: `${parts * 100}%`,
-                  transform: `translateX(${((parts - 1) / 2 - orderIndex) * (100 / parts)}%)`
+                  width: `${imageWidth}px`,
+                  height: `${imageHeight}px`,
+                  transform: `translateX(-${orderIndex * pieceWidth}px)`,
               }}
-          >
-              <span style={{ 
-                  transform: `scaleX(${parts})`, 
-                  fontSize: isMerged ? '5rem' : '4rem', 
-                  display: 'inline-block' 
-              }}>
-                  {char}
-              </span>
-          </div>
+          />
       </div>
     );
 };
@@ -219,6 +228,7 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
              {Array.from({ length: currentPuzzle.parts }).map((_, i) => {
                 const isPlaced = i < currentIndex;
                 const pieceIndex = allowSkip === false ? placed[i] ?? i : i;
+                const emptySlotWidth = (PIECE_HEIGHT * currentPuzzle.aspectRatio) / currentPuzzle.parts;
                 
                 if (isPlaced) {
                    return (
@@ -228,9 +238,9 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
                         initial={{ opacity: 0, scale: 0.5, y: -50 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         transition={{ type: 'spring', bounce: 0.5 }}
-                        className={isMerged ? '-mx-[2px]' : 'mx-1'} // pull together tightly when merged
+                        className="shrink-0"
                       >
-                         <EmojiPiece char={currentPuzzle.char} parts={currentPuzzle.parts} orderIndex={pieceIndex} isMerged={isMerged} />
+                         <PicturePiece image={`${import.meta.env.BASE_URL}${currentPuzzle.image}`} aspectRatio={currentPuzzle.aspectRatio} parts={currentPuzzle.parts} orderIndex={pieceIndex} isMerged={isMerged} />
                       </motion.div>
                    );
                 } else {
@@ -238,7 +248,8 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
                    return (
                      <div
                         key={`empty-${i}`}
-                        className="w-16 h-16 md:w-20 md:h-20 bg-white/40 rounded-xl border-4 border-dashed border-slate-300/50 mx-1 flex items-center justify-center transition-colors"
+                        className="shrink-0 rounded-xl border-4 border-dashed border-slate-300/50 bg-white/40 transition-colors"
+                        style={{ width: `${emptySlotWidth}px`, height: `${PIECE_HEIGHT}px` }}
                      />
                    );
                 }
@@ -263,11 +274,13 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
           {shuffled.map((orderIndex) => {
             const isPlaced = allowSkip === false ? placed.includes(orderIndex) : orderIndex < currentIndex;
             if (isPlaced) return null;
+            const imageSrc = `${import.meta.env.BASE_URL}${currentPuzzle.image}`;
 
             return (
               <motion.button
                 key={`avail-${orderIndex}`}
                 data-hint-highlighted={hintedOrderIndex === orderIndex ? 'true' : undefined}
+                aria-label={`Piece ${orderIndex + 1} of ${currentPuzzle.parts} from ${currentPuzzle.name}`}
                 layout
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -275,9 +288,9 @@ export function AnimalVehicleBuilder({ onComplete, allowSkip = false }: { onComp
                 whileHover={{ scale: 1.1, y: -5 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => handlePieceClick(orderIndex)}
-                className={`cursor-pointer active:translate-y-1 transition-transform rounded-2xl ${hintedOrderIndex === orderIndex ? 'ring-4 ring-amber-400 animate-pulse' : ''}`}
+                className={`flex h-28 min-w-12 items-center justify-center cursor-pointer active:translate-y-1 transition-transform rounded-2xl ${hintedOrderIndex === orderIndex ? 'ring-4 ring-amber-400 animate-pulse' : ''}`}
               >
-                 <EmojiPiece char={currentPuzzle.char} parts={currentPuzzle.parts} orderIndex={orderIndex} />
+                 <PicturePiece image={imageSrc} aspectRatio={currentPuzzle.aspectRatio} parts={currentPuzzle.parts} orderIndex={orderIndex} />
               </motion.button>
             );
           })}

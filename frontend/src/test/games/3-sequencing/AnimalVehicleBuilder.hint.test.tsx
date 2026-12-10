@@ -37,6 +37,20 @@ describe('AnimalVehicleBuilder free-play idle hints', () => {
     expect(container.querySelectorAll('[data-hint-highlighted="true"]')).toHaveLength(1);
   });
 
+  it('renders picture puzzle pieces with accessible names', () => {
+    const { container } = render(<AnimalVehicleBuilder allowSkip={true} />);
+
+    const pieceButton = screen.getAllByRole('button', {
+      name: /^Piece \d+ of \d+ from .+$/,
+    })[0];
+
+    expect(pieceButton.querySelector('img')).toHaveAttribute(
+      'src',
+      expect.stringMatching(/^\/assets\/animal-vehicle-builder\//),
+    );
+    expect(container.querySelector('img')).toBeInTheDocument();
+  });
+
   it('never shows hints in assigned quiz mode', () => {
     vi.useFakeTimers();
     render(<AnimalVehicleBuilder allowSkip={false} />);
